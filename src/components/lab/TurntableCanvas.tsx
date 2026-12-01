@@ -44,13 +44,16 @@ function Model({ slug, outline, spinRef }: { slug: ProjectSlug; outline: boolean
   });
   return (
     <group ref={group}>
-      {built.meshes.map((m) => (
-        <mesh key={m.color} geometry={m.geo} material={toon(m.color, built.dim)} />
-      ))}
-      <mesh geometry={built.hull} material={outlineMaterial()} visible={outline} />
-      {built.screens.map((s, i) => (
-        <mesh key={i} geometry={s.geo} material={s.mat} position={s.at} rotation={s.rot} />
-      ))}
+      {/* Centred and scaled exactly as on the bench (bench/build.ts) */}
+      <group scale={built.norm.scale} position={[built.norm.x * built.norm.scale, 0, built.norm.z * built.norm.scale]}>
+        {built.meshes.map((m) => (
+          <mesh key={m.color} geometry={m.geo} material={toon(m.color, built.dim)} />
+        ))}
+        <mesh geometry={built.hull} material={outlineMaterial()} visible={outline} />
+        {built.screens.map((s, i) => (
+          <mesh key={i} geometry={s.geo} material={s.mat} position={s.at} rotation={s.rot} />
+        ))}
+      </group>
     </group>
   );
 }

@@ -16,13 +16,13 @@
 
 | Token | Value | Use |
 |---|---|---|
-| **pop** (`signal` is an alias) | #EE5418 (was #FF5A1F; deepened 1 Dec 2026 so cream type on it passes 3:1) | The ground of the hero, /projects, How I build, the footer panorama; accents on cream and ink |
+| **pop** (`signal` is an alias) | #EE5418 (was #FF5A1F; deepened 1 Dec 2026 so cream type on it passes 3:1) | The ground of the hero, /projects, How I build, the footer's sticker sheet; accents on cream and ink |
 | cream (`paper`, `bone`) | #FFF3E8 | Content grounds, the name, stickers |
 | ink (`carbon`, `void`) | #140F0B | Dark sections, borders, shadows, text |
 | muted | #75675B (was #8A7A6C) | Quiet text on cream (5:1) |
 | pop-deep | #B23C0D | Orange for small text on cream or white (5.4:1); `pop` itself is for large type and fills |
 
-Rhythm on the home page: orange hero → cream projects → ink intro → orange How I build → cream invitation → ink footer band → orange panorama. Sections overlap with a 40px rounded top edge. Every section sets `data-ground` ("light" for orange and cream, "dark" for ink) so the nav pills flip.
+Rhythm on the home page: orange hero → cream projects → ink intro → orange How I build → cream invitation → ink footer with its orange sticker sheet. Sections overlap with a 40px rounded top edge. Every section sets `data-ground` ("light" for orange and cream, "dark" for ink) so the nav pills flip.
 
 **Contrast floor (audit, 1 Dec 2026):** small `.t-label` text on orange is ink at 90% or more (4.9:1), never 60–75%; cream labels on ink are at least 65%; channel and accent colours are deepened for their small labels (verdigris #2E6E5F, terracotta #8E3F27). Long reading text never fades with scroll.
 
@@ -32,7 +32,7 @@ The project worlds keep their own tints inside their pages (`project.world`); on
 
 **The Spider-Man layer (subtle, never literal), kept from v6:**
 - **Spider-sense:** `[data-sense="on"] .sense-lines`, a 0.6 s ink tingle beside his head in the hero, and around RAYA's approval card.
-- **Easter eggs:** in the jump palette ("with great power"), typing "thwip" anywhere, the 404 page, and the tiny spider in the footer panorama with faint corner webs.
+- **Easter eggs:** in the jump palette ("with great power"), typing "thwip" anywhere, and the 404 page.
 - **Never:** logos, masks, characters, comic halftones, red-and-blue colour blocking, webs as wallpaper, or permanent animation.
 
 **The hero character (owner's decision, 26 Nov 2026):**
@@ -42,12 +42,12 @@ The project worlds keep their own tints inside their pages (`project.world`); on
 - Alt text says it is a cartoon, never a photograph.
 
 **The bench (v8, owner's decision, 27 Nov 2026):** the home hero opens into a 3D workbench holding every project. Specs and research are kept privately in `docs/v2/`.
-- **Who gets it:** desktop with a mouse, a screen at least 1024 × 600, motion allowed, no Save-Data, WebGL (`useBenchMode` in `home/Bench.tsx`). Everyone else keeps the v7 page exactly: hero, then the "Stuff I made" grid. Phones, tablets and reduced motion never download three.js on the home page.
+- **Who gets it:** any screen at least 768 × 500 with WebGL and no Save-Data: mouse, trackpad or touch (`useBenchMode` in `home/Bench.tsx`). Reduced motion gets it too, with every camera move as a cut. When it's off, the browser console says why. Phones (under 768 px) get the tray and never download three.js on the home page.
 - **The crane:** the hero sticks (CSS `position: sticky` inside `.crane-stage`, never re-parented, so its first paint stays its largest paint) for 130% of a screen of scroll. Scrolling cranes the camera from the hero's eye line up and over the bench, 1:1 with scroll (`MOTION.scrub`), never hijacked. The name and the stickers leave, the objects pop onto the table (back row first), and his card shrinks and stands on the bench's front edge (projected from 3D every frame). "See the work" plays the same move.
-- **Objects:** one per project (`bench/objects.ts`, placed by `content/bench.ts`). They are illustrations built in code, never models of real hardware. Each has one accent from its own world palette, plus cream and ink. Screens show only real things: the project's real screenshot, or INFINOS Telemetry's recorded readings.
+- **Objects:** one per project (`bench/objects.ts`), laid out as a tidy 4 × 2 grid in reading order (`content/bench.ts`). Each is scaled to the same footprint and height (`bench/build.ts`) and sits on its own cream coaster with a name tag under it, so the set reads as one kit. They are illustrations built in code, never models of real hardware. Each has one accent from its own world palette, plus cream and ink. Screens show only real things: the project's real screenshot, or INFINOS Telemetry's recorded readings.
 - **The material:** printed stickers, made solid (`bench/toon.ts`). Three flat shading steps (lit, 82%, 35% toward ink), an ink inverted-hull outline, and a hard ink offset shadow on the table. **Never** gloss, environment maps, bloom, glow, glass, particles or gradients on objects.
 - **Pick it up:** pointing at an object (or focusing its rail link) lifts it with a slap-and-settle spring and deepens its shadow. A DOM label appears (above, or below when there's no room), and **he turns to look at it** using real frames only (`bench.look` → `HeroCharacter`). Clicking flies the camera to it (640 ms), then the usual open-project View Transition plays. Modifier clicks open normally.
-- **Ask the bench:** chips filter honestly (`CHIPS`: every membership follows from the project's own data). Objects that are filtered out step back and dim; the rail mutes them; a live region announces the result. "Show me in 60 s" tours the main projects (6.5 s each, one line each, with an Open button). Any wheel, click, Escape or Tab stops it.
+- **The scroll tour:** after the crane, scrolling walks the camera to each project in turn (`tourFrame` in `lib/bench.ts`: one 48vh unit per project, plus one to arrive and one to leave). The project in focus lifts, the others step back a shade, his card watches from the bottom-right corner, and a panel takes the rail's place: number, category, title, status, one line, stack and "Open the project". "Skip the tour" jumps past it. Reduced motion holds on each project and cuts between them.
 - **The DOM owns words and clicks:** the index rail is the real list of links (keyboard and screen readers use only it). The per-object hit areas are mouse-only and `aria-hidden`, sized every frame to the object's box on screen. No text lives in the canvas.
 - **Phones get the tray** (`home/Tray.tsx`, below 768 px): every project's object as a still rendered from the bench (`public/bench/<slug>.webp`) on a chunky card you swipe through (scroll-snap), with the same chips. A card lifts as you press it, and a tap opens the project. The objects are pictures: phones never download three.js. Tablets keep the card grid.
 - **No visible load:** until the 3D bench has drawn, `public/bench/overview.webp` (a still of the crane's end) stands in, fading in with the crane. It also covers the bench if the GPU drops the WebGL context. If the scene changes, re-render the stills: `tools/bench/stills.mjs` (private) captures them from the dev server via `?benchStill=overview|<slug>`, a development-only mode that production never reads.
@@ -63,9 +63,11 @@ The project worlds keep their own tints inside their pages (`project.world`); on
 
 **Blink to drive (Brain Matrix demo):** a Blink button, or a tap on the trace, adds the visitor's blink (simulated) to the streaming EOG channel, where it lands as a sharp bump. This stands in for "Photo → mesh" (AI 3D Studio) until the owner supplies a real model exported by AI 3D Studio.
 
+**The footer (1 Dec 2026): a sticker sheet** (`home/Footer.tsx`, `home/StickerSheet.tsx`). An ink band, "See you around.", and an orange sheet of die-cut stickers: the name, email, GitHub, LinkedIn, back to top, the six main projects, All projects, About, the lab, "Right now" and the local time. With a mouse or pen any sticker peels off, follows the pointer, and is thrown when released: it falls, bounces and piles up at the bottom of the sheet, leaving a dashed die-cut hole. "Put them back" resets it. A click that didn't drag still opens the link. Phones and reduced motion get the same sheet, still. There is no photograph and no crowd in the footer any more.
+
 **The owner's photograph:**
 - **Hero (until 26 Nov 2026):** `/me/hero.png` with `.sticker-cut`, kept in the repo in case he wants it back.
-- **Footer:** an ink line-engraving print, from `/me/footer-ink.png`, with `.sticker-cut`.
+- **Footer:** removed at the owner's request (1 Dec 2026). `/me/footer-ink.png` is no longer used.
 - **Never** generate or alter his face. His photos are waist-up: never invent a body.
 
 ## 1. Structure
@@ -78,7 +80,7 @@ The project worlds keep their own tints inside their pages (`project.world`); on
 | `/about`, `/contact` | `app/about/page.tsx`, `app/contact/page.tsx` |
 | `/lab` | `app/lab/page.tsx`: two experiments the site runs on, opened up. "Pose graph" (`lab/PoseGraph.tsx`) draws the character's 64 real frames where each looks, and walks the hero's own route (`home/poseGraph.ts`) to wherever you point. "Turntable" (`lab/Turntable.tsx`) lets you turn any bench object (the bench's own `bench/build.ts` and `bench/toon.ts`) and switch its printed shading and outline off and on. Three.js loads when the turntable comes into view with a mouse, or on a tap on touch screens (the button says it's about 250 KB). |
 | `/work/:slug` | Permanent redirect to `/projects/:slug` (`next.config.ts`) |
-| The nav and the footer | `chrome/Nav.tsx`, `home/Footer.tsx` + `home/Crowd.tsx`, both in the layout (on every page) |
+| The nav and the footer | `chrome/Nav.tsx`, `home/Footer.tsx` (+ `home/StickerSheet.tsx`), both in the layout (on every page) |
 
 **Data:** all project facts live in `src/content/projects.ts`; worlds read `project` from props. Never hard-code facts that belong in the data.
 
@@ -129,7 +131,7 @@ The project worlds keep their own tints inside their pages (`project.world`); on
 - **The bench's budget:** ≤ 1% of home scroll frames over 33 ms (measured 27 Nov 2026: 1 of ~608, baseline 2 of ~633); a steady 60 fps while hovering the bench at DPR 2; the home page ≤ 1.6 MB on desktop before interaction (measured 1.47 MB). Objects merge their parts by colour (about 4 draw calls each). Screenshots come through `/_next/image` at 640 px. three.js loads after the intro on idle, or on the first scroll.
 - **No visible load:** a Stage shows its poster (`world/Poster.tsx`, a still render of the scene at its first camera position, desktop and phone WebP in `public/work/<slug>/`) while three.js loads, and the canvas fades in over it. If a scene changes, re-render its posters.
 - **Hero stickers 3D** load only after the intro, on idle, and only with a mouse, a screen ≥ 768px wide, motion allowed and no Save-Data. Phones never download three.js on the home page. That canvas covers the whole hero, so it is capped at DPR 1.5 like every canvas (at 2× it cost scroll frames on the target GPU); the sticker faces are textures painted at 2–4×, so their text stays sharp.
-- **Big SVG drawings that move on scroll** must move as composited layers, never by changing what's inside one SVG (the footer crowd draws each person as its own small SVG for this reason). Write each mover's own `transform` from JS; never animate a CSS variable on a big parent (it restyles every shape below it on every frame). Promote layers (`will-change`) only while the drawing is on screen (`.crowd[data-live]`), and use 2D transforms so nothing becomes a layer by accident.
+- **Big SVG drawings that move on scroll** must move as composited layers, never by changing what's inside one SVG. Write each mover's own `transform` from JS; never animate a CSS variable on a big parent (it restyles every shape below it on every frame). Promote layers (`will-change`) only while the drawing is on screen (`.crowd[data-live]`), and use 2D transforms so nothing becomes a layer by accident.
 - **Decorative loops pause while the page scrolls:** canvas loops check `isScrolling()` (`lib/scroll.ts`) and skip their redraws, then pick up when the page settles.
 - **Image sequences on canvas** are decoded off the main thread (`fetch` → `createImageBitmap`, sized to the canvas when they are bigger than it). Never draw a full-size `<img>` frame on a canvas mid-scroll: that decodes on the main thread and stalls scrolling.
 - **Finished CSS entrance animations** use `backwards`, not `both`, where the end state is the resting style, so they drop their compositor layers when done.

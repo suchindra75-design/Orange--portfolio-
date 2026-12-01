@@ -4,11 +4,11 @@ import { useCallback, useEffect, useMemo, useRef, useState, type RefObject } fro
 import * as THREE from "three";
 import { Canvas, advance, createPortal, useFrame, useThree, type RootState } from "@react-three/fiber";
 import { gsap } from "@/lib/gsap";
-import { bench } from "@/lib/bench";
+import { bench, tourFrame } from "@/lib/bench";
 import { projects, type ProjectSlug } from "@/content/projects";
 import { BENCH } from "@/content/bench";
 import { buildObject, disposeObject } from "./build";
-import { CREAM, INK, hullGeometry, matMaterial, outlineMaterial, releaseMaterials, toon } from "./toon";
+import { CREAM, INK, hullGeometry, matMaterial, outlineMaterial, releaseMaterials, roundedRect, toon } from "./toon";
 import { StickerContent, StickerInvalidate, useStickerHandover, useStickerSpecs, useStickerMotions } from "@/components/world/HeroStickers";
 
 /**
@@ -27,12 +27,15 @@ import { StickerContent, StickerInvalidate, useStickerHandover, useStickerSpecs,
 
 export type BenchTargets = {
   hits: Partial<Record<ProjectSlug, HTMLElement | null>>;
+  /** The small name tag under each object (index and name), placed every frame. */
+  tags: Partial<Record<ProjectSlug, HTMLElement | null>>;
   label: HTMLElement | null;
   card: HTMLElement | null;
   fig: HTMLElement | null;
 };
 
 const SLUGS = projects.map((p) => p.slug);
+const N = SLUGS.length;
 const ease = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
 const clamp01 = (v: number) => Math.min(1, Math.max(0, v));
 const smooth = (a: number, b: number, v: number) => {
@@ -69,12 +72,28 @@ type Live = {
   s: { lift: number; liftV: number; back: number; dim: number };
 };
 
-/** One object: parts merged by colour, one outline hull, flat screens, a hard ink shadow. */
+/** The coaster every object sits on: a cream tile with the sticker edge (one geometry, shared). */
+let coasterGeo: THREE.BufferGeometry | null = null;
+let coasterHull: THREE.BufferGeometry | null = null;
+function coaster() {
+  if (!coasterGeo) {
+    coasterGeo = new THREE.ExtrudeGeometry(roundedRect(2.3, 2.3, 0.32), { depth: 0.08, bevelEnabled: false, curveSegments: 6 });
+    coasterGeo.rotateX(-Math.PI / 2);
+    coasterHull = hullGeometry(coasterGeo);
+  }
+  return { geo: coasterGeo, hull: coasterHull! };
+}
+const COASTER = "#FFFAF4";
+/** Coasters never dim: only the objects on them step back while touring. */
+const COASTER_DIM = { value: 0 };
+
+/** One object on its coaster: parts merged by colour, one outline hull, flat screens, a soft shadow. */
 function BenchObject({ slug, onLive }: { slug: ProjectSlug; onLive: (o: Live) => void }) {
   const group = useRef<THREE.Group>(null);
   const lift = useRef<THREE.Group>(null);
   const shadow = useRef<THREE.Mesh>(null);
   const built = useMemo(() => buildObject(slug, bench.requestRender), [slug]);
+  const c = useMemo(() => coaster(), []);
   useEffect(() => () => disposeObject(built), [built]);
 
   useEffect(() => {
@@ -82,19 +101,25 @@ function BenchObject({ slug, onLive }: { slug: ProjectSlug; onLive: (o: Live) =>
   }, [built, onLive, slug]);
 
   const place = BENCH[slug];
+  const { scale, x, z } = built.norm;
   return (
     <group ref={group} position={[place.x, 0, place.z]} rotation={[0, (place.turn * Math.PI) / 180, 0]}>
-      <mesh ref={shadow} geometry={built.shadowGeo} position={[0.14, 0.004, 0.16]}>
-        <meshBasicMaterial color={INK} toneMapped={false} />
+      <mesh geometry={c.geo} material={toon(COASTER, COASTER_DIM)} />
+      <mesh geometry={c.hull} material={outlineMaterial()} />
+      {/* A soft ink shadow on the coaster: it grounds the object without a black slab */}
+      <mesh ref={shadow} geometry={built.shadowGeo} position={[0.1, 0.085, 0.12]}>
+        <meshBasicMaterial color={INK} transparent opacity={0.22} depthWrite={false} toneMapped={false} />
       </mesh>
-      <group ref={lift}>
-        {built.meshes.map((x) => (
-          <mesh key={x.color} geometry={x.geo} material={toon(x.color, built.dim)} />
-        ))}
-        <mesh geometry={built.hull} material={outlineMaterial()} />
-        {built.screens.map((s, i) => (
-          <mesh key={i} geometry={s.geo} material={s.mat} position={s.at} rotation={s.rot} />
-        ))}
+      <group ref={lift} position={[0, 0.08, 0]}>
+        <group scale={scale} position={[x * scale, 0, z * scale]}>
+          {built.meshes.map((m) => (
+            <mesh key={m.color} geometry={m.geo} material={toon(m.color, built.dim)} />
+          ))}
+          <mesh geometry={built.hull} material={outlineMaterial()} />
+          {built.screens.map((sc, i) => (
+            <mesh key={i} geometry={sc.geo} material={sc.mat} position={sc.at} rotation={sc.rot} />
+          ))}
+        </group>
       </group>
     </group>
   );
@@ -120,7 +145,7 @@ function TableMeshes() {
       {/* The table's own hard ink shadow on the orange, down and to the right */}
       <mesh position={[0.22, -0.42, 0.16]} rotation={[-Math.PI / 2, 0, 0]}>
         <planeGeometry args={[12.6, 7.6]} />
-        <meshBasicMaterial color={INK} toneMapped={false} />
+        <meshBasicMaterial color={INK} transparent opacity={0.85} toneMapped={false} />
       </mesh>
     </group>
   );
@@ -154,7 +179,7 @@ function screenRect(box: THREE.Box3, obj: THREE.Object3D, cam: THREE.Camera, w: 
  * The label sits above the object, or below it when there's no room above (the chips and nav
  * live up there), and never runs off the sides.
  */
-const LABEL_TOP = 190;
+const LABEL_TOP = 120;
 function placeLabel(el: HTMLElement, r: { l: number; t: number; r: number; b: number }, w: number) {
   const half = (el.firstElementChild as HTMLElement | null)?.offsetWidth ?? 0;
   const x = Math.min(w - 16 - half / 2, Math.max(16 + half / 2, (r.l + r.r) / 2));
@@ -164,17 +189,27 @@ function placeLabel(el: HTMLElement, r: { l: number; t: number; r: number; b: nu
 
 const pos = new THREE.Vector3();
 const at = new THREE.Vector3();
+const tpos = new THREE.Vector3();
+const tat = new THREE.Vector3();
 const fpos = new THREE.Vector3();
 const fat = new THREE.Vector3();
-type CardPoint = { x: number; y: number; ok: boolean };
+type CardPoint = { x: number; y: number; ok: boolean; tour: number };
 type Focus = { v: number; slug: ProjectSlug | null; par: { x: number; y: number; vx: number; vy: number } };
 
-/** One frame of the bench: camera (crane, filter, focus), every object, and their DOM boxes. */
+/** Where the tour's camera frames one object: the object right of centre, its panel on the left. */
+function frameObject(i: number, outPos: THREE.Vector3, outAt: THREE.Vector3, back: number) {
+  const o = BENCH[SLUGS[Math.max(0, Math.min(N - 1, i))]];
+  outAt.set(o.x - 1.5, 0.55, o.z - 0.15);
+  outPos.set(o.x - 0.9, 6.6 * back, o.z + 8.2 * back);
+}
+
+/** One frame of the bench: camera (crane, tour, focus), every object, and their DOM boxes. */
 function stepRig(camera: THREE.PerspectiveCamera, w: number, h: number, objects: Live[], targets: BenchTargets, card: CardPoint, f: Focus, delta: number) {
   const dt = Math.min(delta, 1 / 30);
   const st = bench.get();
   const p = STILL ? 1 : st.crane;
   const e = ease(p);
+  const tour = STILL ? tourFrame(-1, N) : tourFrame(st.step, N);
   let moving = false;
 
   // The crane: one move from the hero's eye line up and over the bench. Narrow screens step back.
@@ -185,9 +220,19 @@ function stepRig(camera: THREE.PerspectiveCamera, w: number, h: number, objects:
   // A crane, not a lift: the camera swings out to the side on its way up, then settles square.
   pos.x += Math.sin(Math.PI * e) * 2.4;
 
+  // The tour: scrolling walks the camera from project to project (lib/bench.ts, tourFrame).
+  if (tour.w > 0) {
+    frameObject(tour.a, tpos, tat, back);
+    frameObject(tour.b, fpos, fat, back);
+    tpos.lerp(fpos, tour.k);
+    tat.lerp(fat, tour.k);
+    pos.lerp(tpos, tour.w);
+    at.lerp(tat, tour.w);
+  }
+
   // At the overview the camera leans a little toward the cursor (depth you can feel, never a drift).
   const par = f.par;
-  const w8 = smooth(0.85, 1, p) * (st.focus || st.tour || STILL ? 0 : 1);
+  const w8 = smooth(0.85, 1, p) * (1 - tour.w) * (st.focus || STILL ? 0 : 1);
   par.vx += (-60 * (par.x - pointerN.x * w8) - 14 * par.vx) * dt;
   par.vy += (-60 * (par.y - pointerN.y * w8) - 14 * par.vy) * dt;
   par.x += par.vx * dt;
@@ -196,21 +241,7 @@ function stepRig(camera: THREE.PerspectiveCamera, w: number, h: number, objects:
   pos.x += par.x * 0.7;
   pos.y -= par.y * 0.45;
 
-  // A filter re-frames gently toward what stayed forward.
-  if (st.filter && st.filter.slugs.length) {
-    let cx = 0;
-    let cz = 0;
-    for (const s of st.filter.slugs) {
-      cx += BENCH[s].x;
-      cz += BENCH[s].z;
-    }
-    cx /= st.filter.slugs.length;
-    cz /= st.filter.slugs.length;
-    at.x += (cx - at.x - 1.85) * 0.25 * e;
-    at.z += (cz - at.z) * 0.2 * e;
-  }
-
-  // Focus (opening a project, a tour stop): fly in over that object.
+  // Focus (opening a project): fly in over that object.
   const fTarget = st.focus ? 1 : 0;
   if (st.focus) f.slug = st.focus;
   f.v += (fTarget - f.v) * (1 - Math.exp(-dt * (st.focus ? 5.5 : 4)));
@@ -219,7 +250,7 @@ function stepRig(camera: THREE.PerspectiveCamera, w: number, h: number, objects:
   if (f.slug && f.v > 0) {
     const o = BENCH[f.slug];
     fat.set(o.x, 0.7, o.z);
-    fpos.set(o.x * 0.9 - 0.3, 6.4, o.z + 6.2);
+    fpos.set(o.x * 0.9 - 0.3, 5.6, o.z + 5.4);
     const fe = ease(f.v);
     pos.lerp(fpos, fe);
     at.lerp(fat, fe);
@@ -229,57 +260,66 @@ function stepRig(camera: THREE.PerspectiveCamera, w: number, h: number, objects:
     const o = BENCH[STILL_SLUG];
     const spec = objects.find((x) => x.slug === STILL_SLUG)!;
     const size = spec.box.getSize(v);
-    const r = Math.max(size.x, size.y, size.z);
-    at.set(o.x, size.y * 0.45, o.z);
+    const r = Math.max(size.x, size.y, size.z, 2.5); // the coaster (2.3 across) is in the picture too
+    at.set(o.x, size.y * 0.35, o.z);
     pos.set(o.x + r * 0.9, r * 1.55 + size.y * 0.4, o.z + r * 2.2);
   }
   camera.position.copy(pos);
   camera.lookAt(at);
   camera.updateMatrixWorld();
 
-  // Each object: drop in during the crane (back row first), lift when pointed at, step back when filtered out.
+  const overview = smooth(0.86, 0.98, p) * (1 - smooth(0.02, 0.25, tour.w));
+  const current = tour.current >= 0 ? SLUGS[tour.current] : null;
+
+  // Each object: pops onto its coaster during the crane (back row first), lifts when pointed at or toured.
   objects.forEach((o, i) => {
     const place = BENCH[o.slug];
     const order = (place.z + 3.5) / 7; // back row lands first
     const drop = 1 - smooth(0.28 + order * 0.32, 0.5 + order * 0.32, p);
-    const out = st.filter ? !st.filter.slugs.includes(o.slug) : false;
-    const hot = st.hover === o.slug || st.focus === o.slug;
+    const hot = st.hover === o.slug || st.focus === o.slug || (current === o.slug && tour.w > 0.5);
     const s = o.s;
     // Lift: a spring with a little overshoot ("slap and settle").
-    const tl = hot ? 0.38 : 0;
+    const tl = hot ? 0.42 : 0;
     s.liftV += (-170 * (s.lift - tl) - 13 * s.liftV) * dt;
     s.lift += s.liftV * dt;
-    s.back += ((out ? 1 : 0) - s.back) * (1 - Math.exp(-dt * 7));
-    s.dim += ((out ? 1 : 0) - s.dim) * (1 - Math.exp(-dt * 7));
-    if (Math.abs(s.liftV) > 1e-3 || Math.abs(s.lift - tl) > 1e-3 || Math.abs(s.back - (out ? 1 : 0)) > 1e-3) moving = true;
-    o.lift.position.y = s.lift + drop * drop * 1.1;
+    // While touring, the other projects step back a shade so the one in focus reads first.
+    const out = tour.w > 0.5 && current !== null && current !== o.slug ? 1 : 0;
+    s.dim += (out * 0.32 - s.dim) * (1 - Math.exp(-dt * 7));
+    if (Math.abs(s.liftV) > 1e-3 || Math.abs(s.lift - tl) > 1e-3 || Math.abs(s.dim - out * 0.32) > 1e-3) moving = true;
+    o.lift.position.y = 0.08 + s.lift + drop * drop * 1.1;
     o.lift.scale.setScalar(1 - drop * 0.45);
-    o.group.position.set(place.x, 0, place.z - s.back * 0.6);
+    o.group.scale.setScalar(1 - drop * 0.25);
     o.group.visible = drop < 0.999 && (!STILL_SLUG || o.slug === STILL_SLUG);
-    // The shadow stays on the table; it spreads as the object rises (a deeper hard shadow).
-    o.shadow.position.set(0.1 + s.lift * 0.3, 0.004, 0.12 + s.lift * 0.34);
-    o.shadow.scale.setScalar((1 - drop) * (0.92 + s.lift * 0.06));
-    o.shadow.visible = drop < 0.15;
+    // The shadow stays on the coaster; it spreads and softens as the object rises.
+    o.shadow.position.set(0.1 + s.lift * 0.3, 0.085, 0.12 + s.lift * 0.34);
+    o.shadow.scale.setScalar(0.94 + s.lift * 0.08);
+    (o.shadow.material as THREE.MeshBasicMaterial).opacity = 0.22 - s.lift * 0.12;
     o.dim.value = s.dim;
     for (const m of o.screens) m.color.setScalar(1 - 0.6 * s.dim);
     o.group.updateMatrixWorld();
 
-    // Hand the object's box to its DOM hit area and (if pointed at) the label.
-    const hit = targets.hits[o.slug];
+    // Hand the object's box to its DOM hit area, its name tag and (if pointed at) the label.
     const r = screenRect(o.box, o.lift, camera, w, h);
+    const hit = targets.hits[o.slug];
     if (hit) {
       hit.style.transform = `translate3d(${r.l.toFixed(1)}px, ${r.t.toFixed(1)}px, 0)`;
       hit.style.width = `${Math.max(44, r.r - r.l).toFixed(1)}px`;
       hit.style.height = `${Math.max(44, r.b - r.t).toFixed(1)}px`;
       hit.style.zIndex = String(10 + i);
     }
-    if (hot && targets.label) placeLabel(targets.label, r, w);
+    const tag = targets.tags[o.slug];
+    if (tag) {
+      tag.style.transform = `translate3d(${((r.l + r.r) / 2).toFixed(1)}px, ${(r.b + 6).toFixed(1)}px, 0) translate(-50%, 0)`;
+      tag.style.opacity = (overview * (1 - s.dim) * (hot && st.hover ? 0 : 1)).toFixed(3);
+    }
+    if (hot && st.hover && targets.label) placeLabel(targets.label, r, w);
   });
 
   // His card stands on the bench's front edge, wherever the crane has put it.
   v.set(0, 0, 3.05).project(camera);
   card.x = (v.x * 0.5 + 0.5) * w;
   card.y = (-v.y * 0.5 + 0.5) * h;
+  card.tour = tour.w;
   card.ok = true;
 
   if (moving) bench.requestRender();
@@ -330,10 +370,17 @@ function drawLayers(gl: THREE.WebGLRenderer, scene: THREE.Scene, camera: THREE.C
   const c = targets.card;
   if (!c || !rest || !card.ok) return;
   // It shrinks early in the crane, so it never stands in front of the projects as they arrive.
-  const s = THREE.MathUtils.lerp(1, 0.3, smooth(0, 0.55, p));
+  const s = THREE.MathUtils.lerp(1, 0.26, smooth(0, 0.55, p));
   const blend = smooth(0, 0.22, p);
-  const dx = (card.x - rest.cx) * blend;
-  const dy = (card.y - rest.bottom) * blend;
+  // He rides the bench's front edge up, then steps off to the bottom-right corner, where he
+  // watches the bench (and, on the tour, the project in focus) without covering any of it.
+  const w = c.offsetWidth;
+  const h = c.offsetHeight;
+  const corner = Math.max(card.tour, smooth(0.55, 0.95, p));
+  const tx = THREE.MathUtils.lerp(card.x, w - 96, corner);
+  const ty = THREE.MathUtils.lerp(card.y, h - 14, corner);
+  const dx = (tx - rest.cx) * blend;
+  const dy = (ty - rest.bottom) * blend;
   c.style.transformOrigin = `${rest.cx.toFixed(1)}px ${rest.bottom.toFixed(1)}px`;
   c.style.transform = p <= 0.0005 ? "" : `translate3d(${dx.toFixed(1)}px, ${dy.toFixed(1)}px, 0) scale(${s.toFixed(4)})`;
 }
@@ -367,7 +414,7 @@ export default function BenchCanvas({ hero, targets, onReady, onLost }: { hero: 
   const state = useRef<RootState | null>(null);
   const live = useRef(true);
   const dirty = useRef(true);
-  const cardRef = useRef<CardPoint>({ x: 0, y: 0, ok: false });
+  const cardRef = useRef<CardPoint>({ x: 0, y: 0, ok: false, tour: 0 });
   const restRef = useRef<Rest | null>(null);
   const stickerScene = useMemo(() => new THREE.Scene(), []);
   const stickerCam = useMemo(() => new THREE.PerspectiveCamera(30, 1, 1, 10000), []);

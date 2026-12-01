@@ -92,7 +92,7 @@ export function outlineMaterial() {
     vertexShader: hullVert,
     fragmentShader: hullFrag,
     side: THREE.BackSide,
-    uniforms: { uInk: { value: new THREE.Color(INK) }, uWidth: { value: 0.035 } },
+    uniforms: { uInk: { value: new THREE.Color(INK) }, uWidth: { value: 0.026 } },
   });
   return hullMat;
 }

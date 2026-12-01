@@ -49,12 +49,27 @@ export function buildObject(slug: ProjectSlug, onTexture: () => void) {
     }
     return { mat, geo, at: s.at, rot: s.rot ?? [0, 0, 0] };
   });
-  const [fw, fd] = spec.foot;
+  // One kit: every object is scaled to the same footprint and height and centred on its coaster,
+  // so a laptop and a headband read as siblings rather than a jumble of sizes.
+  const bounds = new THREE.Box3();
+  for (const g of all) {
+    g.computeBoundingBox();
+    bounds.union(g.boundingBox!);
+  }
+  const size = bounds.getSize(new THREE.Vector3());
+  const scale = Math.min(FOOT / Math.max(size.x, size.z), HEIGHT / Math.max(size.y, 0.01), 1.25);
+  const norm = { scale, x: -(bounds.min.x + bounds.max.x) / 2, z: -(bounds.min.z + bounds.max.z) / 2 };
+  const fw = size.x * scale;
+  const fd = size.z * scale;
   const shadowGeo = new THREE.ShapeGeometry(roundedRect(fw, fd, Math.min(fw, fd) * 0.22), 4);
   shadowGeo.rotateX(-Math.PI / 2);
-  const box = new THREE.Box3(new THREE.Vector3(-fw / 2, 0, -fd / 2), new THREE.Vector3(fw / 2, spec.height, fd / 2));
-  return { dim, meshes, hull, screens, shadowGeo, box };
+  const box = new THREE.Box3(new THREE.Vector3(-fw / 2, 0, -fd / 2), new THREE.Vector3(fw / 2, Math.max(size.y, 0.2) * scale, fd / 2));
+  return { dim, meshes, hull, screens, shadowGeo, box, norm };
 }
+
+/** The footprint and height every object is scaled to (bench units; a coaster is 2.3 across). */
+const FOOT = 1.85;
+const HEIGHT = 1.5;
 
 export type BuiltObject = ReturnType<typeof buildObject>;
 

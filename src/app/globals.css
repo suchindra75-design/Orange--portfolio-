@@ -884,58 +884,6 @@ html:active-view-transition-type(open-project)::view-transition-new(root) {
   transform: translateX(1.1rem);
 }
 
-/* ══════════════════════ Footer crowd ══════════════════════ */
-
-.crowd svg {
-  display: block;
-}
-.crowd .pupil {
-  /* Idle: everyone looks toward the one real face in the middle (--lx, per person). The cursor overrides. */
-  transform: translate(calc(var(--ex, var(--lx, 0)) * 2.6px), calc(var(--ey, 0) * 1.8px));
-  transition: transform 0.35s var(--ease-out-expo);
-}
-
-/* Each crowd layer lays its people out in the drawing's 2000×560 units, scaled to cover the
-   panorama and anchored bottom-centre (the old SVG's "xMidYMax slice"). */
-.crowd {
-  container-type: inline-size;
-}
-.crowd-layer {
-  position: absolute;
-  inset: 0;
-}
-.crowd-scene {
-  position: absolute;
-  bottom: 0;
-  left: 50%;
-  height: max(100%, 28cqw);
-  aspect-ratio: 2000 / 560;
-  translate: -50% 0;
-}
-/* The crowd flows outward from the main character as the footer scrolls in (Crowd.tsx writes
-   each person's transform directly, so no CSS variable restyles the whole drawing). While the
-   crowd is on screen each person is a composited layer, so the flow moves pixels instead of
-   repainting; off screen the layers are dropped, so they cost nothing elsewhere on the page. */
-.crowd-person {
-  position: absolute;
-  display: block;
-}
-.crowd[data-live] .crowd-person,
-.crowd[data-live] [data-depth] {
-  will-change: transform;
-}
-/* The footer's tiny spider: hover the strand and it climbs out of sight. */
-.crowd-spider {
-  transition: height 1.1s cubic-bezier(0.6, 0, 0.2, 1);
-}
-.crowd-spider:hover {
-  height: 0%;
-}
-@media (prefers-reduced-motion: reduce) {
-  .crowd-spider {
-    transition: none;
-  }
-}
 /* Generic world: a cover that drifts very slowly (compositor-only). */
 .world-drift {
   animation: drift 24s ease-in-out infinite alternate;
@@ -968,7 +916,8 @@ html[data-bench] #worlds {
 }
 /* The crane: 130% of a screen of scroll while the hero stays put (sticky, never re-parented). */
 html[data-bench] .crane-stage {
-  height: calc(max(100svh, 600px) + 130vh);
+  /* 130vh of crane, then the tour: 48vh per project plus one to arrive and one to leave (9 units). */
+  height: calc(max(100svh, 600px) + 130vh + 9 * 48vh);
 }
 html[data-bench] .crane-stage > #hero {
   position: sticky;
@@ -1198,4 +1147,129 @@ p,
 li,
 dd {
   text-wrap: pretty;
+}
+
+/* The tour (Bench.tsx): the rail and the scroll hint step aside, and the panel takes their place. */
+#hero[data-touring] .bench-rail,
+#hero[data-touring] .bench-hint {
+  opacity: 0 !important;
+  pointer-events: none;
+}
+.bench-rail,
+.bench-hint {
+  transition: opacity 0.35s var(--ease-out-expo);
+}
+.bench-panel {
+  opacity: 0;
+  visibility: hidden;
+  translate: -12px 0;
+  transition:
+    opacity 0.35s var(--ease-out-expo),
+    translate 0.45s var(--ease-out-expo),
+    visibility 0s linear 0.35s;
+}
+#hero[data-touring] .bench-panel {
+  opacity: 1;
+  visibility: visible;
+  translate: 0 0;
+  transition:
+    opacity 0.35s var(--ease-out-expo),
+    translate 0.45s var(--ease-out-expo),
+    visibility 0s;
+}
+/* Each project's card slides in as the camera arrives at it. */
+.bench-panel-card {
+  animation: bench-panel-in 0.5s var(--ease-out-expo) backwards;
+}
+@keyframes bench-panel-in {
+  from {
+    opacity: 0;
+    translate: 0 14px;
+  }
+}
+.bench-tag {
+  will-change: transform;
+}
+
+/* ---------------------------------------------------------------------------------------------
+   THE STICKER SHEET (footer, StickerSheet.tsx): die-cut stickers on an orange sheet. */
+.sticker-sheet__paper {
+  /* A flowing sheet: each sticker takes its own size, like a real die-cut sheet. */
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: clamp(0.8rem, 1.4vw, 1.2rem);
+  padding: clamp(1rem, 2.4vw, 2rem);
+  border-radius: 32px;
+  background: var(--color-pop);
+  border: 2px solid var(--color-ink);
+  box-shadow: inset 0 0 0 6px color-mix(in oklab, var(--color-ink) 12%, transparent);
+}
+/* The slot is the die-cut: invisible until its sticker has been peeled off. */
+.peel-slot {
+  position: relative;
+  border-radius: 18px;
+  outline: 2px dashed transparent;
+  outline-offset: -2px;
+  transition: outline-color 0.3s var(--ease-out-expo);
+}
+.peel-slot.is-peeled {
+  outline-color: color-mix(in oklab, var(--color-ink) 45%, transparent);
+}
+.peel {
+  position: relative;
+  rotate: var(--tilt);
+  transition: rotate 0.45s var(--ease-out-expo), scale 0.25s var(--ease-out-expo);
+  user-select: none;
+  -webkit-user-drag: none;
+}
+@media (hover: hover) and (pointer: fine) {
+  .peel {
+    cursor: grab;
+  }
+}
+.peel.is-loose {
+  rotate: 0deg;
+  transition: scale 0.25s var(--ease-out-expo);
+}
+.peel.is-lifted {
+  cursor: grabbing;
+  scale: 1.05;
+}
+.sticker-x {
+  border-radius: 18px;
+  border: 2px solid var(--color-ink);
+  box-shadow: 0 7px 0 var(--color-ink);
+  transition: box-shadow 0.25s var(--ease-out-expo), translate 0.25s var(--ease-out-expo);
+}
+.sticker-x--cream {
+  background: var(--color-cream);
+  color: var(--color-ink);
+}
+.sticker-x--ink {
+  background: var(--color-ink);
+  color: var(--color-cream);
+}
+.peel:hover .sticker-x {
+  translate: 0 -2px;
+  box-shadow: 0 9px 0 var(--color-ink);
+}
+.peel.is-lifted .sticker-x {
+  box-shadow: 0 20px 0 color-mix(in oklab, var(--color-ink) 55%, transparent);
+}
+.sticker-x:focus-visible {
+  outline: 3px solid var(--color-cream);
+  outline-offset: 3px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .peel,
+  .sticker-x {
+    transition: none;
+  }
+}
+/* Peeling needs a mouse or pen, and motion: elsewhere the sheet is still, so the hint goes. */
+@media (hover: none), (pointer: coarse), (prefers-reduced-motion: reduce) {
+  .sticker-sheet__hint {
+    visibility: hidden;
+  }
 }

@@ -5,20 +5,22 @@ import { projects, type Project, type ProjectSlug } from "./projects";
  *
  * Positions are in bench units (the table is 12 wide, x -6…6, and 7 deep, z -3.5…3.5, the front
  * edge at z = +3.5 nearest the camera). The middle of the front edge stays clear: his card stands
- * there. `turn` is the object's rotation about the vertical axis, in degrees.
+ * there. `turn` is the object's rotation about the vertical axis, in degrees. Every object is
+ * scaled to the same footprint (bench/build.ts) and sits on its own coaster.
  *
  * The objects are illustrations built in code, never models of real hardware: each is an
  * iconic shape (a laptop, a board, a bag) carrying the project's one accent colour.
  */
 export const BENCH: Record<ProjectSlug, { x: number; z: number; turn: number }> = {
-  "simplein-school": { x: -4.1, z: -1.5, turn: 8 },
-  "raya-assistant": { x: -1.3, z: -1.75, turn: -4 },
-  "infinos-website": { x: 3.5, z: -1.5, turn: -14 },
-  "esp32-home-automation": { x: -3.4, z: 1.0, turn: 12 },
-  "infinos-app": { x: 1.55, z: 0.25, turn: -8 },
-  nocturne: { x: 4.5, z: 1.05, turn: -18 },
-  "brain-matrix": { x: -2.4, z: 2.55, turn: 6 },
-  "ai-3d-studio": { x: 2.7, z: 2.5, turn: -10 },
+  // A tidy 4 × 2 grid in reading order (01–04 at the back, 05–08 at the front), each on its coaster.
+  "raya-assistant": { x: -4.5, z: -1.45, turn: 0 },
+  "esp32-home-automation": { x: -1.5, z: -1.45, turn: 0 },
+  "infinos-website": { x: 1.5, z: -1.45, turn: 0 },
+  "infinos-app": { x: 4.5, z: -1.45, turn: 0 },
+  "brain-matrix": { x: -4.5, z: 1.45, turn: 0 },
+  "simplein-school": { x: -1.5, z: 1.45, turn: 0 },
+  "ai-3d-studio": { x: 1.5, z: 1.45, turn: 0 },
+  nocturne: { x: 4.5, z: 1.45, turn: 0 },
 };
 
 /**

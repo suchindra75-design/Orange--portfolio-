@@ -82,8 +82,6 @@ export const OBJECTS: Record<ProjectSlug, () => ObjectSpec> = {
     parts: [
       { geo: rbox(1.7, 0.09, 0.95, 0.03), color: "#5FB8A0", at: [0, 0.045, 0] },
       { geo: rbox(0.55, 0.08, 0.5, 0.02), color: CREAM, at: [-0.42, 0.13, 0] },
-      { geo: box(1.3, 0.07, 0.06), color: INK, at: [0.1, 0.12, 0.38] },
-      { geo: box(1.3, 0.07, 0.06), color: INK, at: [0.1, 0.12, -0.38] },
       { geo: new THREE.SphereGeometry(0.34, 20, 14), color: CREAM, at: [1.35, 0.62, -0.1] },
       { geo: new THREE.CylinderGeometry(0.16, 0.2, 0.32, 16), color: "#5FB8A0", at: [1.35, 0.16, -0.1] },
     ],
@@ -131,15 +129,16 @@ export const OBJECTS: Record<ProjectSlug, () => ObjectSpec> = {
     height: 1.05,
   }),
 
-  // SIMPLEIN School: a printed sheet of its real screen, and a rolled sheet in its accent.
+  // SIMPLEIN School: a standing screen showing its real portal, on a stand in its accent.
   "simplein-school": () => ({
     parts: [
-      { geo: box(2.2, 0.03, 1.45), color: CREAM, at: [0, 0.015, 0] },
-      { geo: new THREE.CylinderGeometry(0.13, 0.13, 1.5, 18), color: "#B5573A", at: [1.35, 0.13, 0.1], rot: [Math.PI / 2, 0, 0] },
+      { geo: rbox(2.1, 1.4, 0.1, 0.05), color: CREAM, at: [0, 0.98, 0], rot: [-0.2, 0, 0] },
+      { geo: rbox(1.1, 0.08, 0.6, 0.03), color: "#B5573A", at: [0, 0.04, -0.05] },
+      { geo: box(0.16, 0.42, 0.16), color: "#B5573A", at: [0, 0.27, -0.12] },
     ],
-    screens: [{ w: 2.0, h: 1.25, at: [0, 0.032, 0], rot: [-Math.PI / 2, 0, 0], src: shot("/work/simplein-school.jpg") }],
-    foot: [2.6, 1.5],
-    height: 0.4,
+    screens: [{ w: 1.94, h: 1.24, at: [0, 0.99, 0.056], rot: [-0.2, 0, 0], src: shot("/work/simplein-school.jpg") }],
+    foot: [2.1, 0.8],
+    height: 1.7,
   }),
 
   // AI 3D Studio: a photo of its real screen, and the faceted mesh it becomes (its accent).
