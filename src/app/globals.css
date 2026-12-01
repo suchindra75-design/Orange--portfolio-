@@ -1192,128 +1192,37 @@ dd {
 }
 
 /* ---------------------------------------------------------------------------------------------
-   THE LIVING CROWD (footer, Crowd.tsx): rows of ink people walking past a statue, for ever.
-   Everything that moves is a CSS animation on transform-type properties, so it runs on the
-   compositor: each walker crosses the scene (crowd-walk), and inside it the person steps up and
-   down (translate) and sways (rotate). The statue is drawn three times and flicks between them
-   (the hand-drawn "line boil"). Off screen, under reduced motion, everything holds still. */
-.crowd svg {
-  display: block;
-}
-.crowd-scene {
-  /* The scene, in its 2000 × 900 drawing units, scaled to cover the panorama, anchored
-     bottom-centre. Rows measure it in cqw, so a walk is "across the scene" at any size. */
-  position: absolute;
-  bottom: 0;
-  left: 50%;
-  height: max(100%, 45cqw);
-  aspect-ratio: 2000 / 900;
-  translate: -50% 0;
-}
-.crowd-row {
-  position: absolute;
-  inset: 0;
+   STIR THE INK (footer, InkName.tsx): the name on a live fluid. The printed name sits under the
+   canvas at the same size and place; the canvas fades in once the ink is running. */
+.ink-panel {
   container-type: inline-size;
-  pointer-events: none;
+  touch-action: pan-y; /* a sideways drag stirs, a vertical one still scrolls */
 }
-.crowd-walker {
-  position: absolute;
-  left: 0;
-  animation: crowd-walk var(--dur) linear var(--delay) infinite;
+.ink-word {
+  font-size: 17.5cqw;
 }
-.crowd-row[data-dir="-1"] .crowd-walker {
-  animation-direction: reverse;
+.ink-canvas {
+  opacity: 0;
+  transition: opacity 0.5s var(--ease-out-expo);
 }
-@keyframes crowd-walk {
-  from {
-    transform: translateX(calc(var(--m) * -1));
-  }
-  to {
-    transform: translateX(100cqw);
-  }
+.ink-panel[data-running] .ink-canvas {
+  opacity: 1;
 }
-.crowd-person {
-  width: 100%;
-  height: 100%;
-  transform-origin: 50% 100%;
-  animation:
-    crowd-step var(--step) var(--step-delay) infinite,
-    crowd-sway calc(var(--step) * 2) ease-in-out var(--step-delay) infinite;
+.ink-hint {
+  opacity: 0;
+  transition: opacity 0.5s var(--ease-out-expo) 0.8s;
 }
-.crowd-person > g {
-  pointer-events: visiblePainted;
+.ink-panel[data-running] .ink-hint {
+  opacity: 1;
 }
-@keyframes crowd-step {
-  0%,
-  100% {
-    translate: 0 0;
-    animation-timing-function: cubic-bezier(0.3, 0.7, 0.5, 1);
-  }
-  50% {
-    translate: 0 -2.6%;
-    animation-timing-function: cubic-bezier(0.5, 0, 0.7, 0.3);
-  }
-}
-@keyframes crowd-sway {
-  0%,
-  100% {
-    rotate: -1.6deg;
-  }
-  50% {
-    rotate: 1.6deg;
-  }
-}
-.statue-boil > g {
-  visibility: hidden;
-  animation: statue-boil 0.45s steps(1, end) var(--boil) infinite;
-}
-@keyframes statue-boil {
-  0% {
-    visibility: visible;
-  }
-  33.333%,
-  100% {
-    visibility: hidden;
-  }
-}
-/* Off screen: hold the frame (the delays keep everyone where they were). */
-.crowd:not([data-live]) :is(.crowd-walker, .crowd-person, .statue-boil > g) {
-  animation-play-state: paused;
-}
-/* Reduced motion: one still frame of the same crowd. The global reset would send every walker
-   to the end of its walk, so the walk's own timing is restated here, paused. */
-@media (prefers-reduced-motion: reduce) {
-  .crowd .crowd-walker {
-    animation-duration: var(--dur) !important;
-    animation-delay: var(--delay) !important;
-    animation-iteration-count: infinite !important;
-    animation-play-state: paused !important;
-  }
-  .crowd .crowd-person,
-  .crowd .statue-boil > g {
-    animation: none !important;
-  }
-  .crowd .statue-boil > g:first-of-type {
-    visibility: visible;
-  }
-}
-.crowd {
-  container-type: inline-size;
-}
-.crowd-hint-touch {
+.ink-hint-touch {
   display: none;
 }
 @media (hover: none), (pointer: coarse) {
-  .crowd-hint-fine {
+  .ink-hint-fine {
     display: none;
   }
-  .crowd-hint-touch {
+  .ink-hint-touch {
     display: inline;
-  }
-}
-/* Nothing hops under reduced motion, so there is nothing to ask for. */
-@media (prefers-reduced-motion: reduce) {
-  .crowd-ui {
-    display: none;
   }
 }

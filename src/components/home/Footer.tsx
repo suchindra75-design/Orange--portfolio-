@@ -5,7 +5,7 @@ import { site } from "@/content/site";
 import { mainProjects } from "@/content/projects";
 import { scrollToTarget } from "@/lib/scroll";
 import { PageLink, ProjectLink } from "@/components/chrome/Links";
-import { Crowd } from "./Crowd";
+import { InkName } from "./InkName";
 
 /** Local time in Hyderabad. Ticks only while the footer is on screen. */
 function useHydTime(ref: RefObject<HTMLElement | null>) {
@@ -36,8 +36,8 @@ function useHydTime(ref: RefObject<HTMLElement | null>) {
  * THE FOOTER (every page), in two layers.
  *   1. An ink information band: "See you around.", back to top, and three columns: how to reach
  *      me, the work, and where I am right now.
- *   2. The finale: the living crowd (Crowd.tsx). Rows of ink people walk left and right past a
- *      statue standing head to toe on a black plinth, with the name enormous behind them.
+ *   2. The finale: his name on live ink (InkName.tsx). Move over it to stir the ink: the
+ *      letters swirl and smear, then pull themselves back together.
  * No photograph of him here: his photo lives on the About page's ID badge.
  */
 export function Footer() {
@@ -150,9 +150,9 @@ export function Footer() {
         </div>
       </div>
 
-      {/* ── Layer 2: the living crowd */}
+      {/* ── Layer 2: the finale, his name on live ink */}
       <div data-ground="light">
-        <Crowd name={first} />
+        <InkName name={first} />
       </div>
     </footer>
   );

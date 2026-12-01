@@ -16,13 +16,13 @@
 
 | Token | Value | Use |
 |---|---|---|
-| **pop** (`signal` is an alias) | #EE5418 (was #FF5A1F; deepened 1 Dec 2026 so cream type on it passes 3:1) | The ground of the hero, /projects, How I build, the footer's living crowd; accents on cream and ink |
+| **pop** (`signal` is an alias) | #EE5418 (was #FF5A1F; deepened 1 Dec 2026 so cream type on it passes 3:1) | The ground of the hero, /projects, How I build, the footer's ink panel; accents on cream and ink |
 | cream (`paper`, `bone`) | #FFF3E8 | Content grounds, the name, stickers |
 | ink (`carbon`, `void`) | #140F0B | Dark sections, borders, shadows, text |
 | muted | #75675B (was #8A7A6C) | Quiet text on cream (5:1) |
 | pop-deep | #B23C0D | Orange for small text on cream or white (5.4:1); `pop` itself is for large type and fills |
 
-Rhythm on the home page: orange hero → cream projects → ink intro → orange How I build → cream invitation → ink footer ending in the orange living crowd. Sections overlap with a 40px rounded top edge. Every section sets `data-ground` ("light" for orange and cream, "dark" for ink) so the nav pills flip.
+Rhythm on the home page: orange hero → cream projects → ink intro → orange How I build → cream invitation → ink footer ending in the orange ink panel. Sections overlap with a 40px rounded top edge. Every section sets `data-ground` ("light" for orange and cream, "dark" for ink) so the nav pills flip.
 
 **Contrast floor (audit, 1 Dec 2026):** small `.t-label` text on orange is ink at 90% or more (4.9:1), never 60–75%; cream labels on ink are at least 65%; channel and accent colours are deepened for their small labels (verdigris #2E6E5F, terracotta #8E3F27). Long reading text never fades with scroll.
 
@@ -63,14 +63,14 @@ The project worlds keep their own tints inside their pages (`project.world`); on
 
 **Blink to drive (Brain Matrix demo):** a Blink button, or a tap on the trace, adds the visitor's blink (simulated) to the streaming EOG channel, where it lands as a sharp bump. This stands in for "Photo → mesh" (AI 3D Studio) until the owner supplies a real model exported by AI 3D Studio.
 
-**The footer (1 Dec 2026): the living crowd** (`home/Footer.tsx`, `home/Crowd.tsx`, `home/crowd/people.tsx`, `home/crowd/statue.ts`). An ink band ("See you around.", back to top, then three columns: reach me, the work, right now with the Hyderabad clock), then an orange panorama that never stops while it is on screen. Back to front: a brush-drawn black disc (the shade), SUCHINDRA set enormous in cream, three rows of code-drawn ink people walking left and right, the statue, then the nearest row walking past its plinth. The statue is a generic maker, not his likeness: head to toe on a black plinth, one hand on the hip, a pencil held up like a torch, drawn in the crowd's ink-on-paper style with an ink cut-out edge. It is drawn three times with a slight wobble and flicks between them (the "line boil").
-- Motion is CSS animations on transforms only (walk, step, sway, boil), on the compositor. Each walker's place in its loop is its animation delay, so the first frame, the paused frame and the reduced-motion frame are the same crowd.
-- Scrolling makes the crowd hurry (playback rate up to about 3.4×, easing back). Point at someone with a mouse and they hop. Tap the crowd or press "Cheer" and a wave of hops runs out from the statue (or from the tap).
-- Off screen everything is paused. Reduced motion: one still frame, no hops, and the hint and Cheer are hidden.
+**The footer (1 Dec 2026): stir the ink** (`home/Footer.tsx`, `home/InkName.tsx`, `home/fluid/sim.ts`). An ink band ("See you around.", back to top, then three columns: reach me, the work, right now with the Hyderabad clock), then an orange panel where SUCHINDRA, printed enormous in cream, floats on a real-time fluid (stable fluids in WebGL2, written for this site, no library).
+- Move the cursor over it (or drag a finger sideways) and you stir it: ink and cream pour in behind the pointer, the water swirls, and the letters smear and tear along the current, then pull themselves back into the name. A click or tap throws a splash. Left alone, a slow current keeps the edges alive. When the panel first arrives it lands with three splashes.
+- It only runs while on screen. The canvas draws the name at the exact size and place of the printed name under it, so the hand-over never jumps. Reduced motion, no WebGL2 or float render targets, or a lost context: the printed name is all there is.
+- Tried and dropped the same day: a sticker sheet (too static) and a walking ink crowd round a statue.
 
 **The owner's photograph:**
 - **Hero (until 26 Nov 2026):** `/me/hero.png` with `.sticker-cut`, kept in the repo in case he wants it back.
-- **Footer:** no photograph, at the owner's request (1 Dec 2026). The footer's main character is the drawn statue, never his likeness. `/me/footer-ink.png` is no longer used.
+- **Footer:** no photograph, at the owner's request (1 Dec 2026). `/me/footer-ink.png` is no longer used.
 - **About page ID badge:** `/me/badge.webp`, his neutral selfie cutout (`/me/figure-about.png`) re-toned ink to cream on the site orange. Only the colours change: no retouching.
 - **Never** generate or alter his face. His photos are waist-up: never invent a body.
 
@@ -84,7 +84,7 @@ The project worlds keep their own tints inside their pages (`project.world`); on
 | `/about`, `/contact` | `app/about/page.tsx`, `app/contact/page.tsx` |
 | `/lab` | `app/lab/page.tsx`: two experiments the site runs on, opened up. "Pose graph" (`lab/PoseGraph.tsx`) draws the character's 64 real frames where each looks, and walks the hero's own route (`home/poseGraph.ts`) to wherever you point. "Turntable" (`lab/Turntable.tsx`) lets you turn any bench object (the bench's own `bench/build.ts` and `bench/toon.ts`) and switch its printed shading and outline off and on. Three.js loads when the turntable comes into view with a mouse, or on a tap on touch screens (the button says it's about 250 KB). |
 | `/work/:slug` | Permanent redirect to `/projects/:slug` (`next.config.ts`) |
-| The nav and the footer | `chrome/Nav.tsx`, `home/Footer.tsx` (+ `home/Crowd.tsx`, `home/crowd/`), both in the layout (on every page) |
+| The nav and the footer | `chrome/Nav.tsx`, `home/Footer.tsx` (+ `home/InkName.tsx`, `home/fluid/sim.ts`), both in the layout (on every page) |
 
 **Data:** all project facts live in `src/content/projects.ts`; worlds read `project` from props. Never hard-code facts that belong in the data.
 
