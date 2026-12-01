@@ -13,6 +13,12 @@ export type BomGroup = "Programming" | "AI" | "Software & 3D" | "Embedded & IoT"
 export const bom: { part: string; group: BomGroup; usedIn: string }[] = [
   { part: "Python", group: "Programming", usedIn: "RAYA · AI 3D Studio · PMSM fault detection" },
   { part: "JavaScript", group: "Programming", usedIn: "INFINOS website · SIMPLEIN School · Brain Matrix" },
+  // The web stack every full-stack project below is built on (each from that project's own stack in projects.ts).
+  { part: "TypeScript", group: "Programming", usedIn: "SIMPLEIN School · INFINOS Telemetry · Brain Matrix · INFINOS website · Nocturne" },
+  { part: "React", group: "Programming", usedIn: "SIMPLEIN School · INFINOS Telemetry dashboard · Brain Matrix · INFINOS website" },
+  { part: "Next.js", group: "Programming", usedIn: "SIMPLEIN School · INFINOS website · AI 3D Studio" },
+  { part: "Node.js & Express", group: "Programming", usedIn: "INFINOS Telemetry backend · Brain Matrix backend" },
+  { part: "PostgreSQL", group: "Programming", usedIn: "INFINOS Telemetry (Prisma) · SIMPLEIN School (Supabase, row-level security)" },
   { part: "C", group: "Programming", usedIn: "ESP32 home automation" },
   { part: "LLM API integration", group: "AI", usedIn: "RAYA (Gemini Live) · AI 3D Studio" },
   { part: "Prompt engineering", group: "AI", usedIn: "RAYA" },

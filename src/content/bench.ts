@@ -12,10 +12,10 @@ import { projects, type Project, type ProjectSlug } from "./projects";
  */
 export const BENCH: Record<ProjectSlug, { x: number; z: number; turn: number }> = {
   "simplein-school": { x: -4.1, z: -1.5, turn: 8 },
-  "raya-assistant": { x: -0.7, z: -1.75, turn: -4 },
+  "raya-assistant": { x: -1.3, z: -1.75, turn: -4 },
   "infinos-website": { x: 3.5, z: -1.5, turn: -14 },
   "esp32-home-automation": { x: -3.4, z: 1.0, turn: 12 },
-  "infinos-app": { x: 0.9, z: 0.55, turn: -8 },
+  "infinos-app": { x: 1.55, z: 0.25, turn: -8 },
   nocturne: { x: 4.5, z: 1.05, turn: -18 },
   "brain-matrix": { x: -2.4, z: 2.55, turn: 6 },
   "ai-3d-studio": { x: 2.7, z: 2.5, turn: -10 },

@@ -222,7 +222,7 @@ export function Demo({ n }: WorldProps) {
         <p className="t-label text-[var(--w-muted)] md:col-span-3">The same thirty seconds</p>
         <div className="grid gap-5 md:col-span-9">
           <div className="grid grid-cols-[6.5rem_1fr] items-center gap-4 sm:grid-cols-[7rem_1fr_11rem]">
-            <span className="t-label" style={{ color: PAPER.verdigris }}>
+            <span className="t-label" style={{ color: "#2E6E5F" }}>
               Bluetooth
             </span>
             <span aria-hidden="true" className="h-5" style={{ backgroundImage: `repeating-linear-gradient(90deg, ${PAPER.verdigris} 0 1px, transparent 1px 3px)` }} />

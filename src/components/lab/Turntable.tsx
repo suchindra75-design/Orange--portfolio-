@@ -82,11 +82,11 @@ export function Turntable() {
         <span className="t-label pointer-events-none absolute left-4 top-4 rounded-full border-2 border-ink bg-cream px-2.5 py-1">
           {p.index} · {p.title}
         </span>
-        {load && <span className="t-label pointer-events-none absolute bottom-4 right-4 text-ink/70">Drag to turn</span>}
+        {load && <span className="t-label pointer-events-none absolute bottom-4 right-4 text-ink/90">Drag to turn</span>}
       </div>
 
       <div>
-        <p className="t-label text-ink/60">Pick an object</p>
+        <p className="t-label text-ink/90">Pick an object</p>
         <div role="group" aria-label="Pick an object" className="mt-3 flex flex-wrap gap-2">
           {projects.map((x) => (
             <button key={x.slug} type="button" aria-pressed={slug === x.slug} onClick={() => setSlug(x.slug)} className={`${seg} ${slug === x.slug ? "bg-ink text-cream" : "bg-cream text-ink hover:bg-ink hover:text-cream"}`}>
@@ -94,7 +94,7 @@ export function Turntable() {
             </button>
           ))}
         </div>
-        <p className="t-label mt-7 text-ink/60">What makes it look printed</p>
+        <p className="t-label mt-7 text-ink/90">What makes it look printed</p>
         <div className="mt-3 flex flex-wrap gap-2">
           <button type="button" aria-pressed={!soft} onClick={() => setSoft(!soft)} className={`${seg} ${!soft ? "bg-ink text-cream" : "bg-cream text-ink"}`}>
             Three flat steps

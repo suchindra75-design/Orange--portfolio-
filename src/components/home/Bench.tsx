@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore, type MouseEvent, type RefObject } from "react";
 import dynamic from "next/dynamic";
-import { gsap, MOTION, ScrollTrigger, useGSAP } from "@/lib/gsap";
+import { gsap, ScrollTrigger, useGSAP } from "@/lib/gsap";
 import { bench, heroIntro } from "@/lib/bench";
 import { scrollToTarget } from "@/lib/scroll";
 import { mainProjects, projects, type ProjectSlug } from "@/content/projects";
@@ -132,7 +132,8 @@ export function Bench({ hero, card, fig }: { hero: RefObject<HTMLElement | null>
       const from = { immediateRender: false };
       const tl = gsap.timeline({
         // No pin: the hero is CSS-sticky inside its taller stage, so it never moves in the DOM.
-        scrollTrigger: { id: "crane", trigger: root.parentElement ?? root, start: "top top", end: "bottom bottom", scrub: MOTION.scrub },
+        // scrub: true, because Lenis already smooths the scroll: smoothing it again made the crane trail the page.
+        scrollTrigger: { id: "crane", trigger: root.parentElement ?? root, start: "top top", end: "bottom bottom", scrub: true },
       });
       const onCrane = () => {
         if (proxy.p > 0 && heroIntro.tl && heroIntro.tl.progress() < 1) heroIntro.tl.progress(1);
@@ -187,7 +188,8 @@ export function Bench({ hero, card, fig }: { hero: RefObject<HTMLElement | null>
   /** Keyboard users who Tab into the rail or chips before scrolling get the bench brought up for them. */
   const finishCrane = () => {
     const end = craneEnd();
-    if (end !== null && bench.get().crane < 0.82) scrollToTarget(end, { duration: 0.9 });
+    // Keyboard: jump straight there (no camera flight on a Tab press).
+    if (end !== null && bench.get().crane < 0.82) scrollToTarget(end, { immediate: true });
   };
 
   const toggleChip = (id: string) => {
@@ -208,7 +210,8 @@ export function Bench({ hero, card, fig }: { hero: RefObject<HTMLElement | null>
     const stop = (e: Event) => {
       if (e.type === "keydown") {
         const k = (e as KeyboardEvent).key;
-        if (k === "Escape" || k === "Tab") stopTour();
+        // Tab is left alone, so the caption's Open button stays reachable from the keyboard.
+        if (k === "Escape") stopTour();
         return;
       }
       // Clicks on the tour's own controls are theirs to handle.
@@ -265,7 +268,9 @@ export function Bench({ hero, card, fig }: { hero: RefObject<HTMLElement | null>
               {shown.index} · {shown.category}
             </span>
             <span className="text-[1.15rem] font-extrabold leading-none tracking-[-0.02em]">{shown.title}</span>
-            <span className="t-label text-pop">{shown.status.label}</span>
+            {/* What it is, in one line, so the bench explains the work without a click */}
+            <span className="max-w-[19rem] whitespace-normal text-[0.9rem] font-medium leading-snug text-ink/80">{shown.eight.what}</span>
+            <span className="t-label text-pop-deep">{shown.status.label}</span>
           </div>
         )}
       </div>
@@ -288,13 +293,13 @@ export function Bench({ hero, card, fig }: { hero: RefObject<HTMLElement | null>
                     onFocus={() => point(p.slug)}
                     onBlur={() => point(null)}
                     onClick={open(p.slug)}
-                    aria-current={hover === p.slug ? "true" : undefined}
-                    className={`bench-rail-item group flex items-baseline gap-3 rounded-lg px-2 py-1.5 outline-none transition-colors duration-150 focus-visible:ring-2 focus-visible:ring-ink ${out ? "text-ink/35" : "text-ink"}`}
+                    data-hot={hover === p.slug ? "" : undefined}
+                    className={`bench-rail-item group flex items-baseline gap-3 rounded-lg px-2 py-1.5 outline-none transition-colors duration-150 focus-visible:ring-2 focus-visible:ring-ink ${out ? "text-ink/60" : "text-ink"}`}
                   >
-                    <span className="t-label w-5 shrink-0 text-ink/50">{p.index}</span>
+                    <span className="t-label w-5 shrink-0 text-ink/70">{p.index}</span>
                     <span className="min-w-0">
                       <span className={`block text-[1.02rem] font-bold leading-tight tracking-[-0.01em] ${hover === p.slug ? "hl" : ""}`}>{p.title}</span>
-                      <span className="t-label block truncate text-[0.62rem] text-ink/55">{p.status.label}</span>
+                      <span className="t-label block text-[0.66rem] leading-snug text-ink/70">{p.status.label}</span>
                     </span>
                   </ProjectLink>
                 </li>

@@ -8,15 +8,16 @@
 
 @theme {
   /* Bold colour: orange, cream, ink (token names kept from v6 so every page re-themes) */
-  --color-pop: #ff5a1f;
+  --color-pop: #ee5418; /* was #ff5a1f: deepened so cream type on it passes 3:1 */
   --color-cream: #fff3e8;
   --color-carbon: #140f0b; /* ink: dark sections */
   --color-graphite: #241b15;
   --color-paper: #fff3e8; /* cream */
-  --color-signal: #ff5a1f; /* the accent is now the orange */
+  --color-signal: #ee5418; /* the accent is now the orange */
   --color-web: #c42b36;
   --color-night: #16224a;
-  --color-muted: #8a7a6c;
+  --color-muted: #75675b; /* 5:1 on cream (was #8a7a6c, 3.8:1) */
+  --color-pop-deep: #b23c0d; /* orange for small text on light grounds (5.4:1 on cream) */
 
   /* World palette (used inside project worlds) */
   --color-void: #140f0b;
@@ -827,10 +828,10 @@ html:active-view-transition-type(open-project)::view-transition-new(root) {
 
 /* Plain navigation between top-level pages: a quick, quiet crossfade. */
 ::view-transition-old(.page-fade) {
-  animation: 0.18s ease-in both page-out;
+  animation: 0.18s var(--ease-in-out-expo) both page-out;
 }
 ::view-transition-new(.page-fade) {
-  animation: 0.32s ease-out 0.08s both page-in;
+  animation: 0.32s var(--ease-out-expo) 0.08s both page-in;
 }
 @keyframes page-out {
   to {
@@ -1062,9 +1063,11 @@ html[data-bench-still] #hero {
   position: absolute;
   inset: 0;
   display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  gap: 0.4rem;
+  /* Number and title share one line on the plate's near edge: the only strip the plate above never covers. */
+  flex-direction: row;
+  align-items: flex-end;
+  justify-content: flex-start;
+  gap: 0.6rem;
   padding: 6% 7%;
   transform: translateZ(calc(var(--i) * var(--gap)));
   background: color-mix(in oklab, var(--w-bg) 86%, var(--w-ink));
@@ -1079,7 +1082,7 @@ html[data-bench-still] #hero {
 }
 .stack-plate-title {
   font-weight: 800;
-  font-size: clamp(0.95rem, 1.7vw, 1.45rem);
+  font-size: clamp(0.9rem, 1.45vw, 1.25rem);
   line-height: 1.02;
   letter-spacing: -0.02em;
 }
@@ -1161,6 +1164,14 @@ html[data-bench-still] #hero {
   rotate: -2deg;
   translate: 0 -10px;
 }
+@media (max-width: 1023px) {
+  /* Stacked layout: the scene sits under the text, so the stack starts low, opens less, and its
+     object stays inside the scene instead of rising over the card above. */
+  .stack-world {
+    --gap: calc(0.8rem + var(--open) * 2.4rem);
+    top: 80%;
+  }
+}
 @media (max-width: 640px) {
   .stack-world {
     width: 66%;
@@ -1175,4 +1186,16 @@ html[data-bench-still] #hero {
   .stack-pulse[data-wait] {
     animation: none;
   }
+}
+
+/* Headings break into even lines and paragraphs avoid one-word last lines (detector: 41 stragglers). */
+h1,
+h2,
+h3 {
+  text-wrap: balance;
+}
+p,
+li,
+dd {
+  text-wrap: pretty;
 }

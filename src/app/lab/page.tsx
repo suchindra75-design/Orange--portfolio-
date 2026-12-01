@@ -18,20 +18,20 @@ export default function LabPage() {
   return (
     <PageShell ground="light" className="bg-pop text-ink">
       <section data-ground="light" aria-labelledby="lab-title" className="section relative bg-pop pb-[clamp(6rem,14svh,9rem)] pt-[calc(var(--header-h)+clamp(3rem,10svh,6rem))]">
-        <p className="t-label text-ink/75">Lab</p>
+        <p className="t-label text-ink/90">Lab</p>
         <h1 id="lab-title" className="t-name mt-6 text-[clamp(3.6rem,13vw,10rem)] leading-[0.86] tracking-[-0.055em] text-cream">
           Opened up
         </h1>
         <p className="mt-8 max-w-[38rem] text-[clamp(1.2rem,1.8vw,1.55rem)] font-semibold leading-snug tracking-[-0.015em]">
           Two experiments this site runs on, with the lid off. Same code, same frames, same materials: here you can poke at them.
         </p>
-        <p className="t-label mt-6 text-ink/70">
-          Back to <PageLink href="/" className="link-u">the bench</PageLink>
+        <p className="t-label mt-6 text-ink/90">
+          Back to <PageLink href="/" className="link-u">the home page</PageLink>
         </p>
       </section>
 
       <section data-ground="light" aria-labelledby="pose-title" className={`${SHEET} bg-cream py-[clamp(5rem,12svh,8rem)]`}>
-        <p className="t-label flex items-center gap-3 text-ink/70">
+        <p className="t-label flex items-center gap-3 text-ink/90">
           <span className="rounded-full border-2 border-ink px-2 py-px font-bold">01</span>
           <span>Pose graph</span>
         </p>
@@ -47,7 +47,7 @@ export default function LabPage() {
       </section>
 
       <section data-ground="light" aria-labelledby="turn-title" className={`${SHEET} bg-pop py-[clamp(5rem,12svh,8rem)]`}>
-        <p className="t-label flex items-center gap-3 text-ink/70">
+        <p className="t-label flex items-center gap-3 text-ink/90">
           <span className="rounded-full border-2 border-ink px-2 py-px font-bold">02</span>
           <span>Turntable</span>
         </p>

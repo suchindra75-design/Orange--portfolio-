@@ -18,7 +18,7 @@ export function Worlds() {
         <div className="max-w-[22rem]">
           <p className="text-[1.02rem] leading-[1.5] text-ink/75">
             <span className="md:hidden">{projects.length} projects on my bench, each with its own page: the real screens, the real code, and a demo you can try.</span>
-            <span className="max-md:hidden">Six projects, each with its own page: the real screens, the real code, and a demo you can try.</span>
+            <span className="max-md:hidden">My six main projects, each with its own page: the real screens, the real code, and a demo you can try.</span>
           </p>
           <PageLink href="/projects" className="pill-ink t-label mt-4">
             All projects →

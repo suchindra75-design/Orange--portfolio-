@@ -38,9 +38,10 @@ export function scrollToTarget(target: Target, opts: { immediate?: boolean; dura
   if (lenis) {
     lenis.scrollTo(target, {
       immediate: opts.immediate,
-      duration: opts.duration ?? 1.6,
+      // A jump is a utility: it starts at once and decelerates (exponential ease-out), about a second.
+      duration: opts.duration ?? 1,
       offset: opts.offset ?? 0,
-      easing: (t) => (t < 0.5 ? 16 * t ** 5 : 1 - Math.pow(-2 * t + 2, 5) / 2),
+      easing: (t) => (t >= 1 ? 1 : 1 - Math.pow(2, -10 * t)),
     });
     return;
   }

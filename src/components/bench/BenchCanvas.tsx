@@ -8,7 +8,7 @@ import { bench } from "@/lib/bench";
 import { projects, type ProjectSlug } from "@/content/projects";
 import { BENCH } from "@/content/bench";
 import { buildObject, disposeObject } from "./build";
-import { CREAM, INK, hullGeometry, matMaterial, outlineMaterial, toon } from "./toon";
+import { CREAM, INK, hullGeometry, matMaterial, outlineMaterial, releaseMaterials, toon } from "./toon";
 import { StickerContent, StickerInvalidate, useStickerHandover, useStickerSpecs, useStickerMotions } from "@/components/world/HeroStickers";
 
 /**
@@ -329,7 +329,8 @@ function drawLayers(gl: THREE.WebGLRenderer, scene: THREE.Scene, camera: THREE.C
   // The card (a DOM element) stands on the projected front edge, shrinking as the crane rises.
   const c = targets.card;
   if (!c || !rest || !card.ok) return;
-  const s = THREE.MathUtils.lerp(1, 0.34, ease(p));
+  // It shrinks early in the crane, so it never stands in front of the projects as they arrive.
+  const s = THREE.MathUtils.lerp(1, 0.3, smooth(0, 0.55, p));
   const blend = smooth(0, 0.22, p);
   const dx = (card.x - rest.cx) * blend;
   const dy = (card.y - rest.bottom) * blend;
@@ -375,6 +376,9 @@ export default function BenchCanvas({ hero, targets, onReady, onLost }: { hero: 
   const canvasRect = useRef<DOMRect | null>(null);
   const [shown, setShown] = useState(false);
   useStickerHandover(hero, shown);
+
+  // The shared materials go with this canvas (they would otherwise keep the old page alive).
+  useEffect(() => () => releaseMaterials(), []);
 
   // One loop: GSAP's ticker (after Lenis and ScrollTrigger) draws the bench when it has been asked to.
   useEffect(() => {

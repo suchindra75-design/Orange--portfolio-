@@ -16,12 +16,15 @@
 
 | Token | Value | Use |
 |---|---|---|
-| **pop** (`signal` is an alias) | #FF5A1F | The ground of the hero, /projects, How I build, the footer panorama; accents on cream and ink |
+| **pop** (`signal` is an alias) | #EE5418 (was #FF5A1F; deepened 1 Dec 2026 so cream type on it passes 3:1) | The ground of the hero, /projects, How I build, the footer panorama; accents on cream and ink |
 | cream (`paper`, `bone`) | #FFF3E8 | Content grounds, the name, stickers |
 | ink (`carbon`, `void`) | #140F0B | Dark sections, borders, shadows, text |
-| muted | #8A7A6C | Quiet text on cream |
+| muted | #75675B (was #8A7A6C) | Quiet text on cream (5:1) |
+| pop-deep | #B23C0D | Orange for small text on cream or white (5.4:1); `pop` itself is for large type and fills |
 
 Rhythm on the home page: orange hero → cream projects → ink intro → orange How I build → cream invitation → ink footer band → orange panorama. Sections overlap with a 40px rounded top edge. Every section sets `data-ground` ("light" for orange and cream, "dark" for ink) so the nav pills flip.
+
+**Contrast floor (audit, 1 Dec 2026):** small `.t-label` text on orange is ink at 90% or more (4.9:1), never 60–75%; cream labels on ink are at least 65%; channel and accent colours are deepened for their small labels (verdigris #2E6E5F, terracotta #8E3F27). Long reading text never fades with scroll.
 
 Bricolage has no italic: never use `italic` for emphasis; use weight or colour (`text-pop`, `.hl`).
 

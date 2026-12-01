@@ -43,7 +43,7 @@ export function Tray() {
           </li>
         ))}
       </ol>
-      <p className="t-label text-ink/55" aria-hidden="true">
+      <p className="t-label text-ink/70" aria-hidden="true">
         {shown.length} on the bench · swipe →
       </p>
     </div>
@@ -61,7 +61,7 @@ function TrayCard({ p }: { p: Project }) {
       <div className="border-t-2 border-ink px-4 pb-5 pt-4">
         <p className="t-label truncate text-ink/60">{p.category}</p>
         <h3 className="t-name mt-1.5 text-[1.7rem] leading-[0.95]">{p.title}</h3>
-        <p className="t-label mt-2 text-pop">{p.status.label}</p>
+        <p className="t-label mt-2 text-pop-deep">{p.status.label}</p>
         <p className="mt-3 line-clamp-3 text-[0.98rem] leading-snug text-ink/80">{p.oneLine}</p>
         <span className="t-label mt-4 inline-block">Open →</span>
       </div>

@@ -5,7 +5,7 @@ import * as THREE from "three";
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import type { ProjectSlug } from "@/content/projects";
 import { buildObject, disposeObject } from "@/components/bench/build";
-import { outlineMaterial, toon, toonMode } from "@/components/bench/toon";
+import { outlineMaterial, releaseMaterials, toon, toonMode } from "@/components/bench/toon";
 
 /**
  * LAB · TURNTABLE, the 3D part (loaded only when asked for). One bench object at a time, the
@@ -59,6 +59,7 @@ export default function TurntableCanvas({ slug, outline, soft }: { slug: Project
   const spinRef = useRef<Spin>({ y: -0.5, x: 0.12, vy: 0, vx: 0 });
   const drag = useRef<{ x: number; y: number } | null>(null);
   const inv = useRef<(() => void) | null>(null);
+  useEffect(() => () => releaseMaterials(), []);
   useEffect(() => {
     setShading(soft);
     inv.current?.();

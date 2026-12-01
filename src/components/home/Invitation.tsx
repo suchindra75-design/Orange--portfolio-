@@ -15,8 +15,8 @@ export function Invitation({ as: Tag = "h2", id = "invite-title" }: { as?: "h1" 
         <div className="self-center md:pl-[6vw]">
           <p className="t-body max-w-[26rem] text-ink/75">Curious ideas, ambitious collaborations, problems that look a little too hard. Bring them through.</p>
           <p className="t-label mt-10 text-ink/60">Write to me</p>
-          <a href={email.href!} className="group mt-3 inline-flex items-baseline gap-3 font-display text-[clamp(1.6rem,3vw,2.6rem)] font-semibold tracking-[-0.03em] hover:text-pop">
-            <span className="link-u">{email.display}</span>
+          <a href={email.href!} className="group mt-3 inline-flex max-w-full flex-wrap items-baseline gap-3 font-display text-[clamp(1.6rem,3vw,2.6rem)] font-semibold tracking-[-0.03em] hover:text-pop">
+            <span className="link-u [overflow-wrap:anywhere]">{email.display}</span>
             <span aria-hidden="true" className="text-pop transition-transform duration-500 group-hover:translate-x-1">
               →
             </span>

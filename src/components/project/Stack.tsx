@@ -49,6 +49,10 @@ export function Stack({ project, n }: { project: Project; n: string }) {
   const openRef = useRef(0.18);
   const dragRef = useRef<{ x: number; y: number; v: number } | null>(null);
   const gate = layers.findIndex((l) => l.gate);
+  const sendRef = useRef<HTMLButtonElement>(null);
+  const gateRef = useRef<HTMLDivElement>(null);
+  /** The gate's clock pauses while the visitor is on the card (WCAG 2.2.1: time to answer). */
+  const [held, setHeld] = useState(false);
 
   /** How far apart the layers are, 0…1 (written straight to the scene and the slider). */
   const apply = useCallback((v: number) => {
@@ -63,7 +67,7 @@ export function Stack({ project, n }: { project: Project; n: string }) {
     const scene = sceneRef.current;
     if (!scene) return;
     if (prefersReducedMotion()) {
-      apply(0.62);
+      apply(0.78);
       return;
     }
     apply(0.18);
@@ -72,7 +76,7 @@ export function Stack({ project, n }: { project: Project; n: string }) {
       trigger: scene,
       start: "top 72%",
       once: true,
-      onEnter: () => gsap.to(p, { v: 0.6, duration: 1.2, ease: "expo.out", onUpdate: () => apply(p.v) }),
+      onEnter: () => gsap.to(p, { v: 0.78, duration: 1.2, ease: "expo.out", onUpdate: () => apply(p.v) }),
     });
     return () => st.kill();
   }, [apply]);
@@ -94,18 +98,28 @@ export function Stack({ project, n }: { project: Project; n: string }) {
     return () => window.clearTimeout(t);
   }, [run, layers.length, gate]);
 
-  // The gate times out the way RAYA's does: no answer, no action.
+  // The gate times out the way RAYA's does: no answer, no action. It waits while you're on it.
   useEffect(() => {
-    if (run.state !== "waiting") return;
-    const t = window.setTimeout(() => setRun((r) => ({ ...r, state: "timeout" })), GATE_MS);
+    if (run.state !== "waiting" || held) return;
+    const t = window.setTimeout(() => {
+      // Focus was on the card that is about to go: hand it back to the Send button.
+      if (gateRef.current?.contains(document.activeElement)) sendRef.current?.focus();
+      setRun((r) => ({ ...r, state: "timeout" }));
+    }, GATE_MS);
     return () => window.clearTimeout(t);
-  }, [run.state]);
+  }, [run.state, held]);
 
+  const busy = run.state === "running" || run.state === "waiting";
   const send = () => {
+    if (busy) return;
     setSel(0);
     setRun({ at: -1, state: "running" });
   };
-  const answer = (allow: boolean) => setRun((r) => (allow ? { at: r.at, state: "running" } : { at: r.at, state: "denied" }));
+  const answer = (allow: boolean) => {
+    sendRef.current?.focus();
+    setHeld(false);
+    setRun((r) => (allow ? { at: r.at, state: "running" } : { at: r.at, state: "denied" }));
+  };
 
   const onDown = (e: RPointerEvent<HTMLDivElement>) => {
     dragRef.current = { x: e.clientX, y: e.clientY, v: openRef.current };
@@ -150,7 +164,7 @@ export function Stack({ project, n }: { project: Project; n: string }) {
           <p className="t-body mt-4 max-w-[34rem] opacity-80">Pull the stack apart, pick a layer to see what it does, then send {stack.signal} through it.</p>
 
           <div className="mt-7 flex flex-wrap items-center gap-3">
-            <button type="button" onClick={send} disabled={run.state === "running" || run.state === "waiting"} className="btn" style={{ background: "var(--w-accent)", color: project.world.ground === "dark" ? "#120A0F" : "#F2E9DD" }}>
+            <button ref={sendRef} type="button" onClick={send} aria-disabled={busy} className="btn aria-disabled:opacity-70" style={{ background: "var(--w-accent)", color: project.world.ground === "dark" ? "#120A0F" : "#F2E9DD" }}>
               {run.state === "idle" ? "Send a signal" : run.state === "running" || run.state === "waiting" ? "Signal running…" : "Send it again"}
             </button>
             <label className="t-label flex items-center gap-3 text-[var(--w-muted)]">
@@ -181,16 +195,19 @@ export function Stack({ project, n }: { project: Project; n: string }) {
             ))}
           </ol>
 
-          <div className="chunky-w mt-6 p-6" aria-live="polite">
+          <div className="chunky-w relative z-[1] mt-6 p-6">
             <p className="t-label text-[var(--w-accent)]">
               {String(sel + 1).padStart(2, "0")} · {layers[sel].title}
             </p>
             <p className="t-body mt-2.5">{layers[sel].what}</p>
-            {status && <p className="t-label mt-4 text-[var(--w-muted)]">{status}</p>}
+            {/* Only this one line is announced, once per step (not the whole card) */}
+            <p role="status" className={`t-label text-[var(--w-muted)] ${status ? "mt-4" : ""}`}>
+              {status}
+            </p>
             {run.state === "waiting" && (
-              <div className="mt-5 rounded-2xl border-2 border-[var(--w-ink)] p-4">
+              <div ref={gateRef} onFocus={() => setHeld(true)} onBlur={(e) => !e.currentTarget.contains(e.relatedTarget) && setHeld(false)} onPointerEnter={() => setHeld(true)} onPointerLeave={() => setHeld(false)} className="mt-5 rounded-2xl border-2 border-[var(--w-ink)] p-4">
                 <p className="font-semibold">Allow this action?</p>
-                <p className="mt-1 text-[0.92rem] opacity-80">An example risky action, like moving a file to the Trash. This card waits {GATE_MS / 1000} seconds; with no answer, nothing runs.</p>
+                <p className="mt-1 text-[0.92rem] opacity-80">An example risky action, like moving a file to the Trash. This card waits {GATE_MS / 1000} seconds (longer while you&rsquo;re on it); with no answer, nothing runs.</p>
                 <div className="mt-4 flex gap-3">
                   <button type="button" onClick={() => answer(true)} className="btn !px-5 !py-2.5" style={{ background: "var(--w-accent)", color: project.world.ground === "dark" ? "#120A0F" : "#F2E9DD" }}>
                     Allow
@@ -204,7 +221,7 @@ export function Stack({ project, n }: { project: Project; n: string }) {
           </div>
         </div>
 
-        <div className="lg:col-span-7 lg:sticky lg:top-[calc(var(--header-h)+2rem)]">
+        <div className="max-lg:mt-10 lg:col-span-7 lg:sticky lg:top-[calc(var(--header-h)+2rem)]">
           <div
             ref={sceneRef}
             aria-hidden="true"
@@ -212,7 +229,7 @@ export function Stack({ project, n }: { project: Project; n: string }) {
             onPointerMove={onMove}
             onPointerUp={onUp}
             onPointerCancel={onUp}
-            className="stack-scene relative aspect-[1/1] w-full cursor-grab touch-pan-y select-none active:cursor-grabbing sm:aspect-[5/4]"
+            className="stack-scene relative aspect-[4/5] w-full cursor-grab touch-pan-y select-none active:cursor-grabbing sm:aspect-[1/1] lg:aspect-[5/4]"
           >
             <div ref={worldRef} className="stack-world" style={{ "--n": layers.length, "--open": 0.18 } as CSSProperties}>
               {/* The signal's path, straight up through the layers */}

@@ -72,7 +72,7 @@ export function Footer() {
 
         <div className="mt-[8svh] grid gap-x-10 gap-y-12 border-t border-paper/12 pt-8 md:grid-cols-3 md:pt-10">
           <div>
-            <p className="t-label text-paper/45">Say hello</p>
+            <p className="t-label text-paper/65">Say hello</p>
             {email?.href && (
               <a href={email.href} className="group mt-4 inline-flex items-baseline gap-2 font-display text-[clamp(1.35rem,2.1vw,1.9rem)] font-semibold leading-tight tracking-[-0.02em] text-paper hover:text-signal">
                 <span className="link-u pb-0.5">{email.display}</span>
@@ -85,9 +85,9 @@ export function Footer() {
               {elsewhere.map((l) => (
                 <li key={l.label}>
                   <a href={l.href!} target="_blank" rel="noreferrer" className="group inline-flex items-baseline gap-3 text-[1.02rem] text-paper/80 hover:text-paper">
-                    <span className="t-label w-[5.5rem] text-paper/40">{l.label}</span>
+                    <span className="t-label w-[5.5rem] text-paper/65">{l.label}</span>
                     <span className="link-u">{l.display}</span>
-                    <span aria-hidden="true" className="text-paper/40 group-hover:text-signal">
+                    <span aria-hidden="true" className="text-paper/65 group-hover:text-signal">
                       ↗
                     </span>
                     <span className="sr-only">(opens in a new tab)</span>
@@ -98,14 +98,14 @@ export function Footer() {
           </div>
 
           <nav aria-label="The work">
-            <p className="t-label text-paper/45">The work</p>
+            <p className="t-label text-paper/65">The work</p>
             <ol className="mt-4 grid gap-1.5">
               {mainProjects.map((p) => (
                 <li key={p.slug}>
                   <ProjectLink href={`/projects/${p.slug}`} className="group flex items-baseline gap-4 text-[1.02rem] text-paper/80 hover:text-paper">
-                    <span className="t-label w-6 shrink-0 text-paper/35 group-hover:text-signal">{p.index}</span>
+                    <span className="t-label w-6 shrink-0 text-paper/65 group-hover:text-signal">{p.index}</span>
                     <span className="link-u">{p.title}</span>
-                    <span className="t-label hidden text-paper/35 lg:inline">{p.subtitle}</span>
+                    <span className="t-label hidden text-paper/65 lg:inline">{p.subtitle}</span>
                   </ProjectLink>
                 </li>
               ))}
@@ -124,7 +124,7 @@ export function Footer() {
           </nav>
 
           <div>
-            <p className="t-label text-paper/45">Right now</p>
+            <p className="t-label text-paper/65">Right now</p>
             <p className="mt-4 text-[1.02rem] text-paper/85">
               {site.role} at {site.current.company}
             </p>
@@ -140,7 +140,7 @@ export function Footer() {
           </div>
         </div>
 
-        <div className="t-label mt-16 flex flex-wrap items-center justify-between gap-x-8 gap-y-3 text-paper/35">
+        <div className="t-label mt-16 flex flex-wrap items-center justify-between gap-x-8 gap-y-3 text-paper/65">
           <span>© {site.fullName}</span>
           <span>Designed &amp; built by me · Next.js, React Three Fiber &amp; GSAP</span>
         </div>

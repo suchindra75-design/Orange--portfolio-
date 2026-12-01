@@ -35,7 +35,7 @@ const tilt = (i: number) => ({ ["--tilt" as string]: `${TILT[i % TILT.length]}de
 /** A section label: the number in a small outlined pill, then the words. */
 function Eyebrow({ n, children, tone = "light" }: { n: string; children: ReactNode; tone?: "dark" | "light" }) {
   return (
-    <p className={`t-label flex items-center gap-3 ${tone === "dark" ? "text-cream/65" : "text-ink/70"}`}>
+    <p className={`t-label flex items-center gap-3 ${tone === "dark" ? "text-cream/65" : "text-ink/90"}`}>
       <span className={`rounded-full border-2 px-2 py-px font-bold ${tone === "dark" ? "border-pop text-pop" : "border-ink text-ink"}`}>{n}</span>
       <span>{children}</span>
     </p>
@@ -54,7 +54,7 @@ export default function AboutPage() {
       {/* ── Hero: the name in cream, the badge on its strand */}
       <section data-ground="light" aria-labelledby="about-title" className="section relative grid min-h-[100svh] gap-y-14 bg-pop pb-[clamp(5.5rem,13svh,8.5rem)] text-ink lg:grid-cols-12 lg:gap-x-8">
         <div className="flex min-w-0 flex-col justify-end pt-[calc(var(--header-h)+clamp(3rem,10svh,6rem))] lg:col-span-7 lg:pt-[calc(var(--header-h)+4rem)]">
-          <p className="t-label text-ink/75">About</p>
+          <p className="t-label text-ink/90">About</p>
           <h1 id="about-title" className="t-name mt-6 text-[clamp(3rem,14vw,9.5rem)] leading-[0.86] tracking-[-0.055em] text-cream lg:text-[clamp(5rem,9.2vw,9.5rem)]">
             {first}
             <br />
@@ -64,7 +64,7 @@ export default function AboutPage() {
             {site.role} at {site.current.company}, {site.education.short} student at {site.education.schoolShort}. I build software products, AI assistants, automation and hardware-connected apps,{" "}
             <span className="whitespace-nowrap rounded-[0.3em] border-2 border-ink bg-cream px-[0.25em]">end to end</span>.
           </p>
-          <p className="t-label mt-7 text-ink/75">
+          <p className="t-label mt-7 text-ink/90">
             {site.fullName} · {site.location}
           </p>
         </div>
@@ -179,7 +179,7 @@ export default function AboutPage() {
               <h2 id="edu-title" className="t-name text-[clamp(1.9rem,3.2vw,3rem)] leading-[0.98] tracking-[-0.04em]">
                 {site.education.degree}
               </h2>
-              <p className="t-body mt-4 text-ink/75">
+              <p className="t-body mt-4 text-ink/90">
                 {site.education.school} · <span className="whitespace-nowrap">{site.education.years}</span>
               </p>
             </div>
@@ -196,7 +196,7 @@ export default function AboutPage() {
                   <p className="t-label mt-1.5 text-ink/65">
                     {r.org} · {r.period}
                   </p>
-                  {r.note && <p className="t-body mt-1.5 text-[0.95rem] text-ink/75">{r.note}</p>}
+                  {r.note && <p className="t-body mt-1.5 text-[0.95rem] text-ink/90">{r.note}</p>}
                 </div>
               </li>
             ))}

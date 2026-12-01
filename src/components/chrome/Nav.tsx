@@ -142,9 +142,10 @@ function Menu({
     () => {
       tl.current = gsap
         .timeline({ paused: true, onReverseComplete: () => gsap.set(root.current, { visibility: "hidden" }) })
-        .fromTo(root.current, { clipPath: "inset(0 50% 0 50%)" }, { clipPath: "inset(0 0% 0 0%)", duration: 0.7, ease: "expo.inOut" })
-        .fromTo("[data-item]", { yPercent: 110 }, { yPercent: 0, duration: 0.7, ease: "expo.out", stagger: 0.035 }, 0.25)
-        .fromTo("[data-foot]", { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.4 }, 0.5);
+        // A utility: about 0.7 s to open, and it closes twice as fast (it was 1.4 s / 0.9 s).
+        .fromTo(root.current, { clipPath: "inset(0 50% 0 50%)" }, { clipPath: "inset(0 0% 0 0%)", duration: 0.42, ease: "expo.out" })
+        .fromTo("[data-item]", { yPercent: 110 }, { yPercent: 0, duration: 0.5, ease: "expo.out", stagger: 0.025 }, 0.12)
+        .fromTo("[data-foot]", { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.3 }, 0.3);
     },
     { scope: root },
   );
@@ -164,8 +165,16 @@ function Menu({
       if (prefersReducedMotion()) {
         t.progress(0);
         gsap.set(root.current, { visibility: "hidden" });
-      } else t.timeScale(1.6).reverse();
+      } else t.timeScale(2).reverse();
     }
+  }, [open]);
+
+  // A real modal: while it's open, the page behind can't take focus (Tab stays in the menu and its Close button).
+  useEffect(() => {
+    if (!open) return;
+    const behind = [document.getElementById("main"), document.querySelector("footer")].filter(Boolean) as HTMLElement[];
+    behind.forEach((el) => (el.inert = true));
+    return () => behind.forEach((el) => (el.inert = false));
   }, [open]);
 
   useEffect(() => {
@@ -194,7 +203,7 @@ function Menu({
             </li>
           ))}
         </ol>
-        <p className="t-label mt-10 text-muted">The six worlds</p>
+        <p className="t-label mt-10 text-muted">Main projects</p>
         <ul className="mt-3 grid gap-2">
           {mainProjects.map((p) => (
             <li key={p.slug} className="overflow-hidden">

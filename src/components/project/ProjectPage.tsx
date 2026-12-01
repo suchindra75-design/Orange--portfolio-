@@ -81,7 +81,7 @@ export function ProjectPage({ project }: { project: Project }) {
           <p className="t-label mb-5 flex flex-wrap items-center gap-x-4 gap-y-2 text-[var(--w-muted)]">
             <span className="text-[var(--w-accent)]">{project.index}</span>
             <span>{project.category}</span>
-            {project.family && <span className="opacity-70">· {project.family}</span>}
+            {project.family && <span>· {project.family}</span>}
           </p>
           <ViewTransition name={`title-${project.slug}`} share="morph" default="none">
             <h1 id="project-title" className={`t-name w-fit max-w-full tracking-[-0.05em] ${project.title.length > 14 ? "text-[clamp(2.8rem,7.2vw,8rem)]" : "text-[clamp(3.2rem,12vw,13rem)]"}`}>
@@ -293,7 +293,7 @@ export function ProjectPage({ project }: { project: Project }) {
           </ViewTransition>
           <div aria-hidden="true" className="absolute inset-0" style={{ background: `linear-gradient(to top, ${next.world.bg} 10%, transparent 75%)` }} />
           {/* The next object on the bench, waiting to be picked up */}
-          <div aria-hidden="true" className="next-object pointer-events-none absolute bottom-[clamp(1.5rem,6svh,4rem)] right-[var(--gutter)] w-[clamp(7rem,18vw,15rem)]">
+          <div aria-hidden="true" className="next-object pointer-events-none absolute bottom-[clamp(5rem,14svh,8rem)] right-[var(--gutter)] w-[clamp(6rem,13vw,11rem)]">
             <Image src={`/bench/${next.slug}.webp`} alt="" width={280} height={280} sizes="(max-width: 768px) 30vw, 15rem" className="h-auto w-full" />
           </div>
           <div className="relative flex min-h-[70svh] flex-col justify-end px-[var(--gutter)] pb-[clamp(2rem,7svh,4.5rem)]">
@@ -304,7 +304,8 @@ export function ProjectPage({ project }: { project: Project }) {
             <p className="t-label mt-3 opacity-70">{next.category}</p>
           </div>
         </ProjectLink>
-        <div className="flex justify-between px-[var(--gutter)] py-6">
+        {/* The footer overlaps the page by 40px (its rounded top): this row keeps clear of it */}
+        <div className="flex justify-between px-[var(--gutter)] pb-[calc(1.5rem+40px)] pt-6">
           <PageLink href="/projects" className="t-label link-u opacity-80">
             ← All projects
           </PageLink>

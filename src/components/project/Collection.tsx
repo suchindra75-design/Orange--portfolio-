@@ -10,7 +10,7 @@ export function Collection() {
   return (
     <PageShell ground="light" className="bg-pop text-ink">
       <header className="section pb-14 pt-[calc(var(--header-h)+clamp(3rem,10svh,7rem))]" data-ground="light">
-        <p className="t-label text-ink/70">The work · {mainProjects.length + alsoBuilt.length} projects</p>
+        <p className="t-label text-ink/90">The work · {mainProjects.length + alsoBuilt.length} projects</p>
         <h1 className="t-name mt-6 text-[clamp(3.4rem,11vw,10rem)] leading-[0.84] text-cream">
           Stuff I made
         </h1>
@@ -19,6 +19,7 @@ export function Collection() {
         </p>
       </header>
       <div className="section pb-[clamp(5rem,12svh,8rem)]" data-ground="light">
+        <h2 className="sr-only">Main projects</h2>
         <CardGrid projects={mainProjects} />
       </div>
       <section data-ground="light" className="section rounded-t-[40px] bg-cream pb-[clamp(6rem,16svh,11rem)] pt-[clamp(3rem,8svh,5rem)]" aria-labelledby="also-title">

@@ -75,10 +75,11 @@ export function Hero() {
     () => {
       if (prefersReducedMotion()) return;
       const tl = gsap.timeline({ defaults: { ease: MOTION.settle } });
-      tl.from("[data-letter]", { yPercent: 110, duration: 0.7, stagger: 0.045 }, 0.1)
-        .from(fig.current, { yPercent: 18, scale: 0.92, autoAlpha: 0, duration: 0.8, ease: "back.out(1.3)" }, 0.35)
-        .from("[data-sticker]", { scale: 0.4, autoAlpha: 0, duration: 0.55, stagger: 0.09 }, 0.75)
-        .from("[data-lead]", { y: 24, autoAlpha: 0, duration: 0.6, ease: "power3.out" }, 0.8);
+      // Done inside 1.2 s (DESIGN.md §4): name, then card, then stickers and the line.
+      tl.from("[data-letter]", { yPercent: 110, duration: 0.65, stagger: 0.04 }, 0.1)
+        .from(fig.current, { yPercent: 18, scale: 0.92, autoAlpha: 0, duration: 0.75, ease: "back.out(1.3)" }, 0.3)
+        .from("[data-sticker]", { scale: 0.4, autoAlpha: 0, duration: 0.45, stagger: 0.07 }, 0.6)
+        .from("[data-lead]", { y: 20, autoAlpha: 0, duration: 0.5, ease: "expo.out" }, 0.65);
       heroIntro.tl = tl;
       return () => {
         heroIntro.tl = null;
@@ -134,7 +135,7 @@ export function Hero() {
     // The crane's stage: on the bench it's taller than the screen and the hero sticks inside it
     // (CSS sticky, so the hero is never moved in the DOM; see .crane-stage in globals.css).
     <div data-crane-stage className="crane-stage relative">
-    <section ref={root} id="hero" data-ground="light" aria-labelledby="hero-name" className="relative h-[100svh] min-h-[600px] overflow-hidden bg-pop text-ink">
+    <section ref={root} id="hero" data-ground="light" aria-labelledby="hero-name" className="relative h-[100svh] min-h-[600px] overflow-clip bg-pop text-ink">
       {/* The name, huge, in cream */}
       <h1 id="hero-name" aria-label={site.name} className="t-name absolute inset-x-0 top-[calc(var(--header-h)+3svh)] z-[1] flex justify-center overflow-hidden whitespace-nowrap text-[min(19.6vw,40svh)] leading-[0.86] text-cream">
         {NAME.split("").map((c, i) => (
@@ -178,6 +179,11 @@ export function Hero() {
       {load3D && !benchMode && <HeroStickers hero={root} />}
       {benchMode && <Bench hero={root} card={card} fig={fig} />}
 
+      {/* The line, under the name on narrower screens, so every size says what he does in the first screen */}
+      <p data-lead className="absolute inset-x-[var(--gutter)] top-[calc(var(--header-h)+3svh+min(19.6vw,40svh)*0.9)] z-[5] max-w-[26rem] text-[clamp(1.02rem,2.6vw,1.3rem)] font-semibold leading-[1.22] tracking-[-0.015em] text-ink xl:hidden">
+        Full stack dev who builds things that talk, sense and ship.
+      </p>
+
       {/* The line */}
       <div data-lead className="absolute bottom-[clamp(1.5rem,6svh,3.5rem)] left-[var(--gutter)] z-[5] max-w-[21rem] max-xl:hidden">
         <p className="text-[clamp(1.3rem,1.9vw,1.75rem)] font-semibold leading-[1.18] tracking-[-0.02em]">Full stack dev who builds things that talk, sense and ship.</p>
@@ -190,7 +196,7 @@ export function Hero() {
         data-see-work
         onClick={() => {
           const end = craneEnd();
-          scrollToTarget(end ?? "#worlds", { duration: 1.4 });
+          scrollToTarget(end ?? "#worlds", { duration: 1.1 });
         }}
         className="pill-ink t-label absolute bottom-[clamp(1.5rem,6svh,3.5rem)] right-[var(--gutter)] z-[5] max-md:hidden">
         See the work ↓

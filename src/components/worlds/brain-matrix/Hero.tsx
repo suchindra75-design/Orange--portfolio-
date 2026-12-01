@@ -4,6 +4,9 @@ import { useEffect, useRef } from "react";
 import { useReducedMotion } from "@/lib/hooks";
 import { PAPER, artifacts, drawPaper, drawPen, eeg, eog, eyeMovements, recordingTime, runCanvas, totalSamples } from "./signal";
 
+/** Channel colours deepened for their small labels (≥4.5:1 on the paper); the traces keep the originals. */
+const LABEL_INK: Record<string, string> = { "#3F8F7C": "#2E6E5F", "#B5573A": "#8E3F27" };
+
 /** The six channels, named as the app names them (field1–field6 of the cloud channel). */
 const LANES = [
   { name: "EEG value", sub: "field1 · µV", f: eeg, color: PAPER.ink, amp: 0.42, width: 1.15 },
@@ -125,8 +128,8 @@ export function HeroVisual() {
               className="flex flex-col justify-start pl-2 pt-1 md:justify-center md:pl-0 md:pt-0 md:text-right"
               style={{ animation: reduced ? undefined : `fade-in 0.5s ease-out ${0.15 + i * 0.09}s both` }}
             >
-              <span className="t-label w-fit rounded-[2px] md:self-end bg-[#F5EEE3]/85 px-1 text-[0.56rem] leading-tight md:bg-transparent md:px-0 md:text-[0.64rem]" style={{ color: i === 0 ? PAPER.ink : ln.color === PAPER.muted ? PAPER.ink : ln.color }}>
-                <span className="mr-2 opacity-50">{String(i + 1).padStart(2, "0")}</span>
+              <span className="t-label w-fit rounded-[2px] md:self-end bg-[#F5EEE3]/85 px-1 text-[0.56rem] leading-tight md:bg-transparent md:px-0 md:text-[0.64rem]" style={{ color: i === 0 ? PAPER.ink : ln.color === PAPER.muted ? PAPER.ink : (LABEL_INK[ln.color] ?? ln.color) }}>
+                <span className="mr-2">{String(i + 1).padStart(2, "0")}</span>
                 {ln.name}
               </span>
               <span className="t-label hidden text-[0.56rem] leading-tight md:block" style={{ color: PAPER.muted }}>

@@ -1,4 +1,7 @@
+import type { Metadata } from "next";
 import { PageShell } from "@/components/chrome/PageShell";
+
+export const metadata: Metadata = { title: "Page not found" };
 import { PageLink } from "@/components/chrome/Links";
 
 export default function NotFound() {

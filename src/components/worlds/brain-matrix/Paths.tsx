@@ -122,7 +122,7 @@ function SplitPacket() {
                 {s.chunk}
               </code>
               <span className="t-label text-[var(--w-muted)] md:hidden">Emitted</span>
-              <span className="font-mono text-[0.95rem]" style={{ color: PAPER.verdigris }}>
+              <span className="font-mono text-[0.95rem]" style={{ color: "#2E6E5F" }}>
                 {s.pairs.length ? s.pairs.map(fmt).join("  ") : "—"}
               </span>
               <span className="t-label text-[var(--w-muted)] md:hidden">Kept</span>
@@ -155,7 +155,8 @@ export function Paths({ n }: WorldProps) {
         {TRACKS.map((tr) => (
           <div key={tr.key} className="grid gap-8 border-b border-current/15 py-10 md:grid-cols-12">
             <div className="md:col-span-3">
-              <p className="t-label" style={{ color: tr.color }}>
+              {/* Text in the track's colour, deepened enough to read at label size (4.8:1 on the paper) */}
+              <p className="t-label" style={{ color: tr.color === PAPER.verdigris ? "#2E6E5F" : tr.color }}>
                 {tr.key} · {tr.name}
               </p>
               <p className="mt-3 font-display text-[clamp(1.35rem,2vw,1.8rem)] font-medium leading-tight" style={{ fontVariationSettings: '"opsz" 144, "SOFT" 100, "WONK" 1' }}>

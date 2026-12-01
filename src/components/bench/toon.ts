@@ -98,6 +98,18 @@ export function outlineMaterial() {
 }
 
 /**
+ * Releases every shared material when a canvas that used them goes away. Kept alive, each one held
+ * the old renderer (three.js listens for its dispose), and through it the whole previous page: a
+ * leak of about 1,500 DOM nodes per visit to the home page.
+ */
+export function releaseMaterials() {
+  cache.forEach((m) => m.dispose());
+  cache.clear();
+  hullMat?.dispose();
+  hullMat = null;
+}
+
+/**
  * The hull geometry for an outline: the same shape with normals averaged across hard edges
  * (so a box's corners don't split open when it is pushed outward).
  */

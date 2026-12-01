@@ -121,7 +121,7 @@ export function PoseGraph() {
         onPointerMove={onPoint}
         onPointerDown={onPoint}
         onKeyDown={onKey}
-        className="lab-graph aspect-square w-full touch-none rounded-[28px] border-2 border-ink bg-cream outline-none focus-visible:ring-4 focus-visible:ring-ink/40"
+        className="lab-graph aspect-square w-full touch-none rounded-[28px] border-2 border-ink bg-cream outline-none focus-visible:ring-4 focus-visible:ring-ink"
       >
         <circle r={R * 0.85} fill="none" stroke="var(--color-ink)" strokeOpacity=".12" strokeDasharray="1 1.5" strokeWidth=".4" />
         <circle r={R * 0.22} fill="none" stroke="var(--color-ink)" strokeOpacity=".12" strokeWidth=".4" />
@@ -151,11 +151,11 @@ export function PoseGraph() {
           <img src={src(at)} alt={`The character, frame ${name(at)}`} width={360} height={450} className="block aspect-[4/5] w-full bg-[#C8392B] object-cover object-bottom" />
         </div>
         <dl className="t-label mt-5 grid grid-cols-2 gap-x-4 gap-y-2">
-          <dt className="text-ink/55">Frame</dt>
+          <dt className="text-ink/70">Frame</dt>
           <dd>{name(at)}</dd>
-          <dt className="text-ink/55">Looking</dt>
+          <dt className="text-ink/70">Looking</dt>
           <dd>{at === 0 ? "at you" : `${Math.round((ANG[at] * 180) / Math.PI)}° · ${Math.round(MAG[at] * 100)}% turned`}</dd>
-          <dt className="text-ink/55">Last route</dt>
+          <dt className="text-ink/70">Last route</dt>
           <dd>{steps ? `${steps} real frames` : "—"}</dd>
         </dl>
       </div>

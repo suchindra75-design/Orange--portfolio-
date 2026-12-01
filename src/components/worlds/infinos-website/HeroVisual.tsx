@@ -111,7 +111,7 @@ export function HeroVisual() {
         <span className="inline-block h-px w-8 bg-[var(--w-accent)]" />
         <span className="t-label">Cycles render · reveal sequence</span>
       </div>
-      <p className={`t-label absolute right-[calc(var(--gutter)*0.55)] top-1/2 hidden -translate-y-1/2 text-[var(--w-muted)] opacity-70 lg:block ${s.credit}`}>INFINOS Pro Dual-Chamber Bag · © INFINOS Tech</p>
+      <p className={`t-label absolute right-[calc(var(--gutter)*0.55)] top-1/2 hidden -translate-y-1/2 text-[var(--w-muted)] lg:block ${s.credit}`}>INFINOS Pro Dual-Chamber Bag · © INFINOS Tech</p>
     </div>
   );
 }

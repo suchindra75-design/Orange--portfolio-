@@ -420,8 +420,7 @@ export function Demo({ project, n }: WorldProps) {
                 maxLength={140}
                 autoComplete="off"
                 placeholder="e.g. Open Spotify"
-                className="min-w-0 flex-1 rounded-full border bg-transparent px-4 py-2.5 text-[0.95rem] outline-none placeholder:text-[var(--w-muted)] placeholder:opacity-70 focus-visible:border-[var(--w-accent)]"
-                style={{ borderColor: "rgba(201,198,204,0.24)" }}
+                className="min-w-0 flex-1 rounded-full border border-[rgba(201,198,204,0.24)] bg-transparent px-4 py-2.5 text-[0.95rem] outline-none placeholder:text-[var(--w-muted)] placeholder:opacity-70 focus-visible:border-[var(--w-accent)] focus-visible:ring-2 focus-visible:ring-[var(--w-accent)]"
               />
               <button
                 type="submit"
