@@ -4,8 +4,8 @@
  * Three fields move together on the GPU:
  *   velocity   the water: pushed by the pointer, kept swirling by vorticity, made
  *              incompressible by a pressure solve each frame
- *   dye        ink (red channel) and cream (green channel) poured in where the pointer moves,
- *              carried by the water and fading slowly
+ *   dye        colour poured in where the pointer moves (premultiplied: rgb × amount, and the
+ *              amount), carried by the water, mixing as it goes, fading slowly
  *   map        for every pixel, how far the name has been dragged from where it was printed;
  *              carried by the water too, and always easing back to zero, so the letters smear
  *              and swirl when stirred and then pull themselves back together
@@ -39,12 +39,12 @@ const FRAG = {
   splat: `${HEAD}
 uniform sampler2D uTarget;
 uniform float aspect, radius;
-uniform vec3 color;
+uniform vec4 color;
 uniform vec2 point;
 void main() {
   vec2 p = vUv - point;
   p.x *= aspect;
-  o = vec4(texture(uTarget, vUv).xyz + exp(-dot(p, p) / radius) * color, 1.0);
+  o = texture(uTarget, vUv) + exp(-dot(p, p) / radius) * color;
 }`,
   advect: `${HEAD}
 uniform sampler2D uVelocity, uSource;
@@ -115,7 +115,7 @@ void main() {
 }`,
   display: `${HEAD}
 uniform sampler2D uDye, uMap, uName;
-uniform vec3 bg, nameCol, ink, cream;
+uniform vec3 bg, nameCol;
 void main() {
   vec2 d = texture(uMap, vUv).xy;
   // A touch of split where the name is dragged hardest, like wet ink pulling apart.
@@ -123,9 +123,9 @@ void main() {
   float n = texture(uName, vUv + d).a;
   float n2 = texture(uName, vUv + d * 1.18).a;
   vec3 c = mix(bg, nameCol, max(n, n2 * 0.55 * pull));
-  vec3 dye = texture(uDye, vUv).rgb;
-  c = mix(c, cream, smoothstep(0.0, 0.9, dye.g) * 0.9);
-  c = mix(c, ink, smoothstep(0.0, 0.8, dye.r));
+  vec4 dye = texture(uDye, vUv);
+  float a = clamp(dye.a, 0.0, 1.0);
+  c = mix(c, dye.rgb / max(dye.a, 0.001), smoothstep(0.0, 0.8, a));
   o = vec4(c, 1.0);
 }`,
 };
@@ -134,23 +134,24 @@ type Prog = { p: WebGLProgram; u: (name: string) => WebGLUniformLocation | null 
 type Target = { t: WebGLTexture; fb: WebGLFramebuffer; w: number; h: number };
 type Double = { read: Target; write: Target; swap(): void };
 
-export type InkColors = { bg: string; name: string; ink: string; cream: string };
+export type InkColors = { bg: string; name: string };
+export type RGB = [number, number, number];
+export const rgb = (hex: string) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255) as RGB;
 
 export type Ink = {
   /** Re-measure the canvas and rebuild the fields (call on resize). */
   resize(): void;
   /** Redraw the name texture (call when the name or its font changes). */
   setName(draw: (ctx: CanvasRenderingContext2D, w: number, h: number) => void): void;
-  /** A stroke: the pointer moved from (x, y) by (dx, dy), all in 0…1 of the canvas (y down). */
-  stir(x: number, y: number, dx: number, dy: number, strength?: number): void;
-  /** A splash: ink thrown out in every direction from (x, y). */
-  splash(x: number, y: number, power?: number): void;
+  /** A stroke: the pointer moved from (x, y) by (dx, dy), all in 0…1 of the canvas (y down),
+   *  pouring `color` (or nothing, for a current that only moves the water). */
+  stir(x: number, y: number, dx: number, dy: number, strength?: number, color?: RGB | null): void;
+  /** A splash: `color` thrown out in every direction from (x, y). */
+  splash(x: number, y: number, power?: number, color?: RGB): void;
   /** Advance the water by dt seconds and draw. */
   frame(dt: number): void;
   dispose(): void;
 };
-
-const rgb = (hex: string) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255) as [number, number, number];
 
 export function createInk(canvas: HTMLCanvasElement, colors: InkColors): Ink | null {
   const gl = canvas.getContext("webgl2", { alpha: false, antialias: false, depth: false, stencil: false, premultipliedAlpha: false, preserveDrawingBuffer: false, powerPreference: "high-performance" });
@@ -208,7 +209,7 @@ export function createInk(canvas: HTMLCanvasElement, colors: InkColors): Ink | n
     gl.bindFramebuffer(gl.FRAMEBUFFER, fb);
     gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, t, 0);
     gl.viewport(0, 0, w, h);
-    gl.clearColor(0, 0, 0, 1);
+    gl.clearColor(0, 0, 0, 0);
     gl.clear(gl.COLOR_BUFFER_BIT);
     const out = { t, fb, w, h };
     made.push(out);
@@ -292,19 +293,19 @@ export function createInk(canvas: HTMLCanvasElement, colors: InkColors): Ink | n
     unit = 0;
   };
 
-  const splat = (field: Double, texel: [number, number], x: number, y: number, c: [number, number, number], radius: number) => {
+  const splat = (field: Double, texel: [number, number], x: number, y: number, c: [number, number, number, number], radius: number) => {
     const pr = program("splat", texel);
     bind(pr, "uTarget", field.read);
     gl.uniform1f(pr.u("aspect"), aspect);
     gl.uniform2f(pr.u("point"), x, 1 - y);
-    gl.uniform3f(pr.u("color"), c[0], c[1], c[2]);
+    gl.uniform4f(pr.u("color"), c[0], c[1], c[2], c[3]);
     gl.uniform1f(pr.u("radius"), aspect > 1 ? radius * aspect : radius);
     draw(field.write);
     field.swap();
   };
 
-  const C = { bg: rgb(colors.bg), name: rgb(colors.name), ink: rgb(colors.ink), cream: rgb(colors.cream) };
-  let pour = 0; // alternates ink and cream so the swirls carry both
+  const C = { bg: rgb(colors.bg), name: rgb(colors.name) };
+  const INKY = rgb("#140F0B");
 
   const ink: Ink = {
     resize() {
@@ -315,20 +316,21 @@ export function createInk(canvas: HTMLCanvasElement, colors: InkColors): Ink | n
       drawName = fn;
       uploadName();
     },
-    stir(x, y, dx, dy, strength = 1) {
+    stir(x, y, dx, dy, strength = 1, color = INKY) {
       const f = 5200 * strength;
-      splat(vel, simTexel, x, y, [dx * f * (aspect < 1 ? aspect : 1), -dy * f, 0], 0.0028);
-      const amount = Math.min(0.7, Math.hypot(dx, dy) * 26) * strength;
-      pour = (pour + 1) % 5;
-      splat(dye, dyeTexel, x, y, pour < 3 ? [amount * 0.9, 0, 0] : [0, amount * 0.8, 0], 0.0016);
+      splat(vel, simTexel, x, y, [dx * f * (aspect < 1 ? aspect : 1), -dy * f, 0, 0], 0.0028);
+      if (!color) return;
+      const a = Math.min(0.7, Math.hypot(dx, dy) * 26) * strength;
+      splat(dye, dyeTexel, x, y, [color[0] * a, color[1] * a, color[2] * a, a], 0.0016);
     },
-    splash(x, y, power = 1) {
+    splash(x, y, power = 1, color = INKY) {
       for (let i = 0; i < 7; i++) {
         const a = (i / 7) * Math.PI * 2 + Math.random() * 0.6;
         const s = (0.6 + Math.random() * 0.6) * power;
-        splat(vel, simTexel, x, y, [Math.cos(a) * 900 * s, Math.sin(a) * 900 * s, 0], 0.006);
+        splat(vel, simTexel, x, y, [Math.cos(a) * 900 * s, Math.sin(a) * 900 * s, 0, 0], 0.006);
       }
-      splat(dye, dyeTexel, x, y, [0.75 * power, 0.3 * power, 0], 0.0032);
+      const a = 0.85 * Math.min(1, power);
+      splat(dye, dyeTexel, x, y, [color[0] * a, color[1] * a, color[2] * a, a], 0.0032);
     },
     frame(dt) {
       gl.disable(gl.BLEND);
@@ -398,8 +400,6 @@ export function createInk(canvas: HTMLCanvasElement, colors: InkColors): Ink | n
       bind(pr, "uName", name);
       gl.uniform3f(pr.u("bg"), ...C.bg);
       gl.uniform3f(pr.u("nameCol"), ...C.name);
-      gl.uniform3f(pr.u("ink"), ...C.ink);
-      gl.uniform3f(pr.u("cream"), ...C.cream);
       draw(null);
     },
     dispose() {

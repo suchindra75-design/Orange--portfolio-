@@ -42,7 +42,6 @@ const SYNONYMS: Record<ProjectSlug, string> = {
   "brain-matrix": "eeg brain biosignal bluetooth ble sleep mask hardware research mobile app",
   "simplein-school": "school erp saas education multi tenant supabase portals",
   "ai-3d-studio": "ai 3d photogrammetry image model studio local",
-  nocturne: "webgl story manga shader motion website animation",
 };
 
 const PAGE_KEYS: Record<string, string> = {

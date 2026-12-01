@@ -14,7 +14,7 @@ import type { WorldProps } from "../types";
  * THE DEMO: a dusk living room in 3D (world/acts/RayaScene.tsx, through the shared Stage) and
  * the instruction pipeline over it: instruction → interpretation → signal → ESP controller →
  * appliance. Each appliance carries its own switch, pinned to it by the scene. Everything runs
- * in the browser and is badged as a concept-demo simulation. Without WebGL the 2D house
+ * in the browser and is badged as a recreation (the real setup runs on RAYA). Without WebGL the 2D house
  * drawing stands in for the room and still answers every command.
  *
  * Lifecycle: the shared store's devices are reset to "all off" on mount and unmount, so the
@@ -318,7 +318,7 @@ export function Demo({ n }: WorldProps) {
           <div data-intro className="absolute bottom-8 left-[var(--gutter)] right-[var(--gutter)] max-w-[34rem] md:bottom-10">
             <p className="t-lead text-bone/85">Type an instruction or flip a switch. The controller {webgl ? "on the console" : "on the hall wall"} receives it and a pulse carries it to the appliance, which answers only when the pulse arrives.</p>
             <p className="mt-5 flex flex-wrap items-center gap-3">
-              <span className="sim max-w-full whitespace-normal sm:whitespace-nowrap">Concept demo · simulation · no hardware connected</span>
+              <span className="sim max-w-full whitespace-normal sm:whitespace-nowrap">Recreated in your browser · the real one runs on RAYA</span>
               <span className="t-label text-bone/50">Scroll into the room ↓</span>
             </p>
           </div>
@@ -432,7 +432,7 @@ export function Demo({ n }: WorldProps) {
               </div>
 
               <div className="min-w-0 md:pb-1">
-                <span className="sim max-w-full whitespace-normal sm:whitespace-nowrap">Concept demo · simulation · no hardware connected</span>
+                <span className="sim max-w-full whitespace-normal sm:whitespace-nowrap">Recreated in your browser · the real one runs on RAYA</span>
                 <p className="t-label mt-2.5 normal-case tracking-[0.04em] text-bone/70">
                   Runs in your browser: a small rule parser stands in for the language understanding.
                 </p>

@@ -30,12 +30,13 @@ const toonFrag = /* glsl */ `
   uniform vec3 uLight;
   uniform float uDim;
   uniform float uMode;
+  uniform float uFlat;
   varying vec3 vN;
   void main() {
     float d = dot(normalize(vN), uLight);
     vec3 stepped = d > 0.5 ? uColor : d > 0.08 ? uColor * 0.82 : mix(uColor, uInk, 0.35);
     vec3 soft = mix(mix(uColor, uInk, 0.35), uColor, clamp(d * 0.75 + 0.35, 0.0, 1.0));
-    vec3 c = mix(stepped, soft, uMode);
+    vec3 c = mix(mix(stepped, soft, uMode), uColor, uFlat);
     c = mix(c, c * 0.4 + uInk * 0.1, uDim);
     gl_FragColor = vec4(c, 1.0);
   }
@@ -47,7 +48,10 @@ type DimUniform = { value: number };
 export const toonMode = { value: 0 };
 
 const cache = new Map<string, THREE.ShaderMaterial>();
-/** The shared toon material for one colour (and one dim uniform per object, see `objectDim`). */
+/**
+ * The shared toon material for one colour (and one dim uniform per object, see `objectDim`).
+ * A colour written "glow:#RRGGBB" is lit from inside: flat, no shading steps (an LED, a lit bulb).
+ */
 export function toon(color: string, dim: DimUniform) {
   const key = `${color}|${(dim as unknown as { id: number }).id ?? ""}`;
   let m = cache.get(key);
@@ -56,7 +60,8 @@ export function toon(color: string, dim: DimUniform) {
       vertexShader: toonVert,
       fragmentShader: toonFrag,
       uniforms: {
-        uColor: { value: new THREE.Color(color) },
+        uColor: { value: new THREE.Color(color.replace(/^glow:/, "")) },
+        uFlat: { value: color.startsWith("glow:") ? 1 : 0 },
         uInk: { value: new THREE.Color(INK) },
         uLight: { value: LIGHT_DIR },
         uDim: dim,

@@ -13,7 +13,7 @@ import { StickerContent, StickerInvalidate, useStickerHandover, useStickerSpecs,
 
 /**
  * THE BENCH (home hero, desktop with a mouse): one canvas, one WebGL context, two layers.
- *   1. The bench: a cutting-mat table and the eight project objects, seen by the crane camera.
+ *   1. The bench: a cutting-mat table and the seven project objects, seen by the crane camera.
  *   2. The hero's three vinyl stickers, drawn on top with their own pixel camera (HeroStickers).
  *
  * Rendering: frameloop "never". The canvas draws inside GSAP's ticker, after Lenis and

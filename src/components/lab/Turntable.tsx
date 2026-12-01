@@ -20,7 +20,6 @@ const SHORT: Record<ProjectSlug, string> = {
   "brain-matrix": "Brain Matrix",
   "simplein-school": "SIMPLEIN",
   "ai-3d-studio": "AI 3D Studio",
-  nocturne: "Nocturne",
 };
 
 const TurntableCanvas = dynamic(() => import("./TurntableCanvas"), { ssr: false });

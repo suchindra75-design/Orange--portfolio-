@@ -916,8 +916,8 @@ html[data-bench] #worlds {
 }
 /* The crane: 130% of a screen of scroll while the hero stays put (sticky, never re-parented). */
 html[data-bench] .crane-stage {
-  /* 130vh of crane, then the tour: 48vh per project plus one to arrive and one to leave (9 units). */
-  height: calc(max(100svh, 600px) + 130vh + 9 * 48vh);
+  /* 130vh of crane, then the tour: 48vh per project plus one to arrive and one to leave (8 units for 7 projects). */
+  height: calc(max(100svh, 600px) + 130vh + 8 * 48vh);
 }
 html[data-bench] .crane-stage > #hero {
   position: sticky;
@@ -1208,12 +1208,55 @@ dd {
 .ink-panel[data-running] .ink-canvas {
   opacity: 1;
 }
-.ink-hint {
+/* The tools (ink picker, hint) only appear once there is ink to pick. */
+.ink-tools {
   opacity: 0;
-  transition: opacity 0.5s var(--ease-out-expo) 0.8s;
+  visibility: hidden;
+  transition: opacity 0.5s var(--ease-out-expo) 0.6s, visibility 0s 0.6s;
 }
-.ink-panel[data-running] .ink-hint {
+.ink-panel[data-running] .ink-tools {
   opacity: 1;
+  visibility: visible;
+}
+.ink-swatch {
+  box-shadow: 0 3px 0 var(--color-ink);
+  transition: translate 0.25s var(--ease-out-expo), box-shadow 0.25s var(--ease-out-expo);
+}
+.ink-swatch:hover {
+  translate: 0 -2px;
+  box-shadow: 0 5px 0 var(--color-ink);
+}
+.ink-swatch[aria-pressed="true"] {
+  outline: 3px solid var(--color-cream);
+  outline-offset: 2px;
+}
+/* "Say hello": leans toward the cursor (InkName.tsx sets translate), springs back. */
+.ink-cta {
+  font-size: 0.85rem;
+  padding: 0.95rem 1.4rem;
+  transition: translate 0.45s var(--ease-out-expo), scale 0.25s var(--ease-out-expo);
+}
+.ink-cta:hover {
+  scale: 1.05;
+}
+/* A drop falling from the top, accelerating, until it bursts into the ink. */
+.ink-drop {
+  position: absolute;
+  top: 0;
+  width: 14px;
+  height: 18px;
+  margin-left: -7px;
+  border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%;
+  border: 2px solid var(--color-ink);
+  animation: ink-fall 0.62s cubic-bezier(0.55, 0, 1, 0.45) forwards;
+}
+@keyframes ink-fall {
+  from {
+    transform: translateY(-24px) scaleY(1.25);
+  }
+  to {
+    transform: translateY(var(--to)) scaleY(1.4);
+  }
 }
 .ink-hint-touch {
   display: none;

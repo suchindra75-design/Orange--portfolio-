@@ -19,8 +19,7 @@ export type ProjectSlug =
   | "infinos-app"
   | "brain-matrix"
   | "simplein-school"
-  | "ai-3d-studio"
-  | "nocturne";
+  | "ai-3d-studio";
 
 export type Tone = "live" | "dev" | "concept" | "prelaunch" | "built";
 
@@ -144,16 +143,16 @@ export const projects: Project[] = [
     title: "ESP32 Home Automation System",
     subtitle: "Smart-home automation",
     category: "Home automation · ESP32",
-    status: { label: "Concept demo", tone: "concept" },
+    status: { label: "Live · driven by RAYA", tone: "live" },
     role: "Design & development",
-    oneLine: "Say “turn on the lights” and an ESP32 controller switches the appliance: the idea, shown as a concept demo.",
+    oneLine: "Tell RAYA “turn on the lights” and an ESP32 controller switches the real appliance. It’s live, wired into his own assistant.",
     hook: "One sentence instead of one app per device.",
     idea:
       "Switching a light, a fan or a TV shouldn’t need a different app for each. A plain instruction, spoken or typed, should be enough: it is interpreted into a device and a state, and a control signal goes to a microcontroller wired to the appliance.",
     built: [
-      "The instruction → interpretation → control signal → ESP controller → appliance flow that this page demonstrates.",
-      "An ESP32 home-automation controller with a two-channel relay, written in Embedded C (a résumé project).",
-      "The language layer is a concept. The room on this page is an in-browser demonstration of the intended flow.",
+      "An ESP32 home-automation controller with a two-channel relay, written in Embedded C.",
+      "Linked to RAYA, his voice assistant: a spoken instruction becomes a device and a state, and RAYA sends the control signal to the board.",
+      "The room on this page recreates that flow in your browser; the real one switches real appliances at home.",
     ],
     features: [
       { title: "Plain language in", body: "“Turn on the lights”, “switch off the fan”, “turn everything off”: one sentence, spoken or typed." },
@@ -165,10 +164,9 @@ export const projects: Project[] = [
     stack: ["ESP32", "Embedded C", "Relay module"],
     links: [],
     notes: [
-      "No firmware or device code for this is public yet, so nothing on this page talks to real hardware. The demo runs entirely in your browser.",
-      "This is a separate project from the RAYA assistant: no RAYA code links to it.",
+      "The room on this page runs in your browser and doesn’t reach his hardware. The firmware isn’t public yet.",
     ],
-    eight: { what: "Plain-language control of lights, fans and TVs through an ESP-based controller.", did: "The instruction-to-appliance flow, and an ESP32 two-channel relay controller in Embedded C.", hard: "Turning loose language into a device and a state, reliably.", changed: "A concept: the language layer isn't built and no firmware is public, so this page is a concept demo." },
+    eight: { what: "Plain-language control of lights, fans and TVs through an ESP-based controller.", did: "The instruction-to-appliance flow, and an ESP32 two-channel relay controller in Embedded C.", hard: "Turning loose language into a device and a state, reliably.", changed: "Live: RAYA drives it, so one spoken sentence switches real lights and fans." },
     numbers: [{ value: "1", label: "Sentence per command" }, { value: "2", label: "Relay channels (ESP32 build)" }],
     cover: null,
     world: { bg: "#1E1117", ink: "#F2E9DD", muted: "#A8968C", accent: "#FFD9A0", accent2: "#5FB8A0", ground: "dark" },
@@ -404,37 +402,6 @@ export const projects: Project[] = [
     cover: { src: "/work/ai-3d-studio.jpg", focus: 0.3 },
     world: { bg: "#1A1216", ink: "#F2E9DD", muted: "#A8968C", accent: "#FFB26B", accent2: "#5FB8A0", ground: "dark" },
   },
-  {
-    slug: "nocturne",
-    index: "08",
-    tier: "also",
-    title: "Nocturne",
-    subtitle: "Interactive WebGL story",
-    category: "Motion study",
-    status: { label: "Live study", tone: "live" },
-    role: "Design & development",
-    oneLine: "A scroll-driven manga story for a fictional spirits brand, with code-drawn illustrations, custom shaders and synthesised sound.",
-    hook: "Every plate is a WebGL quad that copies its DOM box each frame: layout stays in CSS, shaders only draw.",
-    idea: "A study in web storytelling: the structure and motion language of a reference experience, rebuilt with entirely original art, copy and sound.",
-    built: [
-      "Illustrations generated as SVG in TypeScript and rasterised to GPU textures on demand.",
-      "Shaders for ink, screentone, melt transitions, pointer smears, pouring liquid and a post pass.",
-      "Hold-and-move interactions, a flavour picker that recolours the story, and a 3D bottle carousel.",
-    ],
-    features: [{ title: "No audio files", body: "Sound is synthesised with Web Audio." }],
-    screens: [
-      { src: "/work/nocturne.jpg", alt: "A Nocturne manga plate: a silhouetted figure before a red sun", caption: "Real screenshot: the live story.", width: 1600, height: 1000, kind: "screenshot" },
-    ],
-    stack: ["TypeScript", "Vite", "three.js", "GLSL", "GSAP", "Lenis", "Web Audio"],
-    links: [
-      { kind: "live", url: "https://anime-website-nu-nine.vercel.app", label: "Visit the story" },
-      { kind: "repo", url: `${GH}/anime-website-`, label: "Source on GitHub" },
-    ],
-    notes: [],
-    eight: { what: "A scroll-driven manga story for a fictional brand, as a WebGL motion study.", did: "Code-drawn illustrations, custom shaders and synthesised sound.", hard: "Keeping layout in CSS while shaders draw every plate.", changed: "Live, at about 250 KB of gzipped JavaScript." },
-    cover: { src: "/work/nocturne.jpg", focus: 0.5 },
-    world: { bg: "#120A0F", ink: "#F2E9DD", muted: "#A8968C", accent: "#F0A868", accent2: "#B5573A", ground: "dark" },
-  },
 ];
 
 export const mainProjects = projects.filter((p) => p.tier === "main");
@@ -455,5 +422,4 @@ export const legacySlugs: Record<string, ProjectSlug> = {
   "brain-matrix": "brain-matrix",
   "simplein-school": "simplein-school",
   "ai-3d-studio": "ai-3d-studio",
-  nocturne: "nocturne",
 };

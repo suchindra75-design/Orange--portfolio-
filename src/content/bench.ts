@@ -12,15 +12,14 @@ import { projects, type Project, type ProjectSlug } from "./projects";
  * iconic shape (a laptop, a board, a bag) carrying the project's one accent colour.
  */
 export const BENCH: Record<ProjectSlug, { x: number; z: number; turn: number }> = {
-  // A tidy 4 × 2 grid in reading order (01–04 at the back, 05–08 at the front), each on its coaster.
+  // Reading order, each on its coaster: 01–04 across the back, 05–07 centred in front.
   "raya-assistant": { x: -4.5, z: -1.45, turn: 0 },
   "esp32-home-automation": { x: -1.5, z: -1.45, turn: 0 },
   "infinos-website": { x: 1.5, z: -1.45, turn: 0 },
   "infinos-app": { x: 4.5, z: -1.45, turn: 0 },
-  "brain-matrix": { x: -4.5, z: 1.45, turn: 0 },
-  "simplein-school": { x: -1.5, z: 1.45, turn: 0 },
-  "ai-3d-studio": { x: 1.5, z: 1.45, turn: 0 },
-  nocturne: { x: 4.5, z: 1.45, turn: 0 },
+  "brain-matrix": { x: -3, z: 1.45, turn: 0 },
+  "simplein-school": { x: 0, z: 1.45, turn: 0 },
+  "ai-3d-studio": { x: 3, z: 1.45, turn: 0 },
 };
 
 /**

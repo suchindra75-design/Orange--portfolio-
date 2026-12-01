@@ -33,7 +33,7 @@ export const STACKS: Record<ProjectSlug, SystemStack> = {
     signal: "one sentence",
     layers: [
       { title: "Plain language", what: "“Turn on the lights”, “switch off the fan”, “turn everything off”: one sentence, spoken or typed." },
-      { title: "Interpretation", what: "The instruction becomes a device and a state, for example { device: lights, state: on }. This language layer is a concept." },
+      { title: "Interpretation", what: "The instruction becomes a device and a state, for example { device: lights, state: on }. RAYA does this part." },
       { title: "Control signal", what: "A control instruction travels to the ESP-based microcontroller." },
       { title: "ESP32 controller", what: "An ESP32 with a two-channel relay, written in Embedded C." },
       { title: "Appliance", what: "Relays switch the connected lights or fan. Several devices can change from one instruction." },
@@ -92,17 +92,6 @@ export const STACKS: Record<ProjectSlug, SystemStack> = {
       { title: "Reconstruction", what: "Local photogrammetry with COLMAP, or an optional local TripoSR engine, on your own machine." },
       { title: "3D workspace", what: "Viewer, inspection, transforms, materials, undo / redo and versions." },
       { title: "Verified export", what: "Exports are verified. A FastAPI backend serves both a Next.js web app and a Tauri desktop app." },
-    ],
-  },
-  nocturne: {
-    trace: "ink",
-    signal: "a frame",
-    layers: [
-      { title: "Art in code", what: "Illustrations generated as SVG in TypeScript and rasterised to GPU textures on demand." },
-      { title: "DOM box → quad", what: "Every plate is a WebGL quad that copies its DOM box each frame: layout stays in CSS, shaders only draw." },
-      { title: "Shaders", what: "Ink, screentone, melt transitions, pointer smears and pouring liquid." },
-      { title: "Post pass", what: "One final pass over the whole frame." },
-      { title: "Play and sound", what: "Hold-and-move interactions, a flavour picker that recolours the story and a 3D bottle carousel. Sound is synthesised with Web Audio." },
     ],
   },
 };

@@ -14,7 +14,7 @@ export const bom: { part: string; group: BomGroup; usedIn: string }[] = [
   { part: "Python", group: "Programming", usedIn: "RAYA · AI 3D Studio · PMSM fault detection" },
   { part: "JavaScript", group: "Programming", usedIn: "INFINOS website · SIMPLEIN School · Brain Matrix" },
   // The web stack every full-stack project below is built on (each from that project's own stack in projects.ts).
-  { part: "TypeScript", group: "Programming", usedIn: "SIMPLEIN School · INFINOS Telemetry · Brain Matrix · INFINOS website · Nocturne" },
+  { part: "TypeScript", group: "Programming", usedIn: "SIMPLEIN School · INFINOS Telemetry · Brain Matrix · INFINOS website" },
   { part: "React", group: "Programming", usedIn: "SIMPLEIN School · INFINOS Telemetry dashboard · Brain Matrix · INFINOS website" },
   { part: "Next.js", group: "Programming", usedIn: "SIMPLEIN School · INFINOS website · AI 3D Studio" },
   { part: "Node.js & Express", group: "Programming", usedIn: "INFINOS Telemetry backend · Brain Matrix backend" },
@@ -29,7 +29,7 @@ export const bom: { part: string; group: BomGroup; usedIn: string }[] = [
   { part: "FastAPI", group: "Software & 3D", usedIn: "AI 3D Studio backend" },
   { part: "REST APIs", group: "Software & 3D", usedIn: "SIMPLEIN School (/api/v1)" },
   { part: "Blender", group: "Software & 3D", usedIn: "INFINOS website renders · AI 3D Studio" },
-  { part: "Three.js", group: "Software & 3D", usedIn: "INFINOS website · Nocturne" },
+  { part: "Three.js", group: "Software & 3D", usedIn: "INFINOS website" },
   { part: "ESP32", group: "Embedded & IoT", usedIn: "INFINOS bag · home automation" },
   { part: "Arduino", group: "Embedded & IoT", usedIn: "Embedded prototyping" },
   { part: "Digital sensors", group: "Embedded & IoT", usedIn: "INFINOS bag temperature sensing" },

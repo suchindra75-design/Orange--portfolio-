@@ -14,6 +14,9 @@ const nextConfig: NextConfig = {
       // "RAYA Home" became the ESP32 Home Automation System (owner's decision, DECISIONS.md).
       { source: "/projects/raya-smart-home", destination: "/projects/esp32-home-automation", permanent: true },
       { source: "/work/raya-smart-home", destination: "/projects/esp32-home-automation", permanent: true },
+      // Nocturne was taken off the site (owner's decision, 1 Dec 2026).
+      { source: "/projects/nocturne", destination: "/projects", permanent: false },
+      { source: "/work/nocturne", destination: "/projects", permanent: false },
     ];
   },
   partialPrefetching: true,

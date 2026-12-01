@@ -15,17 +15,20 @@ export function buildObject(slug: ProjectSlug, onTexture: () => void) {
   const m = new THREE.Matrix4();
   const byColor = new Map<string, THREE.BufferGeometry[]>();
   const all: THREE.BufferGeometry[] = [];
+  const lined: THREE.BufferGeometry[] = [];
   for (const p of spec.parts) {
     const g = (p.geo.index ? p.geo.toNonIndexed() : p.geo.clone()) as THREE.BufferGeometry;
     for (const k of Object.keys(g.attributes)) if (k !== "position" && k !== "normal") g.deleteAttribute(k);
     m.compose(new THREE.Vector3(...(p.at ?? [0, 0, 0])), new THREE.Quaternion().setFromEuler(new THREE.Euler(...(p.rot ?? [0, 0, 0]))), new THREE.Vector3(1, 1, 1));
     g.applyMatrix4(m);
     all.push(g);
+    if (p.line !== false) lined.push(g);
     byColor.set(p.color, [...(byColor.get(p.color) ?? []), g]);
     p.geo.dispose();
   }
   const meshes = [...byColor].map(([color, gs]) => ({ color, geo: mergeGeometries(gs)! }));
-  const hull = hullGeometry(mergeGeometries(all)!);
+  // Small details (keys, pins, wires, LEDs) carry no ink edge of their own: outlined, they'd be noise.
+  const hull = hullGeometry(mergeGeometries(lined)!);
   const screens = spec.screens.map((s) => {
     const mat = new THREE.MeshBasicMaterial({ color: "#fff", toneMapped: false });
     const geo = new THREE.PlaneGeometry(s.w, s.h);
