@@ -1192,80 +1192,102 @@ dd {
 }
 
 /* ---------------------------------------------------------------------------------------------
-   STIR THE INK (footer, InkName.tsx): the name on a live fluid. The printed name sits under the
-   canvas at the same size and place; the canvas fades in once the ink is running. */
-.ink-panel {
-  container-type: inline-size;
-  touch-action: pan-y; /* a sideways drag stirs, a vertical one still scrolls */
+   THE TOY BOX (footer, ToyBox.tsx): the bench's objects and tech badges as toys with physics.
+   Before the rain (and under reduced motion) they stand in a still row; once the physics owns
+   them ([data-physics]) each is placed by its own transform, every frame. */
+.toy {
+  position: absolute;
+  display: block;
+  user-select: none;
+  -webkit-user-drag: none;
+  -webkit-tap-highlight-color: transparent;
 }
-.ink-word {
-  font-size: 17.5cqw;
+.toy--obj {
+  width: clamp(92px, 14.2%, 216px);
+  aspect-ratio: 1;
+  bottom: 0;
+  left: calc((var(--i) + 0.5) * (100% / 7));
+  translate: -50% 0;
 }
-.ink-canvas {
+.toy--badge {
+  width: clamp(56px, 6.6%, 92px);
+  aspect-ratio: 1;
+  top: 6%;
+  left: calc((var(--i) + 0.5) * (100% / 12));
+  translate: -50% 0;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  border: 2px solid var(--color-ink);
+  font-weight: 800;
+  font-size: clamp(0.58rem, 0.95vw, 0.82rem);
+  line-height: 1.05;
+  letter-spacing: -0.01em;
+  text-align: center;
+  padding: 0.3rem;
+}
+.toy--cream { background: var(--color-cream); color: var(--color-ink); }
+.toy--ink { background: var(--color-ink); color: var(--color-cream); }
+.toy--teal { background: #5fb8a0; color: var(--color-ink); }
+.toy--amber { background: #ffd86b; color: var(--color-ink); }
+.toy-img {
+  position: absolute;
+  inset: -4%;
+  pointer-events: none;
+}
+.toybox-floor[data-physics] .toy {
+  left: 0;
+  top: 0;
+  bottom: auto;
+  translate: none;
+  will-change: transform;
+  cursor: grab;
+  touch-action: none;
+}
+.toybox-floor[data-physics] .toy.is-held {
+  cursor: grabbing;
+  z-index: 5;
+}
+/* An object's name, on hover or keyboard focus. */
+.toy--obj::after {
+  content: attr(data-name);
+  position: absolute;
+  left: 50%;
+  top: -0.4rem;
+  translate: -50% -100%;
+  white-space: nowrap;
+  border-radius: 999px;
+  background: var(--color-ink);
+  color: var(--color-cream);
+  padding: 0.3rem 0.7rem;
+  font-weight: 700;
+  font-size: 0.78rem;
   opacity: 0;
-  transition: opacity 0.5s var(--ease-out-expo);
+  transition: opacity 0.2s var(--ease-out-expo);
+  pointer-events: none;
 }
-.ink-panel[data-running] .ink-canvas {
+.toy--obj:hover::after,
+.toy--obj:focus-visible::after {
   opacity: 1;
 }
-/* The tools (ink picker, hint) only appear once there is ink to pick. */
-.ink-tools {
-  opacity: 0;
-  visibility: hidden;
-  transition: opacity 0.5s var(--ease-out-expo) 0.6s, visibility 0s 0.6s;
-}
-.ink-panel[data-running] .ink-tools {
-  opacity: 1;
-  visibility: visible;
-}
-.ink-swatch {
-  box-shadow: 0 3px 0 var(--color-ink);
-  transition: translate 0.25s var(--ease-out-expo), box-shadow 0.25s var(--ease-out-expo);
-}
-.ink-swatch:hover {
-  translate: 0 -2px;
-  box-shadow: 0 5px 0 var(--color-ink);
-}
-.ink-swatch[aria-pressed="true"] {
+.toy--obj:focus-visible {
   outline: 3px solid var(--color-cream);
   outline-offset: 2px;
+  border-radius: 24px;
 }
-/* "Say hello": leans toward the cursor (InkName.tsx sets translate), springs back. */
-.ink-cta {
-  font-size: 0.85rem;
-  padding: 0.95rem 1.4rem;
-  transition: translate 0.45s var(--ease-out-expo), scale 0.25s var(--ease-out-expo);
+.toybox-shake {
+  visibility: hidden;
 }
-.ink-cta:hover {
-  scale: 1.05;
+.toybox-shake[data-live] {
+  visibility: visible;
 }
-/* A drop falling from the top, accelerating, until it bursts into the ink. */
-.ink-drop {
-  position: absolute;
-  top: 0;
-  width: 14px;
-  height: 18px;
-  margin-left: -7px;
-  border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%;
-  border: 2px solid var(--color-ink);
-  animation: ink-fall 0.62s cubic-bezier(0.55, 0, 1, 0.45) forwards;
-}
-@keyframes ink-fall {
-  from {
-    transform: translateY(-24px) scaleY(1.25);
-  }
-  to {
-    transform: translateY(var(--to)) scaleY(1.4);
-  }
-}
-.ink-hint-touch {
+.toybox-hint-touch {
   display: none;
 }
 @media (hover: none), (pointer: coarse) {
-  .ink-hint-fine {
-    display: none;
-  }
-  .ink-hint-touch {
-    display: inline;
-  }
+  .toybox-hint-fine { display: none; }
+  .toybox-hint-touch { display: inline; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .toybox-hint, .toybox-shake { display: none; }
 }

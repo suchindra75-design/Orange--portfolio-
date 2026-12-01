@@ -3,7 +3,7 @@ import type { WorldProps } from "../types";
 import { Label } from "@/components/project/ProjectPage";
 
 /**
- * EXTRA: "Up close". The three layers the owner added to MARK XLIX, each explained with a small
+ * EXTRA: "Up close". The three layers the owner built into RAYA, each explained with a small
  * drawing. Every fact is from RAYA's source: audio/voice_gate.py, audio/speaker_id.py,
  * main.py (_approval_needed), actions/confirm.py, audio/engine.py, audio/voice.py.
  */
@@ -266,8 +266,7 @@ function Facts({ items }: { items: [string, string][] }) {
 
 const em = (w: string) => <span className="t-italic text-[var(--w-accent)]">{w}</span>;
 
-export function Extra({ project, n }: WorldProps) {
-  const credit = project.notes[0]?.includes("FatihMakes");
+export function Extra({ n }: WorldProps) {
   return (
     <section data-ground="dark" aria-labelledby="raya-upclose-title" className="section pb-[clamp(4rem,10svh,7rem)]">
       <Label n={n?.[0] ?? "·"}>Up close</Label>
@@ -276,7 +275,7 @@ export function Extra({ project, n }: WorldProps) {
           Two gates and a better {em("ear.")}
         </h2>
         <p className="t-body max-w-[34rem] opacity-80 md:col-span-5">
-          {credit ? "The tools and the Gemini Live loop come from MARK XLIX by FatihMakes. " : ""}These three layers are mine. They decide who may speak to RAYA, what it may do without asking, and how well it hears.
+          Three layers I built into RAYA. They decide who may speak to it, what it may do without asking, and how well it hears.
         </p>
       </div>
 

@@ -54,7 +54,7 @@ export const STACKS: Record<ProjectSlug, SystemStack> = {
     trace: "steps",
     signal: "a temperature reading",
     layers: [
-      { title: "Sensors in the bag", what: "An ESP32 with digital temperature sensors and an onboard display: his contribution to the bag’s electronics (the firmware isn’t in these repositories)." },
+      { title: "Sensors in the bag", what: "An ESP32 with digital temperature sensors and an onboard display: my contribution to the bag’s electronics (the firmware isn’t in these repositories)." },
       { title: "ThingSpeak channel", what: "The sensors publish each reading to the bag’s ThingSpeak channel." },
       { title: "Sync worker", what: "The Express backend pulls every registered bag’s channel on a schedule and keeps the history in PostgreSQL. Field labels are discovered and shown as they are." },
       { title: "Alerts", what: "Readings are checked against each bag’s thresholds: warning and critical, auto-resolve, manual resolve and an offline timeout." },

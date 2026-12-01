@@ -16,13 +16,13 @@
 
 | Token | Value | Use |
 |---|---|---|
-| **pop** (`signal` is an alias) | #EE5418 (was #FF5A1F; deepened 1 Dec 2026 so cream type on it passes 3:1) | The ground of the hero, /projects, How I build, the footer's ink panel; accents on cream and ink |
+| **pop** (`signal` is an alias) | #EE5418 (was #FF5A1F; deepened 1 Dec 2026 so cream type on it passes 3:1) | The ground of the hero, /projects, How I build, the footer's toy box; accents on cream and ink |
 | cream (`paper`, `bone`) | #FFF3E8 | Content grounds, the name, stickers |
 | ink (`carbon`, `void`) | #140F0B | Dark sections, borders, shadows, text |
 | muted | #75675B (was #8A7A6C) | Quiet text on cream (5:1) |
 | pop-deep | #B23C0D | Orange for small text on cream or white (5.4:1); `pop` itself is for large type and fills |
 
-Rhythm on the home page: orange hero → cream projects → ink intro → orange How I build → cream invitation → ink footer ending in the orange ink panel. Sections overlap with a 40px rounded top edge. Every section sets `data-ground` ("light" for orange and cream, "dark" for ink) so the nav pills flip.
+Rhythm on the home page: orange hero → cream projects → ink intro → orange How I build → cream invitation → ink footer ending in the orange toy box. Sections overlap with a 40px rounded top edge. Every section sets `data-ground` ("light" for orange and cream, "dark" for ink) so the nav pills flip.
 
 **Contrast floor (audit, 1 Dec 2026):** small `.t-label` text on orange is ink at 90% or more (4.9:1), never 60–75%; cream labels on ink are at least 65%; channel and accent colours are deepened for their small labels (verdigris #2E6E5F, terracotta #8E3F27). Long reading text never fades with scroll.
 
@@ -63,13 +63,12 @@ The project worlds keep their own tints inside their pages (`project.world`); on
 
 **Blink to drive (Brain Matrix demo):** a Blink button, or a tap on the trace, adds the visitor's blink (simulated) to the streaming EOG channel, where it lands as a sharp bump. This stands in for "Photo → mesh" (AI 3D Studio) until the owner supplies a real model exported by AI 3D Studio.
 
-**The footer (1 Dec 2026): stir the ink** (`home/Footer.tsx`, `home/InkName.tsx`, `home/fluid/sim.ts`). An ink band ("See you around.", back to top, then three columns: reach me, the work, right now with the Hyderabad clock), then an orange panel where SUCHINDRA, printed enormous in cream, floats on a real-time fluid (stable fluids in WebGL2, written for this site, no library).
-- Move the cursor over it (or drag a finger sideways) and you stir it: ink pours in behind the pointer, the water swirls, and the letters smear and tear along the current, then pull themselves back into the name. A click or tap throws a splash.
-- **Pick your ink:** four swatches (ink and cream, teal, amber, plum). The fluid carries any colour (premultiplied dye), poured in ribbons so shades never blend into grey.
-- **Drops:** every few seconds a drop falls from the top and bursts into the name. A slow current keeps the edges moving when nobody's touching it. It lands with three splashes when it first arrives.
-- **"Say hello"** (a real `mailto:` link) leans toward a nearby cursor and splashes when reached by mouse or keyboard.
-- It only runs while on screen. The canvas draws the name at the exact size and place of the printed name under it, so the hand-over never jumps. Reduced motion, no WebGL2 or float render targets, or a lost context: the printed name and "Say hello" are all there is; the ink tools stay hidden.
-- Tried and dropped the same day: a sticker sheet (too static) and a walking ink crowd round a statue.
+**The footer (1 Dec 2026): the toy box** (`home/Footer.tsx`, `home/ToyBox.tsx`). An ink band ("See you around.", back to top, then three columns: reach me, the work, right now with the Hyderabad clock), then an orange box under "Let’s build the next one.": the bench's seven objects (their stills, `public/bench/<slug>.webp`) and twelve round tech badges rain in when it scrolls into view and pile up like toys.
+- Grab anything and throw it. A quick click on an object opens its project (each is a real link, focusable, named on hover and focus). A fast swipe of the cursor knocks the pile, scrolling jiggles it, and every few seconds one toy hops. "Shake the box" throws everything up.
+- Objects are weighted like wobble toys and rock back upright; badges roll, then settle readable.
+- Physics is custom and small (circles, gravity, walls, impulses, two substeps a frame), transform-only, runs only while on screen and sleeps when everything is still.
+- Before the rain, and under reduced motion, the toys stand in a still row (objects along the floor, badges above): every object is still a link, and the hint and the shake button are hidden.
+- Tried and dropped the same day: a sticker sheet (too static), a walking ink crowd round a statue, and a live ink fluid behind the name.
 
 **The owner's photograph:**
 - **Hero (until 26 Nov 2026):** `/me/hero.png` with `.sticker-cut`, kept in the repo in case he wants it back.

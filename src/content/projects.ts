@@ -96,7 +96,7 @@ export const projects: Project[] = [
     status: { label: "Personal build · in active development", tone: "dev" },
     role: "Design & development (AI-assisted)",
     oneLine:
-      "A voice-first personal assistant in the spirit of J.A.R.V.I.S. It doesn’t just answer: it opens apps, changes settings, drives the browser and manages files on my Mac.",
+      "My voice-first personal assistant. It doesn’t just answer: it opens apps, changes settings, drives the browser and manages files on my Mac.",
     hook: "Only my voice can command it, and anything risky waits for my Allow.",
     idea:
       "Most AI assistants live in a chat box. I wanted one that lives on the computer: you talk to it like a person and it does the work. An assistant that can click and type for you also has to know when to stop and ask, so safety had to be part of the design, not an afterthought.",
@@ -117,8 +117,8 @@ export const projects: Project[] = [
     screens: [
       {
         src: "/work/raya.jpg",
-        alt: "The redesigned assistant window with its Settings sheet open on General",
-        caption: "Real screenshot: the redesigned app, Settings sheet. The app’s default name is still JARVIS while the rename to RAYA is in progress.",
+        alt: "RAYA’s redesigned window with its Settings sheet open on General",
+        caption: "Screenshot: RAYA’s redesigned window, Settings sheet open.",
         width: 1600,
         height: 1000,
         kind: "screenshot",
@@ -127,9 +127,9 @@ export const projects: Project[] = [
     stack: ["Python", "PyQt6", "Gemini Live API", "WebRTC audio processing", "sherpa-onnx (speaker verification)", "Playwright", "pyautogui", "FastAPI"],
     links: [{ kind: "repo", url: `${GH}/RAYA`, label: "Source on GitHub" }],
     notes: [
-      "Built on MARK XLIX, the open-source assistant by FatihMakes (CC BY-NC 4.0). The tool modules and the Gemini Live loop come from that project. My own work is listed under “What I built”.",
       "Approval covers the risky actions listed above. Opening apps and plain keyboard or mouse input run without a prompt.",
-      "The public repository still opens with the upstream README, and the rename to RAYA is in progress. Built with Claude as a coding partner.",
+      "Built with Claude as a coding partner.",
+      "Credit, as its licence asks: RAYA’s tool modules and Gemini Live loop started from MARK XLIX by FatihMakes (CC BY-NC 4.0). Everything under “What I built” is mine.",
     ],
     eight: { what: "A personal assistant that acts on my Mac: apps, settings, keyboard and mouse, browser, files.", did: "The approval gate, the voice gate, the audio engine, the phone-remote hardening and the UI redesign.", hard: "Letting an AI click and type for you, safely: risky actions have to stop and ask.", changed: "Only my voice reaches the model, and nothing risky runs without my Allow." },
     numbers: [{ value: "~20", label: "Tools on the computer" }, { value: "2", label: "Safety gates" }, { value: "1", label: "Voice it obeys" }],
@@ -145,29 +145,29 @@ export const projects: Project[] = [
     category: "Home automation · ESP32",
     status: { label: "Live · driven by RAYA", tone: "live" },
     role: "Design & development",
-    oneLine: "Tell RAYA “turn on the lights” and an ESP32 controller switches the real appliance. It’s live, wired into his own assistant.",
+    oneLine: "Tell RAYA “turn on the lights” and an ESP32 controller switches the real appliance. It’s live, wired into my own assistant.",
     hook: "One sentence instead of one app per device.",
     idea:
       "Switching a light, a fan or a TV shouldn’t need a different app for each. A plain instruction, spoken or typed, should be enough: it is interpreted into a device and a state, and a control signal goes to a microcontroller wired to the appliance.",
     built: [
       "An ESP32 home-automation controller with a two-channel relay, written in Embedded C.",
-      "Linked to RAYA, his voice assistant: a spoken instruction becomes a device and a state, and RAYA sends the control signal to the board.",
-      "The room on this page recreates that flow in your browser; the real one switches real appliances at home.",
+      "Linked to RAYA, my voice assistant: a spoken instruction becomes a device and a state, and RAYA sends the control signal to the board.",
+      "The room on this page recreates that flow in your browser. At home, the same sentence switches real appliances.",
     ],
     features: [
       { title: "Plain language in", body: "“Turn on the lights”, “switch off the fan”, “turn everything off”: one sentence, spoken or typed." },
       { title: "Interpretation", body: "The instruction becomes a device and a state, for example { device: lights, state: on }." },
-      { title: "A signal to the controller", body: "A control instruction travels to an ESP-based microcontroller." },
-      { title: "The appliance responds", body: "Relays switch the connected appliance. Several devices can change from one instruction." },
+      { title: "A signal to the controller", body: "RAYA sends the control instruction to the ESP32." },
+      { title: "The appliance responds", body: "The relays switch the connected appliance. One instruction can change several devices." },
     ],
     screens: [],
     stack: ["ESP32", "Embedded C", "Relay module"],
     links: [],
     notes: [
-      "The room on this page runs in your browser and doesn’t reach his hardware. The firmware isn’t public yet.",
+      "The room on this page runs in your browser and doesn’t reach my hardware. The firmware isn’t public yet.",
     ],
-    eight: { what: "Plain-language control of lights, fans and TVs through an ESP-based controller.", did: "The instruction-to-appliance flow, and an ESP32 two-channel relay controller in Embedded C.", hard: "Turning loose language into a device and a state, reliably.", changed: "Live: RAYA drives it, so one spoken sentence switches real lights and fans." },
-    numbers: [{ value: "1", label: "Sentence per command" }, { value: "2", label: "Relay channels (ESP32 build)" }],
+    eight: { what: "Plain-language control of lights, fans and TVs, through RAYA and an ESP32.", did: "The ESP32 two-channel relay controller in Embedded C, and the link that lets RAYA drive it.", hard: "Turning loose language into a device and a state, reliably.", changed: "Live: RAYA drives it, so one spoken sentence switches real lights and fans." },
+    numbers: [{ value: "1", label: "Sentence per command" }, { value: "2", label: "Relay channels" }],
     cover: null,
     world: { bg: "#1E1117", ink: "#F2E9DD", muted: "#A8968C", accent: "#FFD9A0", accent2: "#5FB8A0", ground: "dark" },
   },
@@ -244,7 +244,7 @@ export const projects: Project[] = [
       "CSV and PDF audit exports, roles (admin, operator, viewer) with JWT and rate-limited sign-in, and read keys stored encrypted.",
       "A React dashboard (Dashboard, Devices, Analytics, Alerts, claim-a-bag, 15-second refresh) with hand-built SVG charts.",
       "A Flutter app with Dashboard, Devices, Telemetry, Analytics and Alerts tabs and local alert notifications.",
-      "Beyond the software, I contributed to the bag’s electronics and circuit design: ESP32, digital temperature sensors and an onboard display (from my résumé; the firmware isn’t in these repositories).",
+      "Beyond the software, I worked on the bag’s electronics and circuit design: an ESP32, digital temperature sensors and an onboard display (the firmware isn’t in these repositories).",
     ],
     features: [
       { title: "Device → cloud → platform", body: "Sensors publish to a ThingSpeak channel. The backend pulls it on a schedule and keeps the history in Postgres." },

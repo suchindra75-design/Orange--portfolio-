@@ -47,5 +47,5 @@ Earlier versions (Signal Path, Sketched → Built, The Other Side of Imagination
 
 **Still open:**
 - The deployed URL (`site.url` is a placeholder).
-- The RAYA smart-home firmware (not public, so that page is a concept demo).
-- New screenshots of the RAYA window, which still says JARVIS.
+- The ESP32 firmware isn't public (the device itself is live, driven by RAYA).
+- A fresh screenshot of the RAYA window (the current one has its name labels updated to RAYA).
