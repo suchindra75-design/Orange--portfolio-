@@ -34,7 +34,7 @@ function Slot() {
 
 /**
  * THE ID BADGE (bold colour): one chunky cream card hanging from an ink strand. The front is his
- * portrait as an ink print (his real photograph, engraved) with name and role; the back holds the
+ * photograph (unretouched, only re-toned to ink, cream and the site's orange) with name and role; the back holds the
  * facts a recruiter scans for. Flip with the button, or click / Enter / Space on the card. A flip sets the strand
  * swinging a few degrees and settling (rAF only while it moves). Reduced motion: a crossfade, no swing.
  */
@@ -112,12 +112,10 @@ export function IdBadge() {
                 <span className="t-name text-[1.35rem] tracking-[-0.04em]">{site.initials}</span>
                 <span className="t-label rounded-full border-2 border-ink px-2 py-px text-[0.6rem] font-bold">{site.current.company}</span>
               </div>
-              <div className="relative mt-3 aspect-[4/4.3] overflow-hidden rounded-[12px] border-2 border-ink bg-[#ECE6DA]">
-                <div className="absolute left-[-11%] top-[2%] aspect-[1808/2862] w-[118%]">
-                  <Image src="/me/footer-ink.png" alt={`${site.name}: an ink print of his photograph`} fill sizes="(max-width: 1023px) 21rem, 23rem" className="object-contain" />
-                </div>
+              <div className="relative mt-3 aspect-[4/4.3] overflow-hidden rounded-[12px] border-2 border-ink bg-pop">
+                <Image src="/me/badge.webp" alt={`${site.name}: his photograph, toned ink and cream on orange`} fill sizes="(max-width: 1023px) 18.25rem, 19.5rem" className="object-cover object-top" />
               </div>
-              <p className="mt-1.5 font-mono text-[0.55rem] uppercase tracking-[0.14em] text-ink/60">Ink print · from a photograph</p>
+              <p className="mt-1.5 font-mono text-[0.55rem] uppercase tracking-[0.14em] text-ink/60">Photo · toned ink on orange</p>
               <p className="t-name mt-3 text-[clamp(1.75rem,2.4vw,2.1rem)] leading-[0.86] tracking-[-0.045em]">
                 {first}
                 <br />
@@ -191,7 +189,7 @@ export function IdBadge() {
           Flip badge
         </button>
         <span aria-live="polite" className="t-label whitespace-nowrap text-ink/75">
-          {flipped ? "Back · the facts" : "Front · the print"}
+          {flipped ? "Back · the facts" : "Front · the photo"}
         </span>
       </div>
     </div>
