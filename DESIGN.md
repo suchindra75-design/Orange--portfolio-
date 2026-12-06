@@ -16,13 +16,13 @@
 
 | Token | Value | Use |
 |---|---|---|
-| **pop** (`signal` is an alias) | #EE5418 (was #FF5A1F; deepened 1 Dec 2026 so cream type on it passes 3:1) | The ground of the hero, /projects, How I build, the footer's toy box; accents on cream and ink |
+| **pop** (`signal` is an alias) | #EE5418 (was #FF5A1F; deepened 1 Dec 2026 so cream type on it passes 3:1) | The ground of the hero, /projects, How I build, accents on cream and ink |
 | cream (`paper`, `bone`) | #FFF3E8 | Content grounds, the name, stickers |
 | ink (`carbon`, `void`) | #140F0B | Dark sections, borders, shadows, text |
 | muted | #75675B (was #8A7A6C) | Quiet text on cream (5:1) |
 | pop-deep | #B23C0D | Orange for small text on cream or white (5.4:1); `pop` itself is for large type and fills |
 
-Rhythm on the home page: orange hero → cream projects → ink intro → orange How I build → cream invitation → ink footer ending in the orange toy box. Sections overlap with a 40px rounded top edge. Every section sets `data-ground` ("light" for orange and cream, "dark" for ink) so the nav pills flip.
+Rhythm on the home page: orange hero → cream projects → ink intro → orange How I build → cream invitation → ink footer ending in the dot-matrix name. Sections overlap with a 40px rounded top edge. Every section sets `data-ground` ("light" for orange and cream, "dark" for ink) so the nav pills flip.
 
 **Contrast floor (audit, 1 Dec 2026):** small `.t-label` text on orange is ink at 90% or more (4.9:1), never 60–75%; cream labels on ink are at least 65%; channel and accent colours are deepened for their small labels (verdigris #2E6E5F, terracotta #8E3F27). Long reading text never fades with scroll.
 
@@ -63,12 +63,12 @@ The project worlds keep their own tints inside their pages (`project.world`); on
 
 **Blink to drive (Brain Matrix demo):** a Blink button, or a tap on the trace, adds the visitor's blink (simulated) to the streaming EOG channel, where it lands as a sharp bump. This stands in for "Photo → mesh" (AI 3D Studio) until the owner supplies a real model exported by AI 3D Studio.
 
-**The footer (1 Dec 2026): the toy box** (`home/Footer.tsx`, `home/ToyBox.tsx`). An ink band ("See you around.", back to top, then three columns: reach me, the work, right now with the Hyderabad clock), then an orange box under "Let’s build the next one.": the bench's seven objects (their stills, `public/bench/<slug>.webp`) and twelve round tech badges rain in when it scrolls into view and pile up like toys.
-- Grab anything and throw it. A quick click on an object opens its project (each is a real link, focusable, named on hover and focus). A fast swipe of the cursor knocks the pile, scrolling jiggles it, and every few seconds one toy hops. "Shake the box" throws everything up.
-- Objects are weighted like wobble toys and rock back upright; badges roll, then settle readable.
-- Physics is custom and small (circles, gravity, walls, impulses, two substeps a frame), transform-only, runs only while on screen and sleeps when everything is still.
-- Before the rain, and under reduced motion, the toys stand in a still row (objects along the floor, badges above): every object is still a link, and the hint and the shake button are hidden.
-- Tried and dropped the same day: a sticker sheet (too static), a walking ink crowd round a statue, and a live ink fluid behind the name.
+**The footer (6 Dec 2026): break it if you can** (`home/Footer.tsx`, `home/DotName.tsx`). An ink band ("See you around.", back to top, then three columns: reach me, the work, right now with the Hyderabad clock), then, on the same ink, his name built from a few thousand LED dots on a faint dot board.
+- When it arrives, the dots fly in from everywhere and assemble the name.
+- The cursor (or a finger dragged sideways) smashes through it: dots scatter, glow from cream to orange with how far they've been knocked, and spring back home. A click or tap fires a shockwave. A meter says how much is broken right now.
+- Left alone, a band of light keeps running across the board. "Start a project" is a real `mailto:` link.
+- Canvas 2D, no library: dots laid out on the printed word (same size and place), a pre-drawn board, colours batched into a few fill styles. Runs only while on screen. Reduced motion: the name drawn once, whole and still; meter and hint hidden.
+- Tried and dropped (1–6 Dec 2026): a sticker sheet (too static), a walking ink crowd round a statue, a live ink fluid behind the name, and a toy box of the bench objects.
 
 **The owner's photograph:**
 - **Hero (until 26 Nov 2026):** `/me/hero.png` with `.sticker-cut`, kept in the repo in case he wants it back.

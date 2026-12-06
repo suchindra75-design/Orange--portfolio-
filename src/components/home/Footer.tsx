@@ -5,7 +5,7 @@ import { site } from "@/content/site";
 import { mainProjects } from "@/content/projects";
 import { scrollToTarget } from "@/lib/scroll";
 import { PageLink, ProjectLink } from "@/components/chrome/Links";
-import { ToyBox } from "./ToyBox";
+import { DotName } from "./DotName";
 
 /** Local time in Hyderabad. Ticks only while the footer is on screen. */
 function useHydTime(ref: RefObject<HTMLElement | null>) {
@@ -36,8 +36,8 @@ function useHydTime(ref: RefObject<HTMLElement | null>) {
  * THE FOOTER (every page), in two layers.
  *   1. An ink information band: "See you around.", back to top, and three columns: how to reach
  *      me, the work, and where I am right now.
- *   2. The finale: the toy box (ToyBox.tsx). The bench's seven objects and the tech badges rain
- *      in and pile up; throw them around, and click an object to open its project.
+ *   2. The finale: "Break it if you can" (DotName.tsx). The name in a few thousand LED dots
+ *      that fly in, scatter under the cursor, and always rebuild.
  * No photograph of him here: his photo lives on the About page's ID badge.
  */
 export function Footer() {
@@ -149,10 +149,8 @@ export function Footer() {
         </div>
       </div>
 
-      {/* ── Layer 2: the finale, the toy box */}
-      <div data-ground="light">
-        <ToyBox />
-      </div>
+      {/* ── Layer 2: the finale, the name in dots you can break */}
+      <DotName name={site.name.split(" ")[0]} />
     </footer>
   );
 }

@@ -1192,102 +1192,34 @@ dd {
 }
 
 /* ---------------------------------------------------------------------------------------------
-   THE TOY BOX (footer, ToyBox.tsx): the bench's objects and tech badges as toys with physics.
-   Before the rain (and under reduced motion) they stand in a still row; once the physics owns
-   them ([data-physics]) each is placed by its own transform, every frame. */
-.toy {
-  position: absolute;
-  display: block;
-  user-select: none;
-  -webkit-user-drag: none;
-  -webkit-tap-highlight-color: transparent;
+   BREAK IT IF YOU CAN (footer, DotName.tsx): the name in LED dots on an ink board. The printed
+   word lays the dots out, and shows only if the canvas never draws. */
+.dotname {
+  container-type: inline-size;
 }
-.toy--obj {
-  width: clamp(92px, 14.2%, 216px);
-  aspect-ratio: 1;
-  bottom: 0;
-  left: calc((var(--i) + 0.5) * (100% / 7));
-  translate: -50% 0;
-}
-.toy--badge {
-  width: clamp(56px, 6.6%, 92px);
-  aspect-ratio: 1;
-  top: 6%;
-  left: calc((var(--i) + 0.5) * (100% / 12));
-  translate: -50% 0;
-  display: grid;
-  place-items: center;
-  border-radius: 50%;
-  border: 2px solid var(--color-ink);
-  font-weight: 800;
-  font-size: clamp(0.58rem, 0.95vw, 0.82rem);
-  line-height: 1.05;
-  letter-spacing: -0.01em;
-  text-align: center;
-  padding: 0.3rem;
-}
-.toy--cream { background: var(--color-cream); color: var(--color-ink); }
-.toy--ink { background: var(--color-ink); color: var(--color-cream); }
-.toy--teal { background: #5fb8a0; color: var(--color-ink); }
-.toy--amber { background: #ffd86b; color: var(--color-ink); }
-.toy-img {
-  position: absolute;
-  inset: -4%;
-  pointer-events: none;
-}
-.toybox-floor[data-physics] .toy {
-  left: 0;
-  top: 0;
-  bottom: auto;
-  translate: none;
-  will-change: transform;
-  cursor: grab;
-  touch-action: none;
-}
-.toybox-floor[data-physics] .toy.is-held {
-  cursor: grabbing;
-  z-index: 5;
-}
-/* An object's name, on hover or keyboard focus. */
-.toy--obj::after {
-  content: attr(data-name);
-  position: absolute;
-  left: 50%;
-  top: -0.4rem;
-  translate: -50% -100%;
-  white-space: nowrap;
-  border-radius: 999px;
-  background: var(--color-ink);
+.dotname-word {
+  font-size: 17cqw;
   color: var(--color-cream);
-  padding: 0.3rem 0.7rem;
-  font-weight: 700;
-  font-size: 0.78rem;
-  opacity: 0;
-  transition: opacity 0.2s var(--ease-out-expo);
-  pointer-events: none;
 }
-.toy--obj:hover::after,
-.toy--obj:focus-visible::after {
-  opacity: 1;
-}
-.toy--obj:focus-visible {
-  outline: 3px solid var(--color-cream);
-  outline-offset: 2px;
-  border-radius: 24px;
-}
-.toybox-shake {
+[data-drawn] .dotname-word {
   visibility: hidden;
 }
-.toybox-shake[data-live] {
-  visibility: visible;
+.dotname-meter,
+.dotname-hint {
+  opacity: 0;
+  transition: opacity 0.5s var(--ease-out-expo) 0.6s;
 }
-.toybox-hint-touch {
+.dotname[data-live] .dotname-meter,
+.dotname[data-live] .dotname-hint {
+  opacity: 1;
+}
+.dotname-hint-touch {
   display: none;
 }
 @media (hover: none), (pointer: coarse) {
-  .toybox-hint-fine { display: none; }
-  .toybox-hint-touch { display: inline; }
+  .dotname-hint-fine { display: none; }
+  .dotname-hint-touch { display: inline; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .toybox-hint, .toybox-shake { display: none; }
+  .dotname-meter, .dotname-hint { display: none; }
 }
