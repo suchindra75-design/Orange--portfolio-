@@ -1159,6 +1159,12 @@ dd {
 .bench-hint {
   transition: opacity 0.35s var(--ease-out-expo);
 }
+/* Narrow (portrait) desktop windows: the name tags label every object, so the list steps out. */
+@media (max-aspect-ratio: 1/1) {
+  .bench-rail {
+    display: none;
+  }
+}
 .bench-panel {
   opacity: 0;
   visibility: hidden;

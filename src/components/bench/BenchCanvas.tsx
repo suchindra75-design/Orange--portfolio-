@@ -196,9 +196,19 @@ const fat = new THREE.Vector3();
 type CardPoint = { x: number; y: number; ok: boolean; tour: number };
 type Focus = { v: number; slug: ProjectSlug | null; par: { x: number; y: number; vx: number; vy: number } };
 
-/** Where the tour's camera frames one object: the object right of centre, its panel on the left. */
-function frameObject(i: number, outPos: THREE.Vector3, outAt: THREE.Vector3, back: number) {
+/**
+ * Where the tour's camera frames one object. Wide screens: the object right of centre, its panel
+ * on the left. Narrow (portrait) windows: the panel sits across the top, so the object is framed
+ * centred in the lower part of the view, below it.
+ */
+function frameObject(i: number, outPos: THREE.Vector3, outAt: THREE.Vector3, back: number, narrow: boolean) {
   const o = BENCH[SLUGS[Math.max(0, Math.min(N - 1, i))]];
+  if (narrow) {
+    const b = Math.min(back, 1.9);
+    outAt.set(o.x, 0.5, o.z - 2.1 * b);
+    outPos.set(o.x, 7.2 * b, o.z + 5.6 * b);
+    return;
+  }
   outAt.set(o.x - 1.5, 0.55, o.z - 0.15);
   outPos.set(o.x - 0.9, 6.6 * back, o.z + 8.2 * back);
 }
@@ -213,17 +223,24 @@ function stepRig(camera: THREE.PerspectiveCamera, w: number, h: number, objects:
   let moving = false;
 
   // The crane: one move from the hero's eye line up and over the bench. Narrow screens step back.
-  const back = Math.max(1, 1.75 / (w / h));
+  const narrow = w / h < 1;
+  // Narrow windows lose the list, so the bench can come closer and fill the width.
+  const back = narrow ? Math.max(1, 1.3 / (w / h)) : Math.max(1, 1.75 / (w / h));
   pos.lerpVectors(CAM.from.pos, CAM.to.pos, e);
   at.lerpVectors(CAM.from.at, CAM.to.at, e);
+  // Wide screens leave room on the left for the project list; narrow ones hide it and centre the bench.
+  if (narrow) {
+    pos.x -= CAM.to.at.x * e;
+    at.x -= CAM.to.at.x * e;
+  }
   pos.sub(at).multiplyScalar(THREE.MathUtils.lerp(1, back, e)).add(at);
   // A crane, not a lift: the camera swings out to the side on its way up, then settles square.
   pos.x += Math.sin(Math.PI * e) * 2.4;
 
   // The tour: scrolling walks the camera from project to project (lib/bench.ts, tourFrame).
   if (tour.w > 0) {
-    frameObject(tour.a, tpos, tat, back);
-    frameObject(tour.b, fpos, fat, back);
+    frameObject(tour.a, tpos, tat, back, narrow);
+    frameObject(tour.b, fpos, fat, back, narrow);
     tpos.lerp(fpos, tour.k);
     tat.lerp(fat, tour.k);
     pos.lerp(tpos, tour.w);

@@ -40,13 +40,18 @@ const SHORT: Record<ProjectSlug, string> = {
 
 let mode: { on: boolean; reason: string } | null = null;
 /**
- * Who gets the bench: any screen at least 768 × 500 with WebGL and no Save-Data. A trackpad, a
- * touch screen and reduced motion all get it (reduced motion as cuts). When it's off, the console
+ * Who gets the bench: any screen at least 768 × 500 with WebGL and no Save-Data, plus narrower
+ * desktop windows (mouse or trackpad) down to 460 px. A touch screen and reduced motion get it
+ * too (reduced motion as cuts). When it's off, the console
  * says why, so a missing bench is never a mystery.
  */
 function benchMode() {
   if (mode) return mode;
-  const big = window.matchMedia("(min-width: 768px) and (min-height: 500px)").matches;
+  // Tablets and up get the bench; so does a narrower desktop window (mouse or trackpad), down to
+  // a half-width split. Phones (touch, narrow) keep the lighter tray.
+  const big =
+    window.matchMedia("(min-width: 768px) and (min-height: 500px)").matches ||
+    window.matchMedia("(min-width: 460px) and (min-height: 500px) and (hover: hover) and (pointer: fine)").matches;
   const saveData = !!(navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData;
   let gl = false;
   try {
@@ -55,7 +60,7 @@ function benchMode() {
   } catch {
     gl = false;
   }
-  const reason = !big ? "screen narrower than 768 px or shorter than 500 px" : saveData ? "Save-Data is on" : !gl ? "WebGL is unavailable (is hardware acceleration off?)" : "";
+  const reason = !big ? "screen too small (under 768 px wide on touch, under 460 px with a mouse, or under 500 px tall)" : saveData ? "Save-Data is on" : !gl ? "WebGL is unavailable (is hardware acceleration off?)" : "";
   mode = { on: !reason, reason };
   if (reason) console.info(`[bench] showing the card layout instead of the 3D bench: ${reason}.`);
   return mode;
