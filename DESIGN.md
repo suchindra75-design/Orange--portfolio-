@@ -22,7 +22,7 @@
 | muted | #75675B (was #8A7A6C) | Quiet text on cream (5:1) |
 | pop-deep | #B23C0D | Orange for small text on cream or white (5.4:1); `pop` itself is for large type and fills |
 
-Rhythm on the home page: orange hero → cream projects → ink intro → orange How I build → cream invitation → ink footer ending in the dot-matrix name. Sections overlap with a 40px rounded top edge. Every section sets `data-ground` ("light" for orange and cream, "dark" for ink) so the nav pills flip.
+Rhythm on the home page: orange hero → cream projects → ink intro → orange How I build → cream invitation → a three-part footer: cream pitch → ink "Ask RAYA" → orange signature. Sections overlap with a 40px rounded top edge. Every section sets `data-ground` ("light" for orange and cream, "dark" for ink) so the nav pills flip.
 
 **Contrast floor (audit, 1 Dec 2026):** small `.t-label` text on orange is ink at 90% or more (4.9:1), never 60–75%; cream labels on ink are at least 65%; channel and accent colours are deepened for their small labels (verdigris #2E6E5F, terracotta #8E3F27). Long reading text never fades with scroll.
 
@@ -63,12 +63,12 @@ The project worlds keep their own tints inside their pages (`project.world`); on
 
 **Blink to drive (Brain Matrix demo):** a Blink button, or a tap on the trace, adds the visitor's blink (simulated) to the streaming EOG channel, where it lands as a sharp bump. This stands in for "Photo → mesh" (AI 3D Studio) until the owner supplies a real model exported by AI 3D Studio.
 
-**The footer (6 Dec 2026): break it if you can** (`home/Footer.tsx`, `home/DotName.tsx`). An ink band ("See you around.", back to top, then three columns: reach me, the work, right now with the Hyderabad clock), then, on the same ink, his name built from a few thousand LED dots on a faint dot board.
-- When it arrives, the dots fly in from everywhere and assemble the name.
-- The cursor (or a finger dragged sideways) smashes through it: dots scatter, glow from cream to orange with how far they've been knocked, and spring back home. A click or tap fires a shockwave. A meter says how much is broken right now.
-- Left alone, a band of light keeps running across the board. "Start a project" is a real `mailto:` link.
-- Canvas 2D, no library: dots laid out on the printed word (same size and place), a pre-drawn board, colours batched into a few fill styles. Runs only while on screen. Reduced motion: the name drawn once, whole and still; meter and hint hidden.
-- Tried and dropped (1–6 Dec 2026): a sticker sheet (too static), a walking ink crowd round a statue, a live ink fluid behind the name, and a toy box of the bench objects.
+**The footer (6 Dec 2026): pitch, conversation, signature** (`home/Footer.tsx`, `home/footer/`). The owner picked three mockups and asked for all of them, fused. One short story in three sections, each overlapping the last with the rounded edge:
+- **The pitch** (cream, `Pitch.tsx`): "Seven builds in. The next one is yours." Two tilted ribbons cross the section, one with the seven project names, one with his stack, sliding opposite ways (CSS); scrolling makes them race and ease back. In the middle, one big round "Let's build it" button (a `mailto:` link) inside a cream badge ring of slowly turning text; it leans toward a nearby cursor.
+- **The conversation** (ink, `AskRaya.tsx`, `answers.ts`): "Don't read the footer. Ask it." A chat with RAYA: question chips, or a typed question matched to an intent by keywords. Replies are scripted from site.ts and projects.ts (never generated, never claiming availability), typed out while RAYA's orb pulses and the waveform moves; a reply can carry one action (a project, a page, an email). Labelled "Scripted replies in RAYA's voice · the real RAYA runs on my Mac". Screen readers hear each whole reply once.
+- **The signature** (orange, `Signature.tsx`): "See you around.", back to top, say hello / the work / right now (with the Hyderabad clock), ©, and the first name enormous, running off the bottom of the page. Each letter is on its own spring: it jumps and tilts as the cursor passes; a click flips it over and inks it (the colour switches mid-flip, no fade, so a giant glyph never repaints every frame).
+- Everything is transform-only and stops off screen. Reduced motion: ribbons, ring and letters still; replies appear whole.
+- Tried and dropped (1–6 Dec 2026): a sticker sheet (too static), a walking ink crowd round a statue, a live ink fluid behind the name, a toy box of the bench objects, and a dot-matrix name you could break.
 
 **The owner's photograph:**
 - **Hero (until 26 Nov 2026):** `/me/hero.png` with `.sticker-cut`, kept in the repo in case he wants it back.

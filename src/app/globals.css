@@ -1192,34 +1192,193 @@ dd {
 }
 
 /* ---------------------------------------------------------------------------------------------
-   BREAK IT IF YOU CAN (footer, DotName.tsx): the name in LED dots on an ink board. The printed
-   word lays the dots out, and shows only if the canvas never draws. */
-.dotname {
-  container-type: inline-size;
+   THE FOOTER (footer/Pitch.tsx, AskRaya.tsx, Signature.tsx). */
+
+/* 1 · The pitch: two ribbons and one big button. */
+.ribbon {
+  position: absolute;
+  left: -12%;
+  right: -12%;
+  overflow: hidden;
+  border-block: 3px solid var(--color-ink);
+  padding-block: clamp(0.6rem, 1.2vw, 1rem);
 }
-.dotname-word {
-  font-size: 17cqw;
+.ribbon--pop { background: var(--color-pop); color: var(--color-cream); }
+.ribbon--ink { background: var(--color-ink); color: var(--color-cream); }
+.ribbon-track {
+  display: flex;
+  width: max-content;
+  animation: ribbon 46s linear infinite;
+}
+.ribbon[data-dir="-1"] .ribbon-track {
+  animation-direction: reverse;
+}
+.ribbon-item {
+  display: inline-flex;
+  align-items: center;
+  gap: clamp(1rem, 2vw, 1.8rem);
+  padding-right: clamp(1rem, 2vw, 1.8rem);
+  font-weight: 800;
+  font-size: clamp(1.6rem, 3.2vw, 3rem);
+  letter-spacing: -0.03em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+.ribbon-dot {
+  width: 0.38em;
+  height: 0.38em;
+  border-radius: 50%;
+  background: var(--color-cream);
+}
+.ribbon--ink .ribbon-dot { background: var(--color-pop); }
+@keyframes ribbon {
+  to { transform: translateX(-50%); }
+}
+.pitch:not([data-live]) .ribbon-track {
+  animation-play-state: paused;
+}
+.pitch-btn {
+  --s: clamp(170px, 19vw, 270px);
+  width: var(--s);
+  height: var(--s);
+  left: 50%;
+  top: 50%;
+  margin: calc(var(--s) / -2) 0 0 calc(var(--s) / -2);
+  color: var(--color-cream);
+  transition: translate 0.5s var(--ease-out-expo);
+}
+.pitch-face {
+  background: var(--color-ink);
+  border: 6px solid var(--color-cream);
+  box-shadow: 0 0 0 3px var(--color-ink), 0 16px 0 var(--color-ink);
+  transition: transform 0.35s var(--ease-out-expo), box-shadow 0.35s var(--ease-out-expo);
+}
+.pitch-btn:hover .pitch-face {
+  transform: scale(1.05);
+  box-shadow: 0 0 0 3px var(--color-ink), 0 22px 0 var(--color-ink);
+}
+.pitch-btn:focus-visible { outline: none; }
+.pitch-btn:focus-visible .pitch-face { box-shadow: 0 0 0 3px var(--color-ink), 0 0 0 7px var(--color-pop), 0 16px 0 var(--color-ink); }
+.pitch-ring {
+  fill: var(--color-ink);
+  font-family: var(--font-jetbrains), monospace;
+  font-weight: 700;
+  font-size: 11px;
+  letter-spacing: 0.06em;
+  animation: spin 26s linear infinite;
+  pointer-events: none;
+}
+.pitch-ring-disc {
+  fill: var(--color-cream);
+  stroke: var(--color-ink);
+  stroke-width: 2.5;
+}
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
+/* 2 · Ask RAYA: the orb, the waveform, the chat. */
+.ask-orb .ask-core {
+  position: absolute;
+  inset: 26%;
+  border-radius: 50%;
+  background: radial-gradient(circle at 38% 34%, #ffd9a0, #ffb26b 42%, var(--color-pop) 78%);
+  box-shadow: 0 0 60px rgba(238, 84, 24, 0.5);
+  transition: scale 0.4s var(--ease-out-expo);
+}
+.ask-ring {
+  position: absolute;
+  inset: 12%;
+  border: 2px solid rgba(255, 178, 107, 0.55);
+  border-radius: 50%;
+  transform: rotateX(70deg) rotateZ(20deg);
+  animation: orbit 9s linear infinite;
+}
+.ask-ring--b {
+  inset: 2%;
+  border-color: rgba(255, 243, 232, 0.3);
+  animation-duration: 14s;
+  animation-direction: reverse;
+}
+@keyframes orbit {
+  from { transform: rotateX(70deg) rotateZ(0deg); }
+  to { transform: rotateX(70deg) rotateZ(360deg); }
+}
+.ask-voice[data-speaking] .ask-core {
+  animation: speak 0.42s ease-in-out infinite alternate;
+}
+@keyframes speak {
+  to { scale: 1.08; }
+}
+.ask-bars i {
+  display: block;
+  width: 7px;
+  height: calc(var(--h) * 100%);
+  border-radius: 6px;
+  background: var(--color-pop);
+  opacity: 0.45;
+  transform-origin: center;
+  scale: 1 0.35;
+  transition: scale 0.3s var(--ease-out-expo), opacity 0.3s;
+}
+.ask-voice[data-speaking] .ask-bars i {
+  opacity: 1;
+  animation: bar 0.5s ease-in-out var(--d) infinite alternate;
+}
+@keyframes bar {
+  from { scale: 1 0.3; }
+  to { scale: 1 1; }
+}
+.ask-caret {
+  display: inline-block;
+  width: 0.5em;
+  height: 1.05em;
+  margin-left: 2px;
+  vertical-align: -0.15em;
+  background: #ffb26b;
+  animation: caret 0.8s steps(1) infinite;
+}
+@keyframes caret {
+  50% { opacity: 0; }
+}
+.ask-chip {
+  border: 1.5px solid rgba(255, 243, 232, 0.4);
+  border-radius: 999px;
+  padding: 0.55rem 1rem;
+  font-weight: 600;
+  font-size: 0.95rem;
+  transition: background-color 0.2s, color 0.2s, border-color 0.2s;
+}
+.ask-chip:hover:not(:disabled) { background: var(--color-cream); color: var(--color-ink); border-color: var(--color-cream); }
+.ask-chip:disabled { opacity: 0.45; }
+.ask-cta {
+  display: inline-flex;
+  border-radius: 999px;
+  background: var(--color-pop);
+  color: var(--color-ink);
+  padding: 0.5rem 1rem;
+  font-weight: 700;
+  font-size: 0.95rem;
+}
+.ask-log { scrollbar-width: thin; }
+
+/* 3 · The signature: the name, enormous, running off the page. */
+.signature-name {
+  font-size: clamp(5rem, 20.5vw, 24rem);
+  line-height: 0.8;
+  letter-spacing: -0.06em;
+  margin-bottom: -0.16em;
   color: var(--color-cream);
 }
-[data-drawn] .dotname-word {
-  visibility: hidden;
+.signature-letter {
+  display: inline-block;
+  cursor: pointer;
+  transform-origin: 50% 90%;
+  /* no colour transition: a fade would repaint a giant glyph every frame; the flip hides the switch */
 }
-.dotname-meter,
-.dotname-hint {
-  opacity: 0;
-  transition: opacity 0.5s var(--ease-out-expo) 0.6s;
-}
-.dotname[data-live] .dotname-meter,
-.dotname[data-live] .dotname-hint {
-  opacity: 1;
-}
-.dotname-hint-touch {
-  display: none;
-}
-@media (hover: none), (pointer: coarse) {
-  .dotname-hint-fine { display: none; }
-  .dotname-hint-touch { display: inline; }
-}
+.signature-letter[data-inked] { color: var(--color-ink); }
+
 @media (prefers-reduced-motion: reduce) {
-  .dotname-meter, .dotname-hint { display: none; }
+  .ask-ring, .pitch-ring { animation: none; }
+  .ask-voice[data-speaking] .ask-core, .ask-voice[data-speaking] .ask-bars i { animation: none; }
 }
