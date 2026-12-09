@@ -1392,12 +1392,44 @@ dd {
 .crowd-hero {
   cursor: pointer;
 }
+/* Him: he breathes (scale), leans toward the cursor (rotate), and his lines boil (3 takes). */
 .crowd-hero-body {
   transform-origin: 50% 100%;
-  transition: transform 0.4s var(--ease-out-expo);
+  rotate: var(--lean, 0deg);
+  transition: rotate 0.7s var(--ease-out-expo), translate 0.6s var(--ease-out-expo);
+  animation: hero-breathe 4.2s ease-in-out infinite alternate;
 }
-.crowd-hero:hover .crowd-hero-body {
-  transform: translateY(-1.5%) scale(1.02);
+@keyframes hero-breathe {
+  from { scale: 1 1; }
+  to { scale: 1.006 1.012; }
+}
+.crowd-take {
+  visibility: hidden;
+  animation: hero-boil 0.375s steps(1, end) calc(var(--t) * -0.125s) infinite;
+}
+@keyframes hero-boil {
+  0% { visibility: visible; }
+  33.333%, 100% { visibility: hidden; }
+}
+.crowd-band:not([data-live]) :is(.crowd-take, .crowd-hero-body) {
+  animation-play-state: paused;
+}
+.crowd-light {
+  opacity: 0;
+  background: radial-gradient(42% 62% at 50% 58%, rgba(20, 15, 11, 0.3), rgba(20, 15, 11, 0.12) 55%, rgba(20, 15, 11, 0) 100%);
+}
+/* his shadow on the floor */
+.crowd-hero::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  bottom: -1%;
+  width: 150%;
+  height: 4%;
+  translate: -50% 0;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(20, 15, 11, 0.35), rgba(20, 15, 11, 0));
+  z-index: -1;
 }
 .crowd-hero:focus-visible {
   outline: 3px solid var(--color-pop);
@@ -1420,9 +1452,13 @@ dd {
 /* Phones: the outer people step out, so the ones left keep their size. */
 @media (max-width: 640px) {
   .crowd-peep[data-far] { display: none; }
+  /* narrow screens: he steps in front of the crowd, so nobody hides him */
+  .crowd-hero { z-index: 4; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .ask-ring, .pitch-ring, .crowd-breathe { animation: none; }
+  .ask-ring, .pitch-ring, .crowd-breathe, .crowd-hero-body { animation: none !important; }
+  .crowd-take { animation: none !important; }
+  .crowd-take:first-child { visibility: visible; }
   .ask-voice[data-speaking] .ask-core, .ask-voice[data-speaking] .ask-bars i { animation: none; }
 }
