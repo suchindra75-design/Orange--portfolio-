@@ -2,7 +2,6 @@
 
 import { useEffect, useRef, useState, type RefObject } from "react";
 import { Pitch } from "./footer/Pitch";
-import { AskRaya } from "./footer/AskRaya";
 import { Signature } from "./footer/Signature";
 
 /** Local time in Hyderabad. Ticks only while the footer is on screen. */
@@ -31,14 +30,13 @@ function useHydTime(ref: RefObject<HTMLElement | null>) {
 }
 
 /**
- * THE FOOTER (every page): one short story in three sections, each overlapping the last with
+ * THE FOOTER (every page): one short story in two sections, the second overlapping the first with
  * the site's rounded edge.
  *   1. The pitch (cream, footer/Pitch.tsx): "Seven builds in. The next one is yours." Ribbons of
  *      his projects and his stack race across; one big magnetic button opens an email.
- *   2. The conversation (ink, footer/AskRaya.tsx): "Don't read the footer. Ask it." RAYA answers
- *      questions about his work, with scripted replies from the site's own data.
- *   3. The signature (orange, footer/Signature.tsx): "See you around.", every link, and his name,
- *      enormous, running off the page, its letters jumping as the cursor passes.
+ *   2. The signature (orange, footer/Signature.tsx): "See you around.", every link, and the
+ *      finale (CrowdScene.tsx): him, drawn in ink, in a crowd that makes way for him; click him
+ *      and RAYA's chat panel opens (AskRaya.tsx), as in the reference reel.
  */
 export function Footer() {
   const root = useRef<HTMLElement>(null);
@@ -46,7 +44,6 @@ export function Footer() {
   return (
     <footer ref={root} id="site-footer" aria-labelledby="footer-title" className="relative z-[3]">
       <Pitch />
-      <AskRaya time={time} />
       <Signature time={time} />
     </footer>
   );

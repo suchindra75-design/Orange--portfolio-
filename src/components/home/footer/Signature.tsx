@@ -112,7 +112,7 @@ export function Signature({ time }: { time: string | null }) {
       </div>
 
       {/* The finale: the main character in his crowd (CrowdScene.tsx). */}
-      <CrowdScene name={first} />
+      <CrowdScene name={first} time={time} />
     </section>
   );
 }

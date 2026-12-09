@@ -1316,25 +1316,6 @@ dd {
 @keyframes speak {
   to { scale: 1.08; }
 }
-.ask-bars i {
-  display: block;
-  width: 7px;
-  height: calc(var(--h) * 100%);
-  border-radius: 6px;
-  background: var(--color-pop);
-  opacity: 0.45;
-  transform-origin: center;
-  scale: 1 0.35;
-  transition: scale 0.3s var(--ease-out-expo), opacity 0.3s;
-}
-.ask-voice[data-speaking] .ask-bars i {
-  opacity: 1;
-  animation: bar 0.5s ease-in-out var(--d) infinite alternate;
-}
-@keyframes bar {
-  from { scale: 1 0.3; }
-  to { scale: 1 1; }
-}
 .ask-caret {
   display: inline-block;
   width: 0.5em;
@@ -1391,12 +1372,20 @@ dd {
 }
 .crowd-hero {
   cursor: pointer;
+  translate: -50% 0;
 }
-/* Him: he breathes (scale), leans toward the cursor (rotate), and his lines boil (3 takes). */
+.crowd-hero:focus-visible {
+  outline: 3px solid var(--color-pop);
+  outline-offset: 4px;
+  border-radius: 12px;
+}
+/* He walks (JS sets the step bob and sway), breathes, and his lines boil (3 takes). */
+.crowd-hero-walk {
+  transform-origin: 50% 100%;
+  transform: translateY(var(--walk-y, 0%)) rotate(var(--walk-r, 0deg));
+}
 .crowd-hero-body {
   transform-origin: 50% 100%;
-  rotate: var(--lean, 0deg);
-  transition: rotate 0.7s var(--ease-out-expo), translate 0.6s var(--ease-out-expo);
   animation: hero-breathe 4.2s ease-in-out infinite alternate;
 }
 @keyframes hero-breathe {
@@ -1414,10 +1403,6 @@ dd {
 .crowd-band:not([data-live]) :is(.crowd-take, .crowd-hero-body) {
   animation-play-state: paused;
 }
-.crowd-light {
-  opacity: 0;
-  background: radial-gradient(42% 62% at 50% 58%, rgba(20, 15, 11, 0.3), rgba(20, 15, 11, 0.12) 55%, rgba(20, 15, 11, 0) 100%);
-}
 /* his shadow on the floor */
 .crowd-hero::after {
   content: "";
@@ -1431,23 +1416,45 @@ dd {
   background: radial-gradient(closest-side, rgba(20, 15, 11, 0.35), rgba(20, 15, 11, 0));
   z-index: -1;
 }
-.crowd-hero:focus-visible {
-  outline: 3px solid var(--color-pop);
-  outline-offset: 4px;
-  border-radius: 12px;
-}
-.crowd-bubble {
+.crowd-tag {
   opacity: 0;
-  scale: 0.85;
-  transform-origin: 0 100%;
-  transition: opacity 0.2s, scale 0.35s var(--ease-out-expo);
-  font-size: 0.8rem;
-  font-weight: 700;
+  translate: -50% 6px;
+  transition: opacity 0.2s, translate 0.3s var(--ease-out-expo);
   pointer-events: none;
 }
-.crowd-bubble.is-on {
+.crowd-hero:hover .crowd-tag,
+.crowd-hero:focus-visible .crowd-tag {
   opacity: 1;
-  scale: 1;
+  translate: -50% 0;
+}
+/* RAYA: the scene dims and the chat slides in from the right. */
+.crowd-dim {
+  background: rgba(20, 15, 11, 0.45);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.35s var(--ease-out-expo);
+}
+.crowd-band[data-open] .crowd-dim {
+  opacity: 1;
+  pointer-events: auto;
+}
+.crowd-panel {
+  pointer-events: none;
+}
+.crowd-band[data-open] .crowd-panel {
+  pointer-events: auto;
+}
+.raya-panel {
+  animation: raya-in 0.45s var(--ease-out-expo) both;
+}
+@keyframes raya-in {
+  from { opacity: 0; translate: 40px 0; }
+}
+.crowd-ask { transition: translate 0.25s var(--ease-out-expo); }
+.crowd-ask:hover { translate: 0 -2px; }
+@media (max-width: 640px) {
+  .crowd-band[data-open] .crowd-dim { position: fixed; z-index: 60; }
+  .crowd-panel { position: fixed; inset: 18svh 12px 12px 12px; width: auto; z-index: 61; }
 }
 /* Phones: the outer people step out, so the ones left keep their size. */
 @media (max-width: 640px) {
@@ -1457,8 +1464,9 @@ dd {
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .raya-panel { animation: none; }
   .ask-ring, .pitch-ring, .crowd-breathe, .crowd-hero-body { animation: none !important; }
   .crowd-take { animation: none !important; }
   .crowd-take:first-child { visibility: visible; }
-  .ask-voice[data-speaking] .ask-core, .ask-voice[data-speaking] .ask-bars i { animation: none; }
+  .ask-voice[data-speaking] .ask-core { animation: none; }
 }

@@ -8,14 +8,15 @@ import { answer, CHIP_ORDER, GREETING, INTENTS, type Reply } from "./answers";
 type Msg = { from: "me" | "raya"; text: string; cta?: Reply["cta"] };
 
 /**
- * FOOTER, PART 2: ASK RAYA (ink).
- * "Don't read the footer. Ask it." A conversation with RAYA, his assistant: tap a question or
- * type one, and RAYA answers out loud (in text), its orb swelling and the waveform moving while
- * it "speaks". Replies are scripted from the site's own data (answers.ts) and say so; the real
- * RAYA runs on his Mac. A reply can carry one action: open a project, a page, or an email.
- * Reduced motion: replies appear whole, the orb and waveform stay still.
+ * RAYA'S CHAT PANEL (opened from the footer's main character, CrowdScene.tsx), the way the
+ * reference reel's footer opens its owner's AI assistant: tap a question or type one, and RAYA
+ * answers, its orb swelling while it "speaks". Replies are scripted from the site's own data
+ * (answers.ts) and say so; the real RAYA runs on his Mac. A reply can carry one action: open a
+ * project, a page, or an email. Reduced motion: replies appear whole, the orb stays still.
  */
-export function AskRaya({ time }: { time: string | null }) {
+export function RayaChat({ time, onClose }: { time: string | null; onClose: () => void }) {
+  const input = useRef<HTMLInputElement>(null);
+  useEffect(() => input.current?.focus({ preventScroll: true }), []);
   const [msgs, setMsgs] = useState<Msg[]>([{ from: "raya", ...GREETING }]);
   const [typed, setTyped] = useState(GREETING.text.length); // characters of the last reply shown
   const [asked, setAsked] = useState<string[]>([]);
@@ -56,42 +57,36 @@ export function AskRaya({ time }: { time: string | null }) {
   const chips = CHIP_ORDER.map((id) => INTENTS.find((i) => i.id === id)!).filter((i) => !asked.includes(i.id)).slice(0, 4);
 
   return (
-    <section data-ground="dark" aria-labelledby="ask-title" className="ask relative -mt-10 overflow-hidden rounded-t-[40px] bg-ink px-[var(--gutter)] pb-[clamp(5rem,12svh,8rem)] pt-[clamp(4rem,11svh,7rem)] text-cream">
-      <div className="grid gap-12 lg:grid-cols-[1fr_1.05fr] lg:items-stretch">
-        <div className="relative flex flex-col">
-          <p className="t-label text-[#FFB26B]">The end of the page</p>
-          <h2 id="ask-title" className="t-name mt-5 text-[clamp(3rem,7vw,6.4rem)] leading-[0.88] tracking-[-0.05em]">
-            Don’t read the footer. <span className="text-pop">Ask it.</span>
-          </h2>
-          <p className="mt-6 max-w-[34ch] text-[1.1rem] leading-relaxed text-cream/75">RAYA, my assistant, answers anything about my work, and can start an email to me for you.</p>
-
-          {/* RAYA: the orb, its rings, and the waveform that moves while it speaks */}
-          <div aria-hidden="true" className="ask-voice mt-auto flex items-center gap-8 pt-12" data-speaking={speaking || undefined}>
-            <div className="ask-orb relative size-[clamp(130px,13vw,190px)] shrink-0">
-              <span className="ask-ring" />
-              <span className="ask-ring ask-ring--b" />
-              <span className="ask-core" />
-            </div>
-            <div className="ask-bars flex h-16 items-center gap-1.5">
-              {[0.35, 0.7, 1, 0.55, 0.85, 0.4, 0.75, 0.3, 0.6].map((h, i) => (
-                <i key={i} style={{ ["--h" as string]: h, ["--d" as string]: `${i * 70}ms` }} />
-              ))}
-            </div>
+    <div role="dialog" aria-modal="true" aria-labelledby="raya-title" className="raya-panel flex h-full flex-col rounded-[24px] border border-cream/12 bg-[#1A1410] p-4 text-cream shadow-[0_24px_60px_rgba(0,0,0,.35)]">
+      <div className="flex items-center gap-3 border-b border-cream/10 pb-3">
+        <div aria-hidden="true" className="ask-voice" data-speaking={speaking || undefined}>
+          <div className="ask-orb relative size-11 shrink-0">
+            <span className="ask-ring" />
+            <span className="ask-core" />
           </div>
         </div>
-
-        <div className="ask-chat flex min-h-[30rem] flex-col rounded-[28px] border border-cream/12 bg-[#1E1814] p-[clamp(1rem,2vw,1.75rem)]">
-          <div ref={log} className="ask-log flex max-h-[24rem] flex-1 flex-col gap-3 overflow-y-auto pr-1">
+        <div className="min-w-0 flex-1">
+          <p id="raya-title" className="font-bold leading-tight">
+            RAYA
+          </p>
+          <p className="t-label text-[0.62rem] text-cream/55">Suchindra’s assistant</p>
+        </div>
+        <button type="button" onClick={onClose} aria-label="Close RAYA" className="grid size-9 place-items-center rounded-full border border-cream/20 text-lg leading-none hover:bg-cream hover:text-ink">
+          ×
+        </button>
+      </div>
+        <div className="flex min-h-0 flex-1 flex-col pt-3">
+          <div ref={log} className="ask-log flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto pr-1 text-[0.95rem]">
             {msgs.map((m, i) => {
               const isLast = i === msgs.length - 1;
               const text = isLast && m.from === "raya" ? m.text.slice(0, typed) : m.text;
               const done = !isLast || !speaking;
               return m.from === "me" ? (
-                <p key={i} className="max-w-[85%] self-end rounded-[20px] rounded-br-md bg-cream px-5 py-3 font-semibold text-ink">
+                <p key={i} className="max-w-[85%] self-end rounded-[18px] rounded-br-md bg-cream px-4 py-2.5 font-semibold text-ink">
                   {m.text}
                 </p>
               ) : (
-                <div key={i} className="max-w-[88%] rounded-[20px] rounded-bl-md bg-[#2A221C] px-5 py-3.5 leading-relaxed">
+                <div key={i} className="max-w-[90%] rounded-[18px] rounded-bl-md bg-[#2A221C] px-4 py-3 leading-relaxed">
                   <span className="t-label mb-1 block text-[#FFB26B]">RAYA</span>
                   {text}
                   {!done && <span aria-hidden="true" className="ask-caret" />}
@@ -120,18 +115,19 @@ export function AskRaya({ time }: { time: string | null }) {
             {heard}
           </p>
 
-          <div className="mt-5 flex flex-wrap gap-2">
+          <div className="mt-3 flex flex-wrap gap-1.5">
             {chips.map((c) => (
               <button key={c.id} type="button" disabled={speaking} onClick={() => say(c.ask, c.reply(time), c.id)} className="ask-chip">
                 {c.ask}
               </button>
             ))}
           </div>
-          <form onSubmit={onSubmit} className="mt-4 flex items-center gap-2 rounded-full bg-[#120D0A] py-2 pl-5 pr-2">
+          <form onSubmit={onSubmit} className="mt-3 flex items-center gap-2 rounded-full bg-[#120D0A] py-1.5 pl-4 pr-1.5">
             <label htmlFor="ask-input" className="sr-only">
               Ask RAYA about Suchindra
             </label>
             <input
+              ref={input}
               id="ask-input"
               value={draft}
               onChange={(e) => setDraft(e.target.value)}
@@ -144,9 +140,8 @@ export function AskRaya({ time }: { time: string | null }) {
               ↑
             </button>
           </form>
-          <p className="t-label mt-3 text-cream/45">Scripted replies in RAYA’s voice · the real RAYA runs on my Mac</p>
+          <p className="t-label mt-2.5 text-[0.58rem] text-cream/45">Scripted replies in RAYA’s voice · the real RAYA runs on my Mac</p>
         </div>
-      </div>
-    </section>
+    </div>
   );
 }
