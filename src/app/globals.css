@@ -1368,23 +1368,61 @@ dd {
 }
 .ask-log { scrollbar-width: thin; }
 
-/* 3 · The signature: the name, enormous, running off the page. */
-.signature-name {
-  font-size: clamp(5rem, 20.5vw, 24rem);
+/* 3 · The signature's finale: the main character in a hand-drawn crowd (CrowdScene.tsx). */
+.crowd-band {
+  container-type: size;
+}
+.crowd-name {
+  font-size: 21cqw;
   line-height: 0.8;
   letter-spacing: -0.06em;
-  margin-bottom: -0.16em;
-  color: var(--color-cream);
+  color: #f5dccb;
 }
-.signature-letter {
-  display: inline-block;
+.crowd-breathe {
+  transform-origin: 50% 100%;
+  animation: breathe 3.2s ease-in-out var(--d) infinite alternate;
+}
+.crowd-band:not([data-live]) .crowd-breathe {
+  animation-play-state: paused;
+}
+@keyframes breathe {
+  from { transform: translateY(0) rotate(-0.6deg); }
+  to { transform: translateY(-1.6%) rotate(0.6deg); }
+}
+.crowd-hero {
   cursor: pointer;
-  transform-origin: 50% 90%;
-  /* no colour transition: a fade would repaint a giant glyph every frame; the flip hides the switch */
 }
-.signature-letter[data-inked] { color: var(--color-ink); }
+.crowd-hero-body {
+  transform-origin: 50% 100%;
+  transition: transform 0.4s var(--ease-out-expo);
+}
+.crowd-hero:hover .crowd-hero-body {
+  transform: translateY(-1.5%) scale(1.02);
+}
+.crowd-hero:focus-visible {
+  outline: 3px solid var(--color-pop);
+  outline-offset: 4px;
+  border-radius: 12px;
+}
+.crowd-bubble {
+  opacity: 0;
+  scale: 0.85;
+  transform-origin: 0 100%;
+  transition: opacity 0.2s, scale 0.35s var(--ease-out-expo);
+  font-size: 0.8rem;
+  font-weight: 700;
+  pointer-events: none;
+}
+.crowd-bubble.is-on {
+  opacity: 1;
+  scale: 1;
+}
+/* Phones: the outer people step out, so the ones left keep their size. */
+@media (max-width: 640px) {
+  .crowd-peep[data-far] { display: none; }
+}
 
 @media (prefers-reduced-motion: reduce) {
-  .ask-ring, .pitch-ring { animation: none; }
+  .ask-ring, .pitch-ring, .crowd-breathe { animation: none; }
   .ask-voice[data-speaking] .ask-core, .ask-voice[data-speaking] .ask-bars i { animation: none; }
 }
