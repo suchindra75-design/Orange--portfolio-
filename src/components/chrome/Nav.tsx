@@ -42,10 +42,17 @@ function useGroundUnderNav(pathname: string) {
     };
     // After the new route's DOM is in place.
     const t = window.setTimeout(setup, 60);
-    window.addEventListener("resize", setup);
+    // Debounced: iOS fires resize as its address bar slides during a scroll.
+    let rt = 0;
+    const onResize = () => {
+      window.clearTimeout(rt);
+      rt = window.setTimeout(setup, 150);
+    };
+    window.addEventListener("resize", onResize);
     return () => {
       window.clearTimeout(t);
-      window.removeEventListener("resize", setup);
+      window.clearTimeout(rt);
+      window.removeEventListener("resize", onResize);
       io?.disconnect();
     };
   }, [pathname]);

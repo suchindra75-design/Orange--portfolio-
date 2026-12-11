@@ -115,6 +115,7 @@ function OpenScrub({ n }: { n?: string[] }) {
   const footRef = useRef<HTMLDivElement>(null);
   const [beat, setBeat] = useState(0);
   const [loaded, setLoaded] = useState(0);
+  const [total, setTotal] = useState(OPEN_COUNT);
 
   useEffect(() => {
     const section = sectionRef.current;
@@ -163,11 +164,15 @@ function OpenScrub({ n }: { n?: string[] }) {
       if (!raf) raf = requestAnimationFrame(draw);
     };
 
+    // Phones take every other frame (61 of 120): half the download and half the decoded memory, so
+    // iOS stops throwing frames away and re-decoding them mid-scrub. nearestIndex fills the gaps.
+    const order = size === "m" ? bisectOrder(OPEN_COUNT).filter((i) => i % 2 === 0 || i === OPEN_COUNT - 1) : bisectOrder(OPEN_COUNT);
+    setTotal(order.length);
     let lastCount = 0;
     const frames = new FrameSet(OPEN_COUNT, (i) => openSrc(i, size), (i) => {
       // Redraw only if the new frame is closer to the wanted one than what is on screen.
       if (shown < 0 || Math.abs(i - want) < Math.abs(shown - want)) request();
-      if (frames.loaded - lastCount >= 12 || frames.complete) {
+      if (frames.loaded - lastCount >= 12 || frames.loaded >= order.length) {
         lastCount = frames.loaded;
         setLoaded(frames.loaded);
       }
@@ -176,7 +181,7 @@ function OpenScrub({ n }: { n?: string[] }) {
     const io = new IntersectionObserver(
       ([e]) => {
         if (e.isIntersecting) {
-          frames.load(bisectOrder(OPEN_COUNT), 6);
+          frames.load(order, 6);
           io.disconnect();
         }
       },
@@ -280,7 +285,7 @@ function OpenScrub({ n }: { n?: string[] }) {
               </ol>
               <p className="t-label mt-3 flex flex-wrap items-center gap-x-3 gap-y-1 text-[0.6rem] text-[var(--w-muted)]">
                 <span className="sim sim-light landscape:hidden">{BADGE}</span>
-                <span>{loaded < OPEN_COUNT ? `Frames ${loaded}/${OPEN_COUNT} · ` : `${OPEN_COUNT} frames · `}© INFINOS Tech</span>
+                <span>{loaded < total ? `Frames ${loaded}/${total} · ` : `${total} frames · `}© INFINOS Tech</span>
               </p>
             </nav>
           </div>

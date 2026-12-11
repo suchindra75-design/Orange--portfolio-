@@ -180,8 +180,12 @@ function screenRect(box: THREE.Box3, obj: THREE.Object3D, cam: THREE.Camera, w: 
  * live up there), and never runs off the sides.
  */
 const LABEL_TOP = 120;
+const labelWidth = new WeakMap<Element, number>(); // measured once per label, not every frame (a forced layout)
 function placeLabel(el: HTMLElement, r: { l: number; t: number; r: number; b: number }, w: number) {
-  const half = (el.firstElementChild as HTMLElement | null)?.offsetWidth ?? 0;
+  const child = el.firstElementChild as HTMLElement | null;
+  let half = child ? labelWidth.get(child) : 0;
+  if (half === undefined && child) labelWidth.set(child, (half = child.offsetWidth));
+  half ??= 0;
   const x = Math.min(w - 16 - half / 2, Math.max(16 + half / 2, (r.l + r.r) / 2));
   const above = r.t - 14 > LABEL_TOP;
   el.style.transform = above ? `translate3d(${x.toFixed(1)}px, ${(r.t - 14).toFixed(1)}px, 0) translate(-50%, -100%)` : `translate3d(${x.toFixed(1)}px, ${(r.b + 14).toFixed(1)}px, 0) translate(-50%, 0)`;
@@ -319,10 +323,10 @@ function stepRig(camera: THREE.PerspectiveCamera, w: number, h: number, objects:
     const r = screenRect(o.box, o.lift, camera, w, h);
     const hit = targets.hits[o.slug];
     if (hit) {
-      hit.style.transform = `translate3d(${r.l.toFixed(1)}px, ${r.t.toFixed(1)}px, 0)`;
-      hit.style.width = `${Math.max(44, r.r - r.l).toFixed(1)}px`;
-      hit.style.height = `${Math.max(44, r.b - r.t).toFixed(1)}px`;
-      hit.style.zIndex = String(10 + i);
+      // A 100px box scaled to the object: transforms only, so placing it never costs a layout.
+      hit.style.transform = `translate3d(${r.l.toFixed(1)}px, ${r.t.toFixed(1)}px, 0) scale(${(Math.max(44, r.r - r.l) / 100).toFixed(4)}, ${(Math.max(44, r.b - r.t) / 100).toFixed(4)})`;
+      const z = String(10 + i);
+      if (hit.style.zIndex !== z) hit.style.zIndex = z;
     }
     const tag = targets.tags[o.slug];
     if (tag) {
@@ -373,7 +377,7 @@ function Objects({ targets, cardRef }: { targets: BenchTargets; cardRef: RefObje
 type Rest = { cx: number; bottom: number };
 
 /** Draws the bench, then the stickers on top with their own camera, and stands his card on the bench. */
-function drawLayers(gl: THREE.WebGLRenderer, scene: THREE.Scene, camera: THREE.Camera, stickerScene: THREE.Scene, stickerCam: THREE.Camera, targets: BenchTargets, card: CardPoint, rest: Rest | null) {
+function drawLayers(gl: THREE.WebGLRenderer, scene: THREE.Scene, camera: THREE.Camera, stickerScene: THREE.Scene, stickerCam: THREE.Camera, targets: BenchTargets, card: CardPoint, rest: Rest | null, w: number, h: number) {
   const p = STILL ? 1 : bench.get().crane;
   stickerScene.visible = !STILL && p < 0.32;
   gl.autoClear = false;
@@ -391,8 +395,7 @@ function drawLayers(gl: THREE.WebGLRenderer, scene: THREE.Scene, camera: THREE.C
   const blend = smooth(0, 0.22, p);
   // He rides the bench's front edge up, then steps off to the bottom-right corner, where he
   // watches the bench (and, on the tour, the project in focus) without covering any of it.
-  const w = c.offsetWidth;
-  const h = c.offsetHeight;
+  // (the card layer is inset-0 in the hero, the canvas's own box: its size, without reading layout)
   const corner = Math.max(card.tour, smooth(0.55, 0.95, p));
   const tx = THREE.MathUtils.lerp(card.x, w - 96, corner);
   const ty = THREE.MathUtils.lerp(card.y, h - 14, corner);
@@ -423,7 +426,7 @@ function measureRest(targets: BenchTargets, hero: HTMLElement | null): Rest | nu
 function Layers({ stickerScene, stickerCam, cardRef, targets, restRef }: { stickerScene: THREE.Scene; stickerCam: THREE.PerspectiveCamera; cardRef: RefObject<CardPoint>; targets: BenchTargets; restRef: RefObject<Rest | null> }) {
   const size = useThree((s) => s.size);
   useEffect(() => fitCamera(stickerCam, size.width, size.height), [size, stickerCam]);
-  useFrame(({ gl, scene, camera }) => drawLayers(gl, scene, camera, stickerScene, stickerCam, targets, cardRef.current, restRef.current), 1);
+  useFrame(({ gl, scene, camera }) => drawLayers(gl, scene, camera, stickerScene, stickerCam, targets, cardRef.current, restRef.current, size.width, size.height), 1);
   return null;
 }
 
@@ -431,6 +434,7 @@ export default function BenchCanvas({ hero, targets, onReady, onLost }: { hero: 
   const state = useRef<RootState | null>(null);
   const live = useRef(true);
   const dirty = useRef(true);
+  const compiled = useRef(false);
   const cardRef = useRef<CardPoint>({ x: 0, y: 0, ok: false, tour: 0 });
   const restRef = useRef<Rest | null>(null);
   const stickerScene = useMemo(() => new THREE.Scene(), []);
@@ -449,7 +453,7 @@ export default function BenchCanvas({ hero, targets, onReady, onLost }: { hero: 
     const ask = () => (dirty.current = true);
     bench.setRenderer(ask);
     const tick = () => {
-      if (!dirty.current || !live.current || !state.current) return;
+      if (!dirty.current || !live.current || !state.current || !compiled.current) return;
       dirty.current = false;
       advance(performance.now(), false, state.current);
     };
@@ -459,7 +463,10 @@ export default function BenchCanvas({ hero, targets, onReady, onLost }: { hero: 
         pointerN.x = (e.clientX / window.innerWidth) * 2 - 1;
         pointerN.y = (e.clientY / window.innerHeight) * 2 - 1;
       }
-      ask();
+      // Redraw only where something follows the pointer: the stickers (early in the crane) and
+      // the overview's lean (late in the crane, before the tour takes the camera).
+      const st = bench.get();
+      if (st.crane < 0.32 || (st.crane > 0.85 && tourFrame(st.step, N).w < 1)) ask();
     };
     window.addEventListener("pointermove", onMove, { passive: true });
     return () => {
@@ -512,12 +519,29 @@ export default function BenchCanvas({ hero, targets, onReady, onLost }: { hero: 
           });
           if (STILL) document.documentElement.dataset.benchStill = STILL;
           dirty.current = true;
-          requestAnimationFrame(() =>
-            requestAnimationFrame(() => {
-              setShown(true);
-              onReady?.();
-            }),
-          );
+          // Every shader compiles in parallel, off the main thread, before the first frame: on a
+          // cold first visit a synchronous compile froze the page for about a second. Hidden
+          // objects (the projects arrive with the crane) are shown just for the call, so they
+          // don't compile later, mid-scroll. The canvas fades in over its poster once it's ready.
+          const ready = () => {
+            compiled.current = true;
+            dirty.current = true;
+            requestAnimationFrame(() =>
+              requestAnimationFrame(() => {
+                setShown(true);
+                onReady?.();
+              }),
+            );
+          };
+          requestAnimationFrame(() => {
+            const hidden: THREE.Object3D[] = [];
+            const reveal = (o: THREE.Object3D) => o.traverse((n) => !n.visible && (hidden.push(n), (n.visible = true)));
+            reveal(s.scene);
+            reveal(stickerScene);
+            const jobs = [s.gl.compileAsync(s.scene, s.camera), s.gl.compileAsync(stickerScene, stickerCam)];
+            for (const n of hidden) n.visible = false;
+            Promise.all(jobs).then(ready, ready);
+          });
         }}
       >
         <Table />

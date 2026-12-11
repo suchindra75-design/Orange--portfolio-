@@ -24,9 +24,11 @@ export async function generateMetadata({ params }: PageProps<"/projects/[slug]">
 }
 
 export default function Page({ params }: PageProps<"/projects/[slug]">) {
-  // Every slug is prerendered; the boundary keeps client navigations instant.
+  // Every slug is prerendered; the boundary keeps client navigations instant. The placeholder is
+  // two screens tall (every project page is longer), so the footer never peeks in below it and
+  // then jumps away when the page streams in.
   return (
-    <Suspense fallback={<main id="main" className="min-h-[100svh] bg-void" aria-busy="true" />}>
+    <Suspense fallback={<main id="main" className="min-h-[200svh] bg-void" aria-busy="true" />}>
       <Project params={params} />
     </Suspense>
   );

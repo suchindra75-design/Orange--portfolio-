@@ -793,14 +793,25 @@ html:active-view-transition-type(open-project)::view-transition-new(root) {
       0 -12px 0 0 var(--color-ink);
     animation-timing-function: cubic-bezier(0.2, 0.75, 0.3, 1);
   }
+  /* The lip and the rounded corners hold still through the slide (only translate and rotate move,
+     on the compositor; animating them repainted the whole screen every frame), then square off in
+     the last few frames as it lands. */
   72% {
     translate: 0 -1.2vh;
     rotate: calc(var(--ap-tilt, 0deg) * -0.12);
     border-radius: 40px 40px 0 0;
     box-shadow:
       0 0 0 2px var(--color-ink),
-      0 -10px 0 0 var(--color-ink);
+      0 -12px 0 0 var(--color-ink);
     animation-timing-function: cubic-bezier(0.4, 0, 0.3, 1);
+  }
+  92% {
+    translate: 0 -0.15vh;
+    rotate: 0deg;
+    border-radius: 40px 40px 0 0;
+    box-shadow:
+      0 0 0 2px var(--color-ink),
+      0 -12px 0 0 var(--color-ink);
   }
   100% {
     translate: 0 0;
@@ -940,6 +951,9 @@ html[data-bench] .crane-stage > #hero {
 }
 .bench-hit {
   display: block;
+  width: 100px;
+  height: 100px;
+  transform-origin: 0 0; /* BenchCanvas scales it to the object */
   cursor: pointer;
   border-radius: 18px;
 }
@@ -1240,6 +1254,7 @@ dd {
 @keyframes ribbon {
   to { transform: translateX(-50%); }
 }
+.pitch:not([data-live]) .pitch-ring { animation-play-state: paused; }
 .pitch:not([data-live]) .ribbon-track {
   animation-play-state: paused;
 }

@@ -3,6 +3,7 @@
 import { createContext, useContext, useEffect, useMemo, useRef, useState, type RefObject } from "react";
 import * as THREE from "three";
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
+import { bench } from "@/lib/bench";
 
 /**
  * THE HERO STICKERS, IN 3D (home hero only; loaded after the intro, on idle).
@@ -162,6 +163,7 @@ function Sticker({ spec, motion, canvasRect }: { spec: Spec; motion: Motion; can
   useEffect(() => () => [body, front, shadow].forEach((g) => g.dispose()), [body, front, shadow]);
 
   useFrame(() => {
+    if (bench.get().crane >= 0.32) return;
     const g = group.current;
     const t = tilt.current;
     const rect = canvasRect.current;
@@ -263,6 +265,8 @@ function Rig({ hero, specs, motions, canvasRect, live }: { hero: HTMLElement; sp
 
   // Runs before the stickers (priority −1): advances every spring, keeps frames coming while anything moves.
   useFrame((_, delta) => {
+    // Hidden once the crane passes 0.32 (BenchCanvas): no springs, no rect reads, no redraw tail.
+    if (bench.get().crane >= 0.32) return;
     const dt = Math.min(delta, 1 / 30);
     const rect = hero.getBoundingClientRect();
     canvasRect.current = rect;

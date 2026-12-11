@@ -3,7 +3,7 @@
 import { Component, useEffect, useMemo, useRef, useState, useSyncExternalStore, type ComponentType, type ReactNode } from "react";
 import * as THREE from "three";
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
-import { Environment, Lightformer, PerformanceMonitor } from "@react-three/drei";
+import { Environment, Lightformer } from "@react-three/drei";
 import type { ActCtx, ActDef, CamOut } from "./acts/types";
 import { director, measure, update } from "./director";
 import { QualityContext, type Quality } from "./system/quality";
@@ -149,18 +149,21 @@ const subscribeMobile = (cb: () => void) => {
  * A 3D STAGE inside one act section (the section must carry data-act={def.id} and be its
  * nearest positioned ancestor). The canvas sticks for the section's length and scrolls away
  * with it. It renders on demand only, and not at all while off screen. Pixel ratio is capped,
- * and quality drops on phones or when the GPU struggles (?quality=high|low pins it for QA).
+ * and quality is chosen once, at mount: low on phones and low-core machines (?quality=high|low
+ * pins it for QA). Never mid-scroll: a mid-scroll swap recompiles the floor's shader and resizes
+ * the canvas (a visible hitch), and a frame monitor misreads an on-demand canvas's idle gaps as
+ * a slow GPU.
  */
 export function Stage({ def, Scene, poster }: { def: ActDef; Scene: ComponentType; poster?: StagePoster }) {
   const reduced = useReducedMotion();
   const mobile = useSyncExternalStore(subscribeMobile, () => window.matchMedia(mobileQuery).matches, () => false);
-  const [declined, setDeclined] = useState(false);
+  const [weak] = useState(() => (navigator.hardwareConcurrency ?? 8) <= 4);
   const [supported] = useState(detectWebGL);
   const [forced] = useState(() => {
     const q = new URLSearchParams(window.location.search).get("quality");
     return q === "high" || q === "low" ? (q as Quality) : null;
   });
-  const quality: Quality = forced ?? (mobile || declined ? "low" : "high");
+  const quality: Quality = forced ?? (mobile || weak ? "low" : "high");
   const host = useRef<HTMLDivElement>(null);
   const [live, setLive] = useState(false);
   // The canvas fades in over the poster once its first frames are on screen.
@@ -198,7 +201,6 @@ export function Stage({ def, Scene, poster }: { def: ActDef; Scene: ComponentTyp
           }}
         >
           <QualityContext.Provider value={quality}>
-            <PerformanceMonitor onDecline={() => setDeclined(true)} />
             <Environment frames={1} resolution={128}>
               <Lightformer form="rect" intensity={2.2} color={P.gold} position={[0, 6, 6]} scale={[12, 3, 1]} />
               <Lightformer form="rect" intensity={0.9} color={P.bone} position={[-8, 3, 0]} rotation-y={Math.PI / 2} scale={[8, 3, 1]} />
