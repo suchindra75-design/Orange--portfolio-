@@ -1379,10 +1379,10 @@ dd {
   outline-offset: 4px;
   border-radius: 12px;
 }
-/* He walks (JS sets the step bob and sway), breathes, and his lines boil (3 takes). */
-.crowd-hero-walk {
-  transform-origin: 50% 100%;
-  transform: translateY(var(--walk-y, 0%)) rotate(var(--walk-r, 0deg));
+/* He holds the middle: he breathes and his lines boil (3 takes); his aura rises as the crowd parts. */
+.crowd-aura {
+  opacity: 0;
+  background: radial-gradient(40% 60% at 50% 58%, rgba(20, 15, 11, 0.32), rgba(20, 15, 11, 0.12) 55%, rgba(20, 15, 11, 0) 100%);
 }
 .crowd-hero-body {
   transform-origin: 50% 100%;

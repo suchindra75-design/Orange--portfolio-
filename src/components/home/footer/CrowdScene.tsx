@@ -11,9 +11,9 @@ import { RayaChat } from "./AskRaya";
  * A cream band at the very bottom of the page: his name enormous and pale, a crowd of hand-drawn
  * people, and him, head to toe, drawn in ink from his own photograph (his request).
  *   - When the band comes into view the crowd stands packed around him, then parts wide and he
- *     is alone in a clearing (as the reel's crowd does).
- *   - He walks toward the cursor, and the crowd makes way for him wherever he goes: anyone near
- *     him steps aside, and closes back in behind him. Left alone, he walks back to the middle.
+ *     is alone in a clearing (as the reel's crowd does), a soft ink aura rising behind him.
+ *   - He holds the middle, still and sure (the owner's call: a main character doesn't chase the
+ *     cursor). The crowd is what moves: anyone near the cursor steps aside a little, or hops.
  *   - Click him (or "Ask RAYA") and his assistant's chat slides in from the right while the scene
  *     dims, as the reel's AI panel does.
  *   - His lines boil (three drawn takes at 8 fps) and he breathes; the crowd breathes; pointing at
@@ -34,37 +34,34 @@ const PEEPS: Peep[] = (() => {
 
 export function CrowdScene({ name, time }: { name: string; time: string | null }) {
   const band = useRef<HTMLDivElement>(null);
-  const hero = useRef<HTMLButtonElement>(null);
   const [open, setOpen] = useState(false);
 
   useEffect(() => {
     const el = band.current!;
-    const me = hero.current!;
     const people = Array.from(el.querySelectorAll<HTMLElement>("[data-peep]")).map((n) => ({ n, x: Number(n.dataset.x), row: Number(n.dataset.row), off: 0 }));
     const reduced = prefersReducedMotion();
 
-    // Where he is and where he's heading (in % of the band), and how far the crowd has parted.
-    const s = { x: 50, tx: 50, part: reduced ? 1 : 0, partTo: reduced ? 1 : 0, phase: 0, idle: 0, inside: false };
+    // How far the crowd has parted around him (he holds the middle), and where the cursor is.
+    const s = { x: 50, part: reduced ? 1 : 0, partTo: reduced ? 1 : 0, cx: -100, cursor: 0, inside: false };
+    const aura = el.querySelector<HTMLElement>(".crowd-aura");
     let raf = 0;
     let last = 0;
 
     const draw = (dt: number, snap = false) => {
-      // He walks: a capped speed, a step bob and sway while moving.
-      const dx = s.tx - s.x;
-      const walking = Math.abs(dx) > 0.4;
-      s.x += Math.sign(dx) * Math.min(Math.abs(dx), 24 * dt);
-      s.phase = walking ? s.phase + dt * 9 : 0;
-      me.style.left = `${s.x.toFixed(2)}%`;
-      me.style.setProperty("--walk-y", `${(walking ? -Math.abs(Math.sin(s.phase)) * 1.4 : 0).toFixed(2)}%`);
-      me.style.setProperty("--walk-r", `${(walking ? Math.sin(s.phase) * 1.6 : 0).toFixed(2)}deg`);
-      // The parting eases in when he arrives on screen.
+      // The parting eases in when he arrives on screen; his aura rises with it.
       s.part += (s.partTo - s.part) * Math.min(1, dt * 2.4);
-      // The crowd makes way: anyone near him steps aside (the front row wider: they're nearer).
-      let moving = walking || Math.abs(s.partTo - s.part) > 0.002;
+      s.cursor += ((s.inside ? 1 : 0) - s.cursor) * Math.min(1, dt * 5);
+      if (aura) aura.style.opacity = s.part.toFixed(3);
+      let moving = Math.abs(s.partTo - s.part) > 0.002 || Math.abs((s.inside ? 1 : 0) - s.cursor) > 0.01;
       for (const p of people) {
+        // Make way for him (the front row wider: they're nearer)...
         const d = p.x - s.x;
         const R = p.row ? 19 : 15;
-        const push = Math.max(0, R - Math.abs(d)) * (Math.sign(d) || 1) * 1.05 * s.part;
+        let push = Math.max(0, R - Math.abs(d)) * (Math.sign(d) || 1) * 1.05 * s.part;
+        // ...and a little for the cursor, never back into his clearing.
+        const dc = p.x + push - s.cx;
+        const away = Math.max(0, 7 - Math.abs(dc)) * (Math.sign(dc) || 1) * 0.8 * s.cursor;
+        if (Math.sign(away) === Math.sign(d) || Math.abs(d) > R) push += away;
         const next = snap ? push : p.off + (push - p.off) * Math.min(1, dt * 7);
         if (Math.abs(next - p.off) > 0.01) moving = true;
         p.off = next;
@@ -76,12 +73,7 @@ export function CrowdScene({ name, time }: { name: string; time: string | null }
       raf = 0;
       const dt = Math.min(0.05, last ? (t - last) / 1000 : 1 / 60);
       last = t;
-      // Left alone a while, he walks back to the middle.
-      if (!s.inside) {
-        s.idle += dt;
-        if (s.idle > 2.5) s.tx = 50;
-      }
-      if (draw(dt) || s.inside || s.tx !== s.x) raf = requestAnimationFrame(frame);
+      if (draw(dt) || s.inside) raf = requestAnimationFrame(frame);
       else last = 0;
     };
     const wake = () => {
@@ -92,9 +84,8 @@ export function CrowdScene({ name, time }: { name: string; time: string | null }
     const onMove = (e: PointerEvent) => {
       if (e.pointerType !== "mouse") return;
       const r = el.getBoundingClientRect();
-      s.tx = Math.min(86, Math.max(14, ((e.clientX - r.left) / r.width) * 100));
+      s.cx = ((e.clientX - r.left) / r.width) * 100;
       s.inside = true;
-      s.idle = 0;
       wake();
     };
     const onLeave = () => {
@@ -165,14 +156,15 @@ export function CrowdScene({ name, time }: { name: string; time: string | null }
         <Person key={`b${i}`} p={p} />
       ))}
 
-      {/* Him: head to toe, in ink. He walks toward the cursor; click him to open RAYA. */}
-      <button ref={hero} type="button" onClick={() => setOpen(true)} aria-label="Suchindra, drawn in ink. Click to ask his assistant, RAYA, about him." className="crowd-hero absolute bottom-[3%] z-[2] h-[80%]" style={{ left: "50%" }}>
-        <span className="crowd-hero-walk block h-full">
-          <span className="crowd-hero-body relative block h-full">
-            {[0, 1, 2].map((t) => (
-              <Image key={t} src={`/footer/hero/take${t}.webp`} alt="" width={359} height={1200} unoptimized draggable={false} className={`crowd-take h-full w-auto ${t ? "absolute inset-0" : ""}`} style={{ ["--t" as string]: t }} />
-            ))}
-          </span>
+      {/* His aura: soft ink rising behind him as the crowd steps aside. */}
+      <span aria-hidden="true" className="crowd-aura pointer-events-none absolute bottom-0 left-1/2 z-[1] h-full w-[78cqh] -translate-x-1/2" />
+
+      {/* Him: head to toe, in ink, holding the middle. Click him to open RAYA. */}
+      <button type="button" onClick={() => setOpen(true)} aria-label="Suchindra, drawn in ink. Click to ask his assistant, RAYA, about him." className="crowd-hero absolute bottom-[3%] left-1/2 z-[2] h-[80%]">
+        <span className="crowd-hero-body relative block h-full">
+          {[0, 1, 2].map((t) => (
+            <Image key={t} src={`/footer/hero/take${t}.webp`} alt="" width={359} height={1200} unoptimized draggable={false} className={`crowd-take h-full w-auto ${t ? "absolute inset-0" : ""}`} style={{ ["--t" as string]: t }} />
+          ))}
         </span>
         <span aria-hidden="true" className="crowd-tag t-label absolute bottom-[101%] left-1/2 -translate-x-1/2 whitespace-nowrap rounded-full bg-ink px-3 py-1.5 text-[0.65rem] text-cream">
           Talk to me ↗
