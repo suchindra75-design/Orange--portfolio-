@@ -1357,7 +1357,10 @@ dd {
   font-size: 21cqw;
   line-height: 0.8;
   letter-spacing: -0.06em;
-  color: #f5dccb;
+  /* a cream stencil drawn in ink, standing in front of the wall of his work */
+  color: var(--color-cream);
+  -webkit-text-stroke: 0.22cqw rgba(20, 15, 11, 0.85);
+  paint-order: stroke fill;
 }
 .crowd-breathe {
   transform-origin: 50% 100%;
@@ -1379,6 +1382,38 @@ dd {
   outline-offset: 4px;
   border-radius: 12px;
 }
+/* The wall of his work: the inside of a cylinder seen from outside it, so backface culling hides
+   the near half and the whole ring can turn on the compositor. Radius 70cqw, eye 80cqw away. */
+.crowd-wall {
+  perspective: 80cqw;
+  perspective-origin: 50% 34%;
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0%, #000 16%, #000 52%, transparent 74%);
+  mask-image: linear-gradient(to bottom, transparent 0%, #000 16%, #000 52%, transparent 74%);
+}
+.crowd-wall-ring {
+  position: absolute;
+  left: 50%;
+  top: 34%;
+  transform-style: preserve-3d;
+  animation: wall-spin 300s linear infinite;
+}
+.crowd-tile {
+  position: absolute;
+  width: 15cqw;
+  height: 9.375cqw;
+  left: -7.5cqw;
+  top: calc(-4.6875cqw + var(--r) * 10.2cqw);
+  max-width: none;
+  border-radius: 0.5cqw;
+  outline: 0.2cqw solid rgba(20, 15, 11, 0.55);
+  backface-visibility: hidden;
+  transform: rotateY(var(--a)) translateZ(-70cqw);
+}
+@keyframes wall-spin {
+  to { transform: rotateY(-360deg); }
+}
+.crowd-band:not([data-live]) .crowd-wall-ring { animation-play-state: paused; }
+
 /* He holds the middle: he breathes and his lines boil (3 takes); his aura rises as the crowd parts. */
 .crowd-aura {
   opacity: 0;
@@ -1465,7 +1500,7 @@ dd {
 
 @media (prefers-reduced-motion: reduce) {
   .raya-panel { animation: none; }
-  .ask-ring, .pitch-ring, .crowd-breathe, .crowd-hero-body { animation: none !important; }
+  .ask-ring, .pitch-ring, .crowd-breathe, .crowd-hero-body, .crowd-wall-ring { animation: none !important; }
   .crowd-take { animation: none !important; }
   .crowd-take:first-child { visibility: visible; }
   .ask-voice[data-speaking] .ask-core { animation: none; }

@@ -18,6 +18,8 @@ import { RayaChat } from "./AskRaya";
  *     dims, as the reel's AI panel does.
  *   - His lines boil (three drawn takes at 8 fps) and he breathes; the crowd breathes; pointing at
  *     someone makes them hop.
+ *   - Behind him, a curved wall of his own project screens (ink-and-cream duotones, from the
+ *     owner's reel of a lone figure inside a curved gallery wall) turns slowly; the cursor tilts it.
  * The crowd is Open Peeps by Pablo Stanley (CC0), in graphite tones. Reduced motion: he stands in
  * the middle, the crowd already parted, nothing walks; the chat still opens.
  */
@@ -32,6 +34,10 @@ const PEEPS: Peep[] = (() => {
   return out;
 })();
 
+// The wall: 28 columns round a cylinder, 3 rows, his 9 project screens spread so neighbours differ.
+const WALL_COLS = 28;
+const WALL = Array.from({ length: WALL_COLS * 3 }, (_, k) => ({ col: k % WALL_COLS, row: Math.floor(k / WALL_COLS), img: ((k % WALL_COLS) * 4 + Math.floor(k / WALL_COLS) * 3) % 9 }));
+
 export function CrowdScene({ name, time }: { name: string; time: string | null }) {
   const band = useRef<HTMLDivElement>(null);
   const [open, setOpen] = useState(false);
@@ -44,6 +50,8 @@ export function CrowdScene({ name, time }: { name: string; time: string | null }
     // How far the crowd has parted around him (he holds the middle), and where the cursor is.
     const s = { x: 50, part: reduced ? 1 : 0, partTo: reduced ? 1 : 0, cx: -100, cursor: 0, inside: false };
     const aura = el.querySelector<HTMLElement>(".crowd-aura");
+    const ring = el.querySelector<HTMLElement>(".crowd-wall-ring");
+    let tilt = 0;
     let raf = 0;
     let last = 0;
 
@@ -52,7 +60,11 @@ export function CrowdScene({ name, time }: { name: string; time: string | null }
       s.part += (s.partTo - s.part) * Math.min(1, dt * 2.4);
       s.cursor += ((s.inside ? 1 : 0) - s.cursor) * Math.min(1, dt * 5);
       if (aura) aura.style.opacity = s.part.toFixed(3);
-      let moving = Math.abs(s.partTo - s.part) > 0.002 || Math.abs((s.inside ? 1 : 0) - s.cursor) > 0.01;
+      // The wall leans a few degrees toward the cursor.
+      const tiltTo = s.cursor * (s.cx - 50) * -0.14;
+      tilt += (tiltTo - tilt) * Math.min(1, dt * 3);
+      if (ring) ring.style.rotate = `y ${tilt.toFixed(3)}deg`;
+      let moving = Math.abs(s.partTo - s.part) > 0.002 || Math.abs((s.inside ? 1 : 0) - s.cursor) > 0.01 || Math.abs(tiltTo - tilt) > 0.02;
       for (const p of people) {
         // Make way for him (the front row wider: they're nearer)...
         const d = p.x - s.x;
@@ -143,6 +155,15 @@ export function CrowdScene({ name, time }: { name: string; time: string | null }
 
   return (
     <div ref={band} data-open={open || undefined} className="crowd-band relative mt-[5svh] h-[clamp(360px,44vw,680px)] select-none overflow-hidden bg-cream">
+      {/* The wall of his work, curving round behind everyone */}
+      <div aria-hidden="true" className="crowd-wall pointer-events-none absolute inset-0">
+        <div className="crowd-wall-ring">
+          {WALL.map((t, k) => (
+            <Image key={k} src={`/footer/wall/w${t.img}.webp`} alt="" width={480} height={300} unoptimized draggable={false} className="crowd-tile" style={{ ["--a" as string]: `${(t.col * 360) / WALL_COLS}deg`, ["--r" as string]: t.row - 1 }} />
+          ))}
+        </div>
+      </div>
+
       {/* His name, enormous and pale, behind everyone */}
       <p aria-hidden="true" className="crowd-name t-name pointer-events-none absolute inset-x-0 top-[3%] text-center">
         {name}
