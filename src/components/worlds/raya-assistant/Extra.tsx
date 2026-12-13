@@ -225,7 +225,7 @@ function AudioDiagram() {
         <Chip k="Speaker" v="also the echo reference fed back to the mic chain" accent />
       </ol>
       <figcaption className="mt-5 text-[0.9rem] leading-relaxed opacity-75">
-        Capture, processing and playback run on their own threads, never on the window’s. The same meters drive the voice ribbon in the app.
+        Capture, processing and playback run on their own threads, never on the window’s. The same meters drive RAYA’s mouth and listening arcs in the app.
       </figcaption>
     </figure>
   );

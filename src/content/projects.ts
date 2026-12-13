@@ -31,6 +31,8 @@ export type Screen = {
   width: number;
   height: number;
   kind: "screenshot" | "render" | "photo" | "report";
+  /** Optional screen recording (MP4) played in place of the still, which becomes its poster. Never autoplays. */
+  video?: { src: string; poster: string; width: number; height: number };
 };
 
 export type ProjectLink = { kind: "repo" | "live"; url: string; label: string };
@@ -105,7 +107,8 @@ export const projects: Project[] = [
       "A personal voice gate: local speaker verification decides whether an utterance is mine before anything reaches the model, so a TV or another person in the room can’t command it.",
       "A new audio engine with echo cancellation, noise suppression, speech-gated gain and voice-activity detection, benchmarked under background noise.",
       "A hardened phone remote: HTTPS on the local network, QR pairing and encrypted commands.",
-      "A complete interface redesign (“Graphite & Silver”): a central voice ribbon driven by real audio levels, a conversation panel with live tool rows, and a settings sheet. Tests and benchmarks came with it.",
+      "A complete interface redesign: a conversation panel with live tool rows and a settings sheet, first in “Graphite & Silver”, now in a colourful “Twilight” theme.",
+      "RAYA in person: an animated character at the centre of the window whose face and pose follow the real app state. She sleeps, cups her ear while you talk, thinks with a hand on her chin, taps a holographic screen while she works in your apps, and her mouth moves with her own voice. Her eyes follow your cursor, a click pats her and a double-click makes her wave. She honours the Mac’s Reduce Motion setting.",
     ],
     features: [
       { title: "A real-time voice conversation", body: "One Gemini Live session hears you, reasons, calls tools and answers out loud. Typed instructions go into the same session." },
@@ -116,9 +119,26 @@ export const projects: Project[] = [
     ],
     screens: [
       {
+        src: "/work/raya-assistant/raya-character.jpg",
+        alt: "RAYA’s window: the animated character on a magenta stage, with her answer “128 × 7 = 896. It’s on your screen now.” under her",
+        caption: "Real screen recording: RAYA’s window, scripted demo. Play it to see her wake, wave, listen, work and answer.",
+        width: 1600,
+        height: 1000,
+        kind: "screenshot",
+        video: { src: "/work/raya-assistant/raya-demo.mp4", poster: "/work/raya-assistant/raya-demo-poster.jpg", width: 1280, height: 720 },
+      },
+      {
+        src: "/work/raya-assistant/raya-acting.jpg",
+        alt: "RAYA on an emerald stage tapping a holographic screen labelled “Calculator · 128 × 7” while she works on the Mac",
+        caption: "Real screenshot: while a computer task runs, RAYA shows it on her holographic screen.",
+        width: 1600,
+        height: 1000,
+        kind: "screenshot",
+      },
+      {
         src: "/work/raya.jpg",
-        alt: "RAYA’s redesigned window with its Settings sheet open on General",
-        caption: "Screenshot: RAYA’s redesigned window, Settings sheet open.",
+        alt: "RAYA’s earlier Graphite & Silver window with its Settings sheet open on General",
+        caption: "Real screenshot: the earlier Graphite & Silver design, Settings sheet open.",
         width: 1600,
         height: 1000,
         kind: "screenshot",
@@ -129,11 +149,12 @@ export const projects: Project[] = [
     notes: [
       "Approval covers the risky actions listed above. Opening apps and plain keyboard or mouse input run without a prompt.",
       "Built with Claude as a coding partner.",
+      "The screen recording is the real app window driven by a script: the voices are macOS text-to-speech and the Calculator step is staged, so no live session or real computer action is shown.",
       "Credit, as its licence asks: RAYA’s tool modules and Gemini Live loop started from MARK XLIX by FatihMakes (CC BY-NC 4.0). Everything under “What I built” is mine.",
     ],
-    eight: { what: "A personal assistant that acts on my Mac: apps, settings, keyboard and mouse, browser, files.", did: "The approval gate, the voice gate, the audio engine, the phone-remote hardening and the UI redesign.", hard: "Letting an AI click and type for you, safely: risky actions have to stop and ask.", changed: "Only my voice reaches the model, and nothing risky runs without my Allow." },
+    eight: { what: "A personal assistant that acts on my Mac: apps, settings, keyboard and mouse, browser, files.", did: "The approval gate, the voice gate, the audio engine, the phone-remote hardening and the animated UI.", hard: "Letting an AI click and type for you, safely: risky actions have to stop and ask.", changed: "Only my voice reaches the model, and nothing risky runs without my Allow." },
     numbers: [{ value: "~20", label: "Tools on the computer" }, { value: "2", label: "Safety gates" }, { value: "1", label: "Voice it obeys" }],
-    cover: { src: "/work/raya.jpg", focus: 0.4 },
+    cover: { src: "/work/raya-assistant/raya-character.jpg", focus: 0.4 },
     world: { bg: "#17151A", ink: "#ECE8EE", muted: "#9C97A2", accent: "#FFB26B", accent2: "#C9C6CC", ground: "dark" },
   },
   {

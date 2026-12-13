@@ -224,7 +224,22 @@ export function ProjectPage({ project }: { project: Project }) {
             {project.screens.map((s) => (
               <figure key={s.src}>
                 <div className="overflow-hidden rounded-[22px] border-2 border-[var(--w-ink)] shadow-[0_12px_0_var(--w-ink)]">
-                  <Image src={s.src} alt={s.alt} width={s.width} height={s.height} sizes="(max-width: 768px) 100vw, 90vw" className="h-auto w-full" />
+                  {s.video ? (
+                    // A real recording: loads only when played, never autoplays, has its own controls and sound.
+                    <video
+                      src={s.video.src}
+                      poster={s.video.poster}
+                      width={s.video.width}
+                      height={s.video.height}
+                      controls
+                      playsInline
+                      preload="none"
+                      aria-label={s.alt}
+                      className="block h-auto w-full bg-[var(--w-ink)]"
+                    />
+                  ) : (
+                    <Image src={s.src} alt={s.alt} width={s.width} height={s.height} sizes="(max-width: 768px) 100vw, 90vw" className="h-auto w-full" />
+                  )}
                 </div>
                 <figcaption className="t-label mt-4 text-[var(--w-muted)]">{s.caption}</figcaption>
               </figure>
