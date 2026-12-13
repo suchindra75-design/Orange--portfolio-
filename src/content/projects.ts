@@ -121,11 +121,11 @@ export const projects: Project[] = [
       {
         src: "/work/raya-assistant/raya-character.jpg",
         alt: "RAYA’s window: the animated character on a magenta stage, with her answer “128 × 7 = 896. It’s on your screen now.” under her",
-        caption: "Real screen recording: RAYA’s window, scripted demo. Play it to see her wake, wave, listen, work and answer.",
+        caption: "Real screen recording of RAYA’s window, edited into a 40-second film with music (scripted demo). Play it to see her wake, wave, listen, work and answer.",
         width: 1600,
         height: 1000,
         kind: "screenshot",
-        video: { src: "/work/raya-assistant/raya-demo.mp4", poster: "/work/raya-assistant/raya-demo-poster.jpg", width: 1280, height: 720 },
+        video: { src: "/work/raya-assistant/raya-promo.mp4", poster: "/work/raya-assistant/raya-promo-poster.jpg", width: 1920, height: 1080 },
       },
       {
         src: "/work/raya-assistant/raya-acting.jpg",
@@ -149,7 +149,7 @@ export const projects: Project[] = [
     notes: [
       "Approval covers the risky actions listed above. Opening apps and plain keyboard or mouse input run without a prompt.",
       "Built with Claude as a coding partner.",
-      "The screen recording is the real app window driven by a script: the voices are macOS text-to-speech and the Calculator step is staged, so no live session or real computer action is shown.",
+      "The film is the real app window driven by a script: the voices are macOS text-to-speech and the Calculator step is staged, so no live session or real computer action is shown. Its music was generated with Google’s Lyria RealTime.",
       "Credit, as its licence asks: RAYA’s tool modules and Gemini Live loop started from MARK XLIX by FatihMakes (CC BY-NC 4.0). Everything under “What I built” is mine.",
     ],
     eight: { what: "A personal assistant that acts on my Mac: apps, settings, keyboard and mouse, browser, files.", did: "The approval gate, the voice gate, the audio engine, the phone-remote hardening and the animated UI.", hard: "Letting an AI click and type for you, safely: risky actions have to stop and ask.", changed: "Only my voice reaches the model, and nothing risky runs without my Allow." },
