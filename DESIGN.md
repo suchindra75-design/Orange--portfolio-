@@ -54,6 +54,26 @@ The project worlds keep their own tints inside their pages (`project.world`); on
 - **Cinematic details:** the crane swings out to the side on its way up, then settles square. At the overview, the camera leans slightly toward the cursor (a damped spring, off during a fly-in or the tour). Opening a project, the rail and chips step aside while the camera flies in. The crane finishes the hero's intro the moment it starts, so the two never fight.
 - **One clock:** the bench canvas is `frameloop="never"` and draws inside GSAP's ticker, after Lenis and ScrollTrigger, so the crane, the card and the page agree on every frame. It draws only when asked and never while the hero is off screen. The three hero stickers are drawn in the same canvas, on top, with their own pixel camera (one WebGL context).
 
+**The spin (14 Dec 2026, every project page, `project/Spin.tsx` + `SpinCanvas.tsx`):** "In 8 seconds" now sits around the project's own bench object turning over (idea from a reel the owner sent of a product spinning with text floating round it). The answers are the same data as before (`project.eight`, `project.status`), nothing new.
+- **pin** (≥1024 × 640, WebGL, motion allowed): the stage holds (CSS sticky, 250svh track) while scroll turns the object once on its coaster; the five answers land one by one around it with slap-and-settle (`MOTION.settle`), stay once landed, and drift a few pixels against the scroll. They fade with opacity only, so screen readers read all five from the start.
+- **turn** (narrower screens with WebGL): the object turns as it scrolls past, the answers are cards below it.
+- **still** (reduced motion, Save-Data, no WebGL, before hydration): the bench still (`/bench/<slug>.webp`) above the cards.
+- One WebGL context, drawn only on scroll (frameloop demand), three.js loaded when the section is a screen away. The canvas reaches 24% past its box so the coaster's corners never clip.
+
+**The spiral (14 Dec 2026, /projects on wide screens):** a cream jumper wire coils down the middle of the orange page; each main project's bench object sits on its coaster at the end of a short branch (idea from a reel the owner sent of projects spiralling round a glass vine; drawn in the bench's printed-sticker material instead, because objects never get glass or gloss). Scrolling (CSS sticky stage, 100svh + 34svh per project) turns the coil and lowers the camera so each project comes round to the front-left, holds for half its share of the scroll, lifts off its coaster, and lights the small LED on its coaster's corner in its own accent colour; the others step back a shade.
+- **The DOM owns words and clicks:** the index on the left is the real list of links (each carries the subtitle, line and status for screen readers); focusing one with the keyboard turns the coil to it. The panel (top right, out of the incoming project's path) is `aria-hidden` and swaps with a short crossfade and blur. Clicking the front object opens its project; clicking another turns the coil to it (hit test = each project's whole box, nearest first).
+- **Who gets it:** the stylesheet decides first (`(min-width: 1024px) and (min-height: 640px) and (prefers-reduced-motion: no-preference)`); `html[data-nogl]` sends a wide screen without WebGL back to the card grid (`.spiral-alt`).
+- Shared code: `bench/ObjectMeshes.tsx` (an object's meshes, used by the bench, the lab turntable, the spin and the spiral), `coaster()` in `bench/build.ts`, `lib/capable.ts` (the one WebGL and Save-Data test).
+
+**Small answers to the visitor (polish, 14 Dec 2026, from a reel of UI tips the owner sent):**
+- Press feedback: `.nav-pill`, `.pill-ink` and `.btn` scale to 0.97 while pressed, so every press answers in the same frame.
+- Copy the email (`chrome/CopyEmail.tsx`, in the invitation on home and /contact): it pulses to confirm and its word crossfades with a little blur ("Copy" to "Copied"), with a live region for screen readers and a fallback copy for browsers that refuse the clipboard.
+- The layer stack's drag stretches a little past either end and springs back (rubber band, `MOTION.settle`).
+- "What should exist next?" rises line by line through a mask (`Reveal`).
+- Pointing at one project card steps the others back a shade (mouse and trackpad only).
+- Nav pills are 44px tall (a comfortable target).
+- Reduced motion turns off the pulse, the word swap, the panel swap and the press scale.
+
 **Take it apart (v8, every project page, `project/Stack.tsx` + `content/stacks.ts`):** after "What I built", the project's object from the bench sits on top of its system, drawn as a stack of real layers in **CSS 3D** (no WebGL, so it works on every phone and costs no context).
 - **Pull apart:** drag the stack, or use the slider (arrow keys). It opens a little as it arrives, once.
 - **Probe:** pick a layer to read what it does. Every line restates a fact already on the page (projects.ts); `stacks.ts` never adds a claim.
@@ -81,7 +101,7 @@ The project worlds keep their own tints inside their pages (`project.world`); on
 | Route | Source |
 |---|---|
 | `/` | `app/page.tsx`: Hero (`home/Hero.tsx`; on desktop it cranes into the bench, `home/Bench.tsx` + `bench/*`), Worlds ("Stuff I made", `project/CardGrid.tsx`; hidden where the bench shows), Intro, HowIBuild, Invitation |
-| `/projects` | `project/Collection.tsx` |
+| `/projects` | `project/Collection.tsx`: the spiral on wide screens (`project/Spiral.tsx` + `SpiralCanvas.tsx`), the card grid everywhere else |
 | `/projects/[slug]` | `project/ProjectPage.tsx` (the one template) plus the project's **world** (`components/worlds/<slug>/`) |
 | `/about`, `/contact` | `app/about/page.tsx`, `app/contact/page.tsx` |
 | `/lab` | `app/lab/page.tsx`: two experiments the site runs on, opened up. "Pose graph" (`lab/PoseGraph.tsx`) draws the character's 64 real frames where each looks, and walks the hero's own route (`home/poseGraph.ts`) to wherever you point. "Turntable" (`lab/Turntable.tsx`) lets you turn any bench object (the bench's own `bench/build.ts` and `bench/toon.ts`) and switch its printed shading and outline off and on. Three.js loads when the turntable comes into view with a mouse, or on a tap on touch screens (the button says it's about 250 KB). |

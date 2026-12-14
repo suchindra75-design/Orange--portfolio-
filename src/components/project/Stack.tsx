@@ -4,7 +4,7 @@ import { useCallback, useEffect, useRef, useState, type CSSProperties, type Poin
 import Image from "next/image";
 import type { Project } from "@/content/projects";
 import { STACKS, type Trace } from "@/content/stacks";
-import { gsap, ScrollTrigger } from "@/lib/gsap";
+import { gsap, MOTION, ScrollTrigger } from "@/lib/gsap";
 import { prefersReducedMotion } from "@/lib/hooks";
 import { Label } from "./ProjectPage";
 
@@ -47,7 +47,7 @@ export function Stack({ project, n }: { project: Project; n: string }) {
   const sliderRef = useRef<HTMLInputElement>(null);
   const sceneRef = useRef<HTMLDivElement>(null);
   const openRef = useRef(0.18);
-  const dragRef = useRef<{ x: number; y: number; v: number } | null>(null);
+  const dragRef = useRef<{ x: number; y: number; v: number; raw?: number } | null>(null);
   const gate = layers.findIndex((l) => l.gate);
   const sendRef = useRef<HTMLButtonElement>(null);
   const gateRef = useRef<HTMLDivElement>(null);
@@ -55,10 +55,13 @@ export function Stack({ project, n }: { project: Project; n: string }) {
   const [held, setHeld] = useState(false);
 
   /** How far apart the layers are, 0…1 (written straight to the scene and the slider). */
-  const apply = useCallback((v: number) => {
+  const apply = useCallback((v: number, band = false) => {
     const o = Math.min(1, Math.max(0, v));
     openRef.current = o;
-    worldRef.current?.style.setProperty("--open", o.toFixed(3));
+    // Dragged past either end, it gives a little and resists (rubber band), and springs back on release.
+    const over = v - o;
+    const shown = band && over !== 0 ? o + Math.sign(over) * 0.14 * (1 - Math.exp(-Math.abs(over) * 4)) : o;
+    worldRef.current?.style.setProperty("--open", shown.toFixed(3));
     if (sliderRef.current) sliderRef.current.value = String(Math.round(o * 100));
   }, []);
 
@@ -132,10 +135,18 @@ export function Stack({ project, n }: { project: Project; n: string }) {
   const onMove = (e: RPointerEvent<HTMLDivElement>) => {
     const d = dragRef.current;
     if (!d) return;
-    apply(d.v + (e.clientX - d.x - (e.clientY - d.y)) / 320);
+    d.raw = d.v + (e.clientX - d.x - (e.clientY - d.y)) / 320;
+    apply(d.raw, true);
   };
   const onUp = () => {
+    const d = dragRef.current;
     dragRef.current = null;
+    if (!d || d.raw === undefined || (d.raw >= 0 && d.raw <= 1)) return;
+    // Spring back from the stretch to the end it went past.
+    const end = openRef.current;
+    if (prefersReducedMotion()) return apply(end);
+    const p = { v: end + Math.sign(d.raw - end) * 0.14 * (1 - Math.exp(-Math.abs(d.raw - end) * 4)) };
+    gsap.to(p, { v: end, duration: 0.45, ease: MOTION.settle, onUpdate: () => worldRef.current?.style.setProperty("--open", p.v.toFixed(3)) });
   };
 
   const status =

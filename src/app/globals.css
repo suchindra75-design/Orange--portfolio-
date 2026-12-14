@@ -249,7 +249,7 @@ body {
     font-size: 0.72rem;
     letter-spacing: 0.1em;
     text-transform: uppercase;
-    transition: transform 0.5s var(--ease-out-expo), background-color 0.3s var(--ease-out-expo), color 0.3s var(--ease-out-expo), border-color 0.3s var(--ease-out-expo);
+    transition: transform 0.5s var(--ease-out-expo), scale 0.16s var(--ease-out-expo), background-color 0.3s var(--ease-out-expo), color 0.3s var(--ease-out-expo), border-color 0.3s var(--ease-out-expo);
   }
   .btn:hover {
     transform: translateY(-2px);
@@ -644,7 +644,7 @@ body {
   display: inline-flex;
   align-items: center;
   gap: 0.5rem;
-  height: 2.6rem;
+  height: 2.75rem; /* 44px: a comfortable target (Fitts) */
   padding: 0 1.1rem;
   border-radius: 999px;
   border: 2px solid var(--color-ink);
@@ -656,6 +656,7 @@ body {
   white-space: nowrap;
   transition:
     translate 0.25s var(--ease-out-expo),
+    scale 0.16s var(--ease-out-expo),
     box-shadow 0.25s,
     background-color 0.3s,
     color 0.3s;
@@ -1519,4 +1520,276 @@ dd {
   .crowd-take { animation: none !important; }
   .crowd-take:first-child { visibility: visible; }
   .ask-voice[data-speaking] .ask-core { animation: none; }
+}
+
+/* ---------------------------------------------------------------------------------------------
+   THE SPIN (project pages, project/Spin.tsx): "In 8 seconds" around the object turning over.
+   still = the bench's still above the cards; turn = the 3D object above the cards, turning as it
+   passes; pin = the stage holds (sticky) while the object turns and the answers land around it.
+   --------------------------------------------------------------------------------------------- */
+.spin-object {
+  position: relative;
+  margin-inline: auto;
+  margin-top: 1.5rem;
+  aspect-ratio: 1;
+  width: min(70vw, 22rem);
+}
+.spin-still {
+  display: block;
+  width: 100%;
+  height: auto;
+  transition: opacity 0.45s var(--ease-out-expo);
+}
+.spin-still[data-gone] {
+  opacity: 0;
+}
+/* The canvas reaches past its box, so the coaster's corners never clip as it turns. */
+.spin-canvas {
+  position: absolute;
+  inset: -24%;
+  pointer-events: none;
+}
+.spin-note {
+  position: relative;
+  z-index: 1;
+}
+.spin-notes {
+  display: grid;
+  gap: 1.25rem;
+  margin-top: 2rem;
+  padding-inline: var(--gutter);
+}
+@media (min-width: 640px) {
+  .spin-notes {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .spin-note:last-child {
+    grid-column: span 2;
+  }
+}
+@media (min-width: 1024px) {
+  .spin-notes {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+  .spin-note:last-child {
+    grid-column: span 1;
+  }
+}
+.spin[data-spin="turn"] .spin-object {
+  width: min(84vw, 28rem);
+}
+
+.spin[data-spin="pin"] {
+  --spin-size: min(40vw, 62svh);
+}
+.spin[data-spin="pin"] .spin-track {
+  height: 250svh;
+}
+.spin[data-spin="pin"] .spin-stage {
+  position: sticky;
+  top: 0;
+  height: 100svh;
+}
+.spin[data-spin="pin"] .spin-object {
+  position: absolute;
+  left: calc(50% - var(--spin-size) / 2);
+  top: calc(47% - var(--spin-size) / 2);
+  width: var(--spin-size);
+  margin: 0;
+}
+.spin[data-spin="pin"] .spin-notes {
+  position: absolute;
+  inset: calc(var(--header-h) + 3svh) var(--gutter) 4svh;
+  display: block;
+  margin: 0;
+  padding: 0;
+}
+.spin[data-spin="pin"] .spin-note {
+  position: absolute;
+  width: min(21rem, calc((100vw - var(--spin-size)) / 2 - var(--gutter) - 1.5rem));
+  opacity: 0; /* until it lands; opacity only, so screen readers still read every answer */
+}
+.spin[data-spin="pin"] .spin-note:nth-child(1) {
+  top: 0;
+  left: 0;
+}
+.spin[data-spin="pin"] .spin-note:nth-child(2) {
+  top: 7svh;
+  right: 0;
+}
+.spin[data-spin="pin"] .spin-note:nth-child(3) {
+  bottom: 17svh;
+  right: 0;
+}
+.spin[data-spin="pin"] .spin-note:nth-child(4) {
+  bottom: 11svh;
+  left: 0;
+}
+.spin[data-spin="pin"] .spin-note:nth-child(5) {
+  bottom: 0;
+  left: 0;
+  right: 0;
+  width: max-content;
+  max-width: 21rem;
+  margin-inline: auto;
+}
+
+/* ---------------------------------------------------------------------------------------------
+   THE SPIRAL (/projects, project/Spiral.tsx). Wide screens with motion allowed get the coil; the
+   card grid (.spiral-alt) is the default everywhere else, and wherever WebGL is missing.
+   --------------------------------------------------------------------------------------------- */
+.spiral {
+  display: none;
+}
+@media (min-width: 1024px) and (min-height: 640px) and (prefers-reduced-motion: no-preference) {
+  .spiral {
+    display: block;
+  }
+  .spiral-alt {
+    display: none;
+  }
+}
+html[data-nogl] .spiral {
+  display: none;
+}
+html[data-nogl] .spiral-alt {
+  display: block;
+}
+.spiral-track {
+  /* One screen to hold the stage, plus about a third of a screen per project. */
+  height: calc(100svh + (var(--n) - 1) * 34svh);
+}
+.spiral-stage {
+  position: sticky;
+  top: 0;
+  height: 100svh;
+  overflow: hidden;
+}
+.spiral-canvas {
+  position: absolute;
+  inset: 0;
+}
+.spiral-rail {
+  position: absolute;
+  left: var(--gutter);
+  top: 50%;
+  translate: 0 -50%;
+  display: grid;
+  gap: 0.25rem;
+}
+.spiral-link {
+  display: flex;
+  align-items: baseline;
+  gap: 0.9rem;
+  min-height: 2.75rem; /* a comfortable target (Fitts) */
+  padding: 0.55rem 1rem 0.55rem 0.75rem;
+  border-radius: 999px;
+  border: 2px solid transparent;
+  color: color-mix(in oklab, var(--color-ink) 72%, transparent);
+  transition:
+    background-color 0.2s var(--ease-out-expo),
+    color 0.2s var(--ease-out-expo),
+    border-color 0.2s var(--ease-out-expo);
+}
+.spiral-link-name {
+  font-weight: 700;
+  font-size: 1.05rem;
+  letter-spacing: -0.01em;
+}
+.spiral-link[data-active] {
+  color: var(--color-ink);
+  background: var(--color-cream);
+  border-color: var(--color-ink);
+}
+@media (hover: hover) and (pointer: fine) {
+  .spiral-link:hover {
+    color: var(--color-ink);
+    border-color: var(--color-ink);
+  }
+}
+.spiral-panel {
+  position: absolute;
+  right: var(--gutter);
+  /* Top right: the next project comes round from the lower right, so the panel stays out of its way. */
+  top: calc(var(--header-h) + 5svh);
+  width: min(25rem, 30vw);
+  padding: 1.5rem;
+  rotate: 1.2deg;
+}
+.spiral-panel-body {
+  animation: spiral-swap 0.24s var(--ease-out-expo) both;
+}
+/* The panel's words crossfade with a little blur as the next project comes round (tip: crossfade with blur). */
+@keyframes spiral-swap {
+  from {
+    opacity: 0;
+    filter: blur(4px);
+    translate: 0 6px;
+  }
+}
+
+/* ---------------------------------------------------------------------------------------------
+   POLISH (14 Dec 2026): small answers to the visitor's own actions.
+   --------------------------------------------------------------------------------------------- */
+/* Press feedback: anything you press answers in the same frame (well inside the Doherty 400 ms). */
+@layer components {
+  /* Layered, so a utility like transition-transform on a pill still wins. */
+  .pill-ink {
+    transition:
+      scale 0.16s var(--ease-out-expo),
+      background-color 0.2s var(--ease-out-expo);
+  }
+}
+.nav-pill:active,
+.pill-ink:active,
+.btn:active {
+  scale: 0.97;
+}
+
+/* Copy the email: a pulse to confirm, and the word crossfades with a little blur. */
+.copy-email {
+  cursor: pointer;
+  min-height: 2.75rem;
+}
+.copy-email[data-pulse] {
+  animation: copy-pulse 0.42s var(--ease-out-expo);
+}
+@keyframes copy-pulse {
+  40% {
+    scale: 1.06;
+    box-shadow: 0 0 0 6px color-mix(in oklab, var(--color-pop) 45%, transparent);
+  }
+}
+.copy-email-word {
+  display: inline-block;
+  animation: word-swap 0.22s var(--ease-out-expo) both;
+}
+@keyframes word-swap {
+  from {
+    opacity: 0;
+    filter: blur(3px);
+  }
+}
+
+/* Stage the focus: pointing at one card steps the others back a shade (mouse and trackpad only). */
+@media (hover: hover) and (pointer: fine) {
+  .card-stage .card-tilt {
+    transition: opacity 0.2s var(--ease-out-expo);
+  }
+  .card-stage:has(.card-tilt:hover) .card-tilt:not(:hover) {
+    opacity: 0.62;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .copy-email[data-pulse],
+  .copy-email-word,
+  .spiral-panel-body {
+    animation: none;
+  }
+  .nav-pill:active,
+  .pill-ink:active,
+  .btn:active {
+    scale: none;
+  }
 }

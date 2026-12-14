@@ -5,7 +5,8 @@ import * as THREE from "three";
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import type { ProjectSlug } from "@/content/projects";
 import { buildObject, disposeObject } from "@/components/bench/build";
-import { outlineMaterial, releaseMaterials, toon, toonMode } from "@/components/bench/toon";
+import { releaseMaterials, toonMode } from "@/components/bench/toon";
+import { ObjectMeshes } from "@/components/bench/ObjectMeshes";
 
 /**
  * LAB · TURNTABLE, the 3D part (loaded only when asked for). One bench object at a time, the
@@ -45,15 +46,7 @@ function Model({ slug, outline, spinRef }: { slug: ProjectSlug; outline: boolean
   return (
     <group ref={group}>
       {/* Centred and scaled exactly as on the bench (bench/build.ts) */}
-      <group scale={built.norm.scale} position={[built.norm.x * built.norm.scale, 0, built.norm.z * built.norm.scale]}>
-        {built.meshes.map((m) => (
-          <mesh key={m.color} geometry={m.geo} material={toon(m.color, built.dim)} />
-        ))}
-        <mesh geometry={built.hull} material={outlineMaterial()} visible={outline} />
-        {built.screens.map((s, i) => (
-          <mesh key={i} geometry={s.geo} material={s.mat} position={s.at} rotation={s.rot} />
-        ))}
-      </group>
+      <ObjectMeshes built={built} outline={outline} />
     </group>
   );
 }

@@ -15,7 +15,7 @@ const TILT = [-1.6, 1.2, -1, 1.4, -1.3, 1];
  */
 export function CardGrid({ projects }: { projects: Project[] }) {
   return (
-    <Settle className="grid gap-x-7 gap-y-12 sm:grid-cols-2 lg:grid-cols-3">
+    <Settle className="card-stage grid gap-x-7 gap-y-12 sm:grid-cols-2 lg:grid-cols-3">
       {projects.map((p, i) => {
         const w = worldFor(p.slug);
         return (

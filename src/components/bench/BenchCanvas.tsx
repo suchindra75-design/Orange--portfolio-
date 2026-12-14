@@ -7,8 +7,9 @@ import { gsap } from "@/lib/gsap";
 import { bench, tourFrame } from "@/lib/bench";
 import { projects, type ProjectSlug } from "@/content/projects";
 import { BENCH } from "@/content/bench";
-import { buildObject, disposeObject } from "./build";
-import { CREAM, INK, hullGeometry, matMaterial, outlineMaterial, releaseMaterials, roundedRect, toon } from "./toon";
+import { COASTER, buildObject, coaster, disposeObject } from "./build";
+import { ObjectMeshes } from "./ObjectMeshes";
+import { CREAM, INK, hullGeometry, matMaterial, outlineMaterial, releaseMaterials, toon } from "./toon";
 import { StickerContent, StickerInvalidate, useStickerHandover, useStickerSpecs, useStickerMotions } from "@/components/world/HeroStickers";
 
 /**
@@ -72,18 +73,6 @@ type Live = {
   s: { lift: number; liftV: number; back: number; dim: number };
 };
 
-/** The coaster every object sits on: a cream tile with the sticker edge (one geometry, shared). */
-let coasterGeo: THREE.BufferGeometry | null = null;
-let coasterHull: THREE.BufferGeometry | null = null;
-function coaster() {
-  if (!coasterGeo) {
-    coasterGeo = new THREE.ExtrudeGeometry(roundedRect(2.3, 2.3, 0.32), { depth: 0.08, bevelEnabled: false, curveSegments: 6 });
-    coasterGeo.rotateX(-Math.PI / 2);
-    coasterHull = hullGeometry(coasterGeo);
-  }
-  return { geo: coasterGeo, hull: coasterHull! };
-}
-const COASTER = "#FFFAF4";
 /** Coasters never dim: only the objects on them step back while touring. */
 const COASTER_DIM = { value: 0 };
 
@@ -101,7 +90,6 @@ function BenchObject({ slug, onLive }: { slug: ProjectSlug; onLive: (o: Live) =>
   }, [built, onLive, slug]);
 
   const place = BENCH[slug];
-  const { scale, x, z } = built.norm;
   return (
     <group ref={group} position={[place.x, 0, place.z]} rotation={[0, (place.turn * Math.PI) / 180, 0]}>
       <mesh geometry={c.geo} material={toon(COASTER, COASTER_DIM)} />
@@ -111,15 +99,7 @@ function BenchObject({ slug, onLive }: { slug: ProjectSlug; onLive: (o: Live) =>
         <meshBasicMaterial color={INK} transparent opacity={0.22} depthWrite={false} toneMapped={false} />
       </mesh>
       <group ref={lift} position={[0, 0.08, 0]}>
-        <group scale={scale} position={[x * scale, 0, z * scale]}>
-          {built.meshes.map((m) => (
-            <mesh key={m.color} geometry={m.geo} material={toon(m.color, built.dim)} />
-          ))}
-          <mesh geometry={built.hull} material={outlineMaterial()} />
-          {built.screens.map((sc, i) => (
-            <mesh key={i} geometry={sc.geo} material={sc.mat} position={sc.at} rotation={sc.rot} />
-          ))}
-        </group>
+        <ObjectMeshes built={built} />
       </group>
     </group>
   );

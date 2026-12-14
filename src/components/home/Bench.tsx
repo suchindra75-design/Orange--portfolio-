@@ -5,6 +5,7 @@ import dynamic from "next/dynamic";
 import { gsap, ScrollTrigger, useGSAP } from "@/lib/gsap";
 import { bench, heroIntro, tourFrame } from "@/lib/bench";
 import { scrollToTarget } from "@/lib/scroll";
+import { webglCapable } from "@/lib/capable";
 import { projects, type ProjectSlug } from "@/content/projects";
 import { PageLink, ProjectLink } from "@/components/chrome/Links";
 import type { BenchTargets } from "@/components/bench/BenchCanvas";
@@ -52,15 +53,8 @@ function benchMode() {
   const big =
     window.matchMedia("(min-width: 768px) and (min-height: 500px)").matches ||
     window.matchMedia("(min-width: 460px) and (min-height: 500px) and (hover: hover) and (pointer: fine)").matches;
-  const saveData = !!(navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData;
-  let gl = false;
-  try {
-    const c = document.createElement("canvas");
-    gl = !!(c.getContext("webgl2") || c.getContext("webgl"));
-  } catch {
-    gl = false;
-  }
-  const reason = !big ? "screen too small (under 768 px wide on touch, under 460 px with a mouse, or under 500 px tall)" : saveData ? "Save-Data is on" : !gl ? "WebGL is unavailable (is hardware acceleration off?)" : "";
+  const gl = webglCapable();
+  const reason = !big ? "screen too small (under 768 px wide on touch, under 460 px with a mouse, or under 500 px tall)" : gl.reason;
   mode = { on: !reason, reason };
   if (reason) console.info(`[bench] showing the card layout instead of the 3D bench: ${reason}.`);
   return mode;

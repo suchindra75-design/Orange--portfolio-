@@ -4,8 +4,9 @@ import { worldFor } from "@/components/worlds/registry";
 import { PageShell } from "@/components/chrome/PageShell";
 import { ProjectLink } from "@/components/chrome/Links";
 import { CardGrid } from "./CardGrid";
+import { Spiral } from "./Spiral";
 
-/** /projects: the six main projects as chunky cards on orange, then the side builds on cream. */
+/** /projects: the six main projects wound round the spiral (cards on small screens), then the side builds on cream. */
 export function Collection() {
   return (
     <PageShell ground="light" className="bg-pop text-ink">
@@ -18,7 +19,11 @@ export function Collection() {
           Software products, an AI assistant that acts on my computer, hardware-connected apps and the sites that explain them. Each one opens into its own world.
         </p>
       </header>
-      <div className="section pb-[clamp(5rem,12svh,8rem)]" data-ground="light">
+      {/* Wide screens: the spiral. Everyone else (and no WebGL): the cards. The stylesheet picks. */}
+      <div data-ground="light">
+        <Spiral projects={mainProjects} />
+      </div>
+      <div className="spiral-alt section pb-[clamp(5rem,12svh,8rem)]" data-ground="light">
         <h2 className="sr-only">Main projects</h2>
         <CardGrid projects={mainProjects} />
       </div>

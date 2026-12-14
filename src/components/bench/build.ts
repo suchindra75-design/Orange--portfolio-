@@ -86,3 +86,16 @@ export function disposeObject(b: BuiltObject) {
     s.mat.dispose();
   });
 }
+
+/** The coaster every object sits on: a cream tile with the sticker edge (one geometry, shared). */
+let coasterGeo: THREE.BufferGeometry | null = null;
+let coasterHull: THREE.BufferGeometry | null = null;
+export function coaster() {
+  if (!coasterGeo) {
+    coasterGeo = new THREE.ExtrudeGeometry(roundedRect(2.3, 2.3, 0.32), { depth: 0.08, bevelEnabled: false, curveSegments: 6 });
+    coasterGeo.rotateX(-Math.PI / 2);
+    coasterHull = hullGeometry(coasterGeo);
+  }
+  return { geo: coasterGeo, hull: coasterHull! };
+}
+export const COASTER = "#FFFAF4";

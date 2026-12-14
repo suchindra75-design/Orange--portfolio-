@@ -6,6 +6,7 @@ import { PageShell } from "@/components/chrome/PageShell";
 import { PageLink, ProjectLink } from "@/components/chrome/Links";
 import { Reveal } from "@/components/ui/Reveal";
 import { Stack } from "./Stack";
+import { Spin } from "./Spin";
 
 const TONE: Record<Tone, string> = {
   live: "var(--color-verdigris)",
@@ -110,38 +111,8 @@ export function ProjectPage({ project }: { project: Project }) {
         </div>
       </section>
 
-      {/* ── In 8 seconds: what a reviewer looks for first */}
-      <section className="section pt-[clamp(3rem,8svh,5rem)]" aria-labelledby="eight-title">
-        <p className="t-label flex items-center gap-4 text-[var(--w-muted)]">
-          <span className="text-[var(--w-accent)]">00</span>
-          <span id="eight-title">In 8 seconds</span>
-          <span aria-hidden="true" className="h-px flex-1 bg-current opacity-25" />
-        </p>
-        <dl className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-5">
-          {[
-            ["What it is", project.eight.what],
-            ["What I did", project.eight.did],
-            ["The hard part", project.eight.hard],
-            ["What changed", project.eight.changed],
-            ["Status", project.status.label],
-          ].map(([k, v], i) => (
-            <div key={k} className={`chunky-w p-6 md:p-7 ${i === 4 ? "sm:col-span-2 lg:col-span-1" : ""}`}>
-              <dt className="t-label text-[var(--w-muted)]">{k}</dt>
-              <dd className="mt-3 text-[0.98rem] leading-[1.5]">{v}</dd>
-            </div>
-          ))}
-        </dl>
-        {project.numbers && (
-          <ul className="mt-12 flex flex-wrap gap-x-[clamp(2rem,6vw,5rem)] gap-y-8">
-            {project.numbers.map((n) => (
-              <li key={n.label}>
-                <p className="t-name text-[clamp(3.4rem,8vw,7.5rem)] tracking-[-0.05em]">{n.value}</p>
-                <p className="t-label mt-3 text-[var(--w-muted)]">{n.label}</p>
-              </li>
-            ))}
-          </ul>
-        )}
-      </section>
+      {/* ── In 8 seconds: what a reviewer looks for first, around the object turning over */}
+      <Spin project={project} />
 
       {/* ── Overview: the idea, and why it's interesting */}
       <section className="section py-[clamp(5rem,12svh,9rem)]" aria-labelledby="idea-title">
