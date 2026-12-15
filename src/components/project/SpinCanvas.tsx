@@ -4,9 +4,11 @@ import { useEffect, useMemo, useRef } from "react";
 import * as THREE from "three";
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import type { ProjectSlug } from "@/content/projects";
-import { COASTER, buildObject, coaster, disposeObject } from "@/components/bench/build";
+import { buildObject, disposeObject } from "@/components/bench/build";
 import { ObjectMeshes } from "@/components/bench/ObjectMeshes";
-import { INK, outlineMaterial, releaseMaterials, toon } from "@/components/bench/toon";
+import { StudioLights } from "@/components/bench/StudioLights";
+import { STUDIO_COASTER, releaseStudio, softShadow, studio, studioCoaster } from "@/components/bench/studio";
+import { releaseMaterials } from "@/components/bench/toon";
 
 /**
  * THE SPIN, the 3D part (loaded only as the section comes near). The project's object from the
@@ -26,7 +28,9 @@ function Scene({ slug, turn, onFirstFrame }: { slug: ProjectSlug; turn: Turn; on
   const size = useThree((s) => s.size);
   const spin = useRef<THREE.Group>(null);
   const built = useMemo(() => buildObject(slug, () => invalidate()), [slug, invalidate]);
-  const c = useMemo(() => coaster(), []);
+  const c = useMemo(() => studioCoaster(), []);
+  const fw = built.box.max.x - built.box.min.x;
+  const fd = built.box.max.z - built.box.min.z;
   const first = useRef(true);
   useEffect(() => () => disposeObject(built), [built]);
 
@@ -52,16 +56,20 @@ function Scene({ slug, turn, onFirstFrame }: { slug: ProjectSlug; turn: Turn; on
   });
 
   return (
-    <group ref={spin}>
-      <mesh geometry={c.geo} material={toon(COASTER, NO_DIM)} />
-      <mesh geometry={c.hull} material={outlineMaterial()} />
-      <mesh geometry={built.shadowGeo} position={[0.1, 0.085, 0.12]}>
-        <meshBasicMaterial color={INK} transparent opacity={0.22} depthWrite={false} toneMapped={false} />
-      </mesh>
-      <group position={[0, 0.08, 0]}>
-        <ObjectMeshes built={built} />
+    <>
+      <StudioLights />
+      <group ref={spin}>
+        <mesh geometry={c} material={studio(STUDIO_COASTER, NO_DIM)} receiveShadow />
+        {/* Contact shadow: the soft dark where the object meets its coaster */}
+        <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.092, 0]}>
+          <planeGeometry args={[fw * 1.55, fd * 1.55]} />
+          <meshBasicMaterial map={softShadow()} transparent opacity={0.55} depthWrite={false} toneMapped={false} />
+        </mesh>
+        <group position={[0, 0.09, 0]}>
+          <ObjectMeshes built={built} look="studio" />
+        </group>
       </group>
-    </group>
+    </>
   );
 }
 
@@ -77,10 +85,16 @@ export default function SpinCanvas({
   onInvalidate: (fn: () => void) => void;
   onReady: () => void;
 }) {
-  useEffect(() => () => releaseMaterials(), []);
+  useEffect(
+    () => () => {
+      releaseMaterials();
+      releaseStudio();
+    },
+    [],
+  );
   return (
     <Canvas
-      flat
+      shadows="percentage"
       frameloop="demand"
       dpr={[1, 1.5]}
       camera={{ fov: 26, near: 0.1, far: 80 }}

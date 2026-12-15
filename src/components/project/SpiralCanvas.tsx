@@ -5,16 +5,18 @@ import * as THREE from "three";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import type { Project } from "@/content/projects";
-import { COASTER, buildObject, coaster, disposeObject, type BuiltObject } from "@/components/bench/build";
+import { buildObject, disposeObject, type BuiltObject } from "@/components/bench/build";
 import { ObjectMeshes } from "@/components/bench/ObjectMeshes";
-import { CREAM, INK, hullGeometry, outlineMaterial, releaseMaterials, toon } from "@/components/bench/toon";
+import { StudioLights } from "@/components/bench/StudioLights";
+import { STUDIO_COASTER, releaseStudio, softShadow, studio, studioCoaster } from "@/components/bench/studio";
+import { releaseMaterials } from "@/components/bench/toon";
 
 /**
  * THE SPIRAL, the 3D part (/projects, wide screens). A cream jumper wire coils down the middle;
  * every project's object from the bench sits on its coaster at the end of a short branch, wound
  * around it. Scrolling turns the coil and lowers the camera, so each project comes round to the
  * front in turn; the LED on its coaster's corner lights in the project's own colour.
- * Same printed-sticker material as the bench (flat steps, ink edge): no glass, no gloss.
+ * Drawn in the studio look (bench/studio.ts): satin finishes and soft shadows, no glass.
  *
  * `at.f` is a continuous project index (0 … n-1), written by Spiral.tsx, which then asks for a frame.
  */
@@ -37,10 +39,12 @@ export const SPIRAL = {
 const angleOf = (i: number) => i * SPIRAL.step;
 const NO_DIM = { value: 0 };
 const LED_OFF = "#4A3A30";
+/** The jumper wire: warm cream, matte ceramic in the studio look. */
+const WIRE = "#F3E6D6";
 /** On the coaster's front-left corner, sitting on its top. */
 const LED_AT: [number, number, number] = [-0.98, 0.14, 0.98];
 
-/** The wire and the branches: one merged geometry, one ink hull. */
+/** The wire and the branches: one merged geometry. */
 function buildWire(n: number) {
   const top = SPIRAL.dy * 1.6;
   const bottom = -(n - 1) * SPIRAL.dy - SPIRAL.dy * 1.6;
@@ -51,7 +55,7 @@ function buildWire(n: number) {
     const a = (-y / SPIRAL.dy) * SPIRAL.step;
     pts.push(new THREE.Vector3(Math.sin(a) * SPIRAL.wire, y, Math.cos(a) * SPIRAL.wire));
   }
-  const coil = new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 480, 0.1, 8, false);
+  const coil = new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 600, 0.1, 16, false);
   const parts: THREE.BufferGeometry[] = [coil];
   for (let i = 0; i < n; i++) {
     const a = angleOf(i);
@@ -59,11 +63,11 @@ function buildWire(n: number) {
     const from = new THREE.Vector3(Math.sin(a) * SPIRAL.wire, y, Math.cos(a) * SPIRAL.wire);
     const to = new THREE.Vector3(Math.sin(a) * (SPIRAL.ring - 1.05), y - 0.02, Math.cos(a) * (SPIRAL.ring - 1.05));
     const mid = from.clone().lerp(to, 0.5).add(new THREE.Vector3(0, -0.22, 0));
-    parts.push(new THREE.TubeGeometry(new THREE.QuadraticBezierCurve3(from, mid, to), 24, 0.07, 6, false));
+    parts.push(new THREE.TubeGeometry(new THREE.QuadraticBezierCurve3(from, mid, to), 32, 0.07, 12, false));
   }
   const geo = mergeGeometries(parts.map((g) => g.toNonIndexed()))!;
   parts.forEach((g) => g.dispose());
-  return { geo, hull: hullGeometry(geo) };
+  return { geo };
 }
 
 type Live = { group: THREE.Group; lift: THREE.Group; built: BuiltObject; on: THREE.Mesh; off: THREE.Mesh };
@@ -73,7 +77,7 @@ function Coil({ projects, at, hover }: { projects: Project[]; at: At; hover: Rea
   const camera = useThree((s) => s.camera) as THREE.PerspectiveCamera;
   const root = useRef<THREE.Group>(null);
   const wire = useMemo(() => buildWire(projects.length), [projects.length]);
-  const c = useMemo(() => coaster(), []);
+  const c = useMemo(() => studioCoaster(), []);
   const led = useMemo(() => new THREE.SphereGeometry(0.11, 16, 12), []);
   const builts = useMemo(() => projects.map((p) => buildObject(p.slug, () => invalidate())), [projects, invalidate]);
   const live = useRef<(Live | null)[]>([]);
@@ -81,7 +85,6 @@ function Coil({ projects, at, hover }: { projects: Project[]; at: At; hover: Rea
     () => () => {
       builts.forEach(disposeObject);
       wire.geo.dispose();
-      wire.hull.dispose();
       led.dispose();
     },
     [builts, wire, led],
@@ -101,7 +104,7 @@ function Coil({ projects, at, hover }: { projects: Project[]; at: At; hover: Rea
       const near = 1 - d;
       // The project in front lifts off its coaster; the others step back a shade, as on the bench.
       const lift = near * 0.22 + (hover.current === i ? 0.12 : 0);
-      o.lift.position.y = 0.08 + lift;
+      o.lift.position.y = 0.09 + lift;
       o.built.dim.value = Math.min(0.5, Math.abs(i - f) * 0.42);
       o.on.visible = near > 0.5;
       o.off.visible = !o.on.visible;
@@ -110,8 +113,7 @@ function Coil({ projects, at, hover }: { projects: Project[]; at: At; hover: Rea
 
   return (
     <group ref={root}>
-      <mesh geometry={wire.geo} material={toon(CREAM, NO_DIM)} />
-      <mesh geometry={wire.hull} material={outlineMaterial()} />
+      <mesh geometry={wire.geo} material={studio(WIRE, NO_DIM)} castShadow receiveShadow />
       {projects.map((p, i) => {
         const a = angleOf(i);
         const y = -i * SPIRAL.dy;
@@ -124,16 +126,16 @@ function Coil({ projects, at, hover }: { projects: Project[]; at: At; hover: Rea
               ref={(gr) => bindGroup(live.current, i, built, gr)}
               userData={{ index: i }}
             >
-              <mesh geometry={c.geo} material={toon(COASTER, NO_DIM)} />
-              <mesh geometry={c.hull} material={outlineMaterial()} />
+              <mesh geometry={c} material={studio(STUDIO_COASTER, NO_DIM)} receiveShadow />
               {/* The coaster's LED, on its front corner: it lights in the project's colour when it comes round to the front. */}
-              <mesh geometry={led} position={LED_AT} material={toon(`glow:${p.world.accent}`, NO_DIM)} visible={false} ref={(m) => bindLed(live.current, i, "on", m)} />
-              <mesh geometry={led} position={LED_AT} material={toon(LED_OFF, NO_DIM)} ref={(m) => bindLed(live.current, i, "off", m)} />
-              <mesh geometry={built.shadowGeo} position={[0.1, 0.085, 0.12]}>
-                <meshBasicMaterial color={INK} transparent opacity={0.22} depthWrite={false} toneMapped={false} />
+              <mesh geometry={led} position={LED_AT} material={studio(`glow:${p.world.accent}`, NO_DIM)} visible={false} ref={(m) => bindLed(live.current, i, "on", m)} />
+              <mesh geometry={led} position={LED_AT} material={studio(LED_OFF, NO_DIM)} ref={(m) => bindLed(live.current, i, "off", m)} />
+              <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.092, 0]}>
+                <planeGeometry args={[(built.box.max.x - built.box.min.x) * 1.55, (built.box.max.z - built.box.min.z) * 1.55]} />
+                <meshBasicMaterial map={softShadow()} transparent opacity={0.55} depthWrite={false} toneMapped={false} />
               </mesh>
-              <group position={[0, 0.08, 0]} name="lift">
-                <ObjectMeshes built={built} />
+              <group position={[0, 0.09, 0]} name="lift">
+                <ObjectMeshes built={built} look="studio" />
               </group>
             </group>
           </group>
@@ -226,16 +228,23 @@ export default function SpiralCanvas({
   useEffect(() => {
     pick.current = onPick;
   }, [onPick]);
-  useEffect(() => () => releaseMaterials(), []);
+  useEffect(
+    () => () => {
+      releaseMaterials();
+      releaseStudio();
+    },
+    [],
+  );
   return (
     <Canvas
-      flat
+      shadows="percentage"
       frameloop="demand"
       dpr={[1, 1.5]}
       camera={{ fov: 30, near: 0.1, far: 120 }}
       gl={{ alpha: true, antialias: true, powerPreference: "default" }}
       onCreated={(s) => onInvalidate(s.invalidate)}
     >
+      <StudioLights reach={5} followY={() => -at.f * SPIRAL.dy} />
       <Coil projects={projects} at={at} hover={hover} />
       <Picker hover={hover} onPick={pick} />
     </Canvas>
