@@ -34,9 +34,16 @@ const PEEPS: Peep[] = (() => {
   return out;
 })();
 
-// The wall: 28 columns round a cylinder, 3 rows, his 9 project screens spread so neighbours differ.
+// The wall: 28 columns round a cylinder, his 9 project screens spread so neighbours differ. Desktop
+// shows 3 rows and turns the whole ring; phones (a tall poster) show 5 rows of only the columns in
+// view (±60°, which a gentle sway never takes past the edge): 45 tiles instead of 84.
 const WALL_COLS = 28;
-const WALL = Array.from({ length: WALL_COLS * 3 }, (_, k) => ({ col: k % WALL_COLS, row: Math.floor(k / WALL_COLS), img: ((k % WALL_COLS) * 4 + Math.floor(k / WALL_COLS) * 3) % 9 }));
+const WALL = Array.from({ length: WALL_COLS * 5 }, (_, k) => {
+  const col = k % WALL_COLS;
+  const row = Math.floor(k / WALL_COLS) - 2;
+  const deg = (col * 360) / WALL_COLS;
+  return { col, row, deg, edge: Math.abs(row) === 2, off: deg > 60 && deg < 300, img: (col * 4 + (row + 2) * 3) % 9 };
+});
 
 export function CrowdScene({ name, time }: { name: string; time: string | null }) {
   const band = useRef<HTMLDivElement>(null);
@@ -52,6 +59,9 @@ export function CrowdScene({ name, time }: { name: string; time: string | null }
     const aura = el.querySelector<HTMLElement>(".crowd-aura");
     const ring = el.querySelector<HTMLElement>(".crowd-wall-ring");
     let tilt = 0;
+    // Phones: only the people at the edges stay, and they step in from off the frame as he's revealed.
+    const phoneQ = window.matchMedia("(max-width: 640px)");
+    let phone = phoneQ.matches;
     let raf = 0;
     let last = 0;
 
@@ -69,7 +79,7 @@ export function CrowdScene({ name, time }: { name: string; time: string | null }
         // Make way for him (the front row wider: they're nearer)...
         const d = p.x - s.x;
         const R = p.row ? 19 : 15;
-        let push = Math.max(0, R - Math.abs(d)) * (Math.sign(d) || 1) * 1.05 * s.part;
+        let push = phone ? (1 - s.part) * (Math.sign(d) || 1) * 22 : Math.max(0, R - Math.abs(d)) * (Math.sign(d) || 1) * 1.05 * s.part;
         // ...and a little for the cursor, never back into his clearing.
         const dc = p.x + push - s.cx;
         const away = Math.max(0, 7 - Math.abs(dc)) * (Math.sign(dc) || 1) * 0.8 * s.cursor;
@@ -92,6 +102,11 @@ export function CrowdScene({ name, time }: { name: string; time: string | null }
       if (!raf && !reduced) raf = requestAnimationFrame(frame);
     };
     draw(0, reduced); // reduced motion: straight to the parted crowd
+    const onPhone = () => {
+      phone = phoneQ.matches;
+      draw(0, true);
+    };
+    phoneQ.addEventListener("change", onPhone);
 
     const onMove = (e: PointerEvent) => {
       if (e.pointerType !== "mouse") return;
@@ -137,6 +152,7 @@ export function CrowdScene({ name, time }: { name: string; time: string | null }
     io.observe(el);
     return () => {
       io.disconnect();
+      phoneQ.removeEventListener("change", onPhone);
       cancelAnimationFrame(raf);
       window.clearTimeout(partTimer);
       el.removeEventListener("pointermove", onMove);
@@ -159,7 +175,7 @@ export function CrowdScene({ name, time }: { name: string; time: string | null }
       <div aria-hidden="true" className="crowd-wall pointer-events-none absolute inset-0">
         <div className="crowd-wall-ring">
           {WALL.map((t, k) => (
-            <Image key={k} src={`/footer/wall/w${t.img}.webp`} alt="" width={480} height={300} unoptimized draggable={false} className="crowd-tile" style={{ ["--a" as string]: `${(t.col * 360) / WALL_COLS}deg`, ["--r" as string]: t.row - 1 }} />
+            <Image key={k} src={`/footer/wall/w${t.img}.webp`} alt="" width={480} height={300} unoptimized draggable={false} data-edge={t.edge || undefined} data-off={t.off || undefined} className="crowd-tile" style={{ ["--a" as string]: `${t.deg}deg`, ["--r" as string]: t.row }} />
           ))}
         </div>
       </div>
@@ -168,7 +184,7 @@ export function CrowdScene({ name, time }: { name: string; time: string | null }
       <p aria-hidden="true" className="crowd-name t-name pointer-events-none absolute inset-x-0 top-[3%] text-center">
         {name}
       </p>
-      <p className="t-label pointer-events-none absolute right-3 top-2 z-[4] text-[0.58rem] text-ink/45">Illustrations: Open Peeps by Pablo Stanley (CC0)</p>
+      <p className="crowd-credit t-label pointer-events-none absolute right-3 top-2 z-[5] text-[0.58rem] text-ink/45">Illustrations: Open Peeps by Pablo Stanley (CC0)</p>
       <button type="button" onClick={() => setOpen(true)} className="crowd-ask t-label absolute left-[var(--gutter)] top-4 z-[5] inline-flex items-center gap-2 rounded-full border-2 border-ink bg-white px-3.5 py-2 text-ink">
         <span aria-hidden="true" className="size-2 rounded-full bg-pop" /> Ask RAYA about me
       </button>
@@ -211,8 +227,9 @@ function Person({ p }: { p: Peep }) {
       data-x={p.x}
       data-row={p.row}
       data-far={Math.abs(p.x - 50) > 32 || undefined}
+      data-phone={(p.row === 0 ? Math.abs(p.x - 50) > 35 : Math.abs(p.x - 50) > 30) || undefined}
       className={`crowd-peep absolute ${p.row === 0 ? "z-[1]" : "z-[3]"}`}
-      style={{ left: `${p.x}%`, bottom: p.row === 0 ? "24%" : "-6%", height: `${p.h}cqh`, width: `${w.toFixed(2)}cqh`, marginLeft: `${(-w / 2).toFixed(2)}cqh` }}
+      style={{ left: `${p.x}%`, ["--h" as string]: p.h, ["--w" as string]: w.toFixed(2) }}
     >
       <div data-hop className="crowd-breathe h-full w-full" style={{ ["--d" as string]: `${-p.d}s` }}>
         <Image src={p.src} alt="" fill sizes="240px" unoptimized draggable={false} className={`object-contain object-bottom ${p.flip ? "-scale-x-100" : ""}`} />

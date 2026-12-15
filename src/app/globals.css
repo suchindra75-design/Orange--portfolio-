@@ -1401,7 +1401,8 @@ dd {
 /* The wall of his work: the inside of a cylinder seen from outside it, so backface culling hides
    the near half and the whole ring can turn on the compositor. Radius 70cqw, eye 80cqw away. */
 .crowd-wall {
-  perspective: 80cqw;
+  --u: 1cqw; /* the wall's unit: phones scale it up (a tall poster) */
+  perspective: calc(80 * var(--u));
   perspective-origin: 50% 34%;
   -webkit-mask-image: linear-gradient(to bottom, transparent 0%, #000 16%, #000 52%, transparent 74%);
   mask-image: linear-gradient(to bottom, transparent 0%, #000 16%, #000 52%, transparent 74%);
@@ -1415,19 +1416,32 @@ dd {
 }
 .crowd-tile {
   position: absolute;
-  width: 15cqw;
-  height: 9.375cqw;
-  left: -7.5cqw;
-  top: calc(-4.6875cqw + var(--r) * 10.2cqw);
+  width: calc(15 * var(--u));
+  height: calc(9.375 * var(--u));
+  left: calc(-7.5 * var(--u));
+  top: calc((-4.6875 + var(--r) * 10.2) * var(--u));
   max-width: none;
-  border-radius: 0.5cqw;
-  outline: 0.2cqw solid rgba(20, 15, 11, 0.55);
+  border-radius: calc(0.5 * var(--u));
+  outline: calc(0.2 * var(--u)) solid rgba(20, 15, 11, 0.55);
   backface-visibility: hidden;
-  transform: rotateY(var(--a)) translateZ(-70cqw);
+  transform: rotateY(var(--a)) translateZ(calc(-70 * var(--u)));
 }
+.crowd-tile[data-edge] { display: none; }
 @keyframes wall-spin {
   to { transform: rotateY(-360deg); }
 }
+@keyframes wall-sway {
+  from { transform: rotateY(-9deg); }
+  to { transform: rotateY(9deg); }
+}
+/* The crowd, sized by the band's height (phones re-size them by its width, below). */
+.crowd-peep {
+  height: calc(var(--h) * 1cqh);
+  width: calc(var(--w) * 1cqh);
+  margin-left: calc(var(--w) * -0.5cqh);
+  bottom: -6%;
+}
+.crowd-peep[data-row="0"] { bottom: 24%; }
 .crowd-band:not([data-live]) .crowd-wall-ring { animation-play-state: paused; }
 
 /* He holds the middle: he breathes and his lines boil (3 takes); his aura rises as the crowd parts. */
@@ -1507,11 +1521,29 @@ dd {
   .crowd-band[data-open] .crowd-dim { position: fixed; z-index: 60; }
   .crowd-panel { position: fixed; inset: 18svh 12px 12px 12px; width: auto; z-index: 61; }
 }
-/* Phones: the outer people step out, so the ones left keep their size. */
+/* Phones: the finale is a full-screen poster, not a strip. His name whole across the top, the wall
+   of his work big behind him (5 rows, only the columns in view, swaying instead of turning), him
+   three quarters of the screen tall with room around him, a few people at the edges cropped by the
+   frame (they step in as he's revealed), and "Ask RAYA" under his feet. */
 @media (max-width: 640px) {
-  .crowd-peep[data-far] { display: none; }
-  /* narrow screens: he steps in front of the crowd, so nobody hides him */
-  .crowd-hero { z-index: 4; }
+  .crowd-band { height: min(100svh, 820px); margin-top: 3svh; }
+  .crowd-name { top: 9%; } /* clear of the fixed nav */
+  .crowd-credit { top: auto; right: auto; left: 50%; bottom: 0.7%; translate: -50% 0; white-space: nowrap; }
+  .crowd-wall {
+    --u: 2.05cqw;
+    perspective-origin: 50% 35%;
+    -webkit-mask-image: linear-gradient(to bottom, transparent 11%, #000 20%, #000 48%, transparent 66%);
+    mask-image: linear-gradient(to bottom, transparent 11%, #000 20%, #000 48%, transparent 66%);
+  }
+  .crowd-wall-ring { top: 35%; animation: wall-sway 26s ease-in-out infinite alternate; }
+  .crowd-tile[data-edge] { display: block; }
+  .crowd-tile[data-off] { display: none; }
+  .crowd-peep { display: none; height: calc(var(--h) * 1.15cqw); width: calc(var(--w) * 1.15cqw); margin-left: calc(var(--w) * -0.575cqw); }
+  .crowd-peep[data-phone] { display: block; }
+  .crowd-peep[data-row="0"] { bottom: 15%; }
+  .crowd-hero { z-index: 4; height: 70%; bottom: 10.5%; }
+  .crowd-ask { left: 50%; top: auto; bottom: 3.6%; translate: -50% 0; z-index: 5; }
+  .crowd-ask:hover { translate: -50% -2px; }
 }
 
 @media (prefers-reduced-motion: reduce) {

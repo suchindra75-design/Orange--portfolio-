@@ -129,25 +129,99 @@ function OpenScrub({ n }: { n?: string[] }) {
     let shown = -1;
     let raf = 0;
     let force = false;
+    // Where the heading ends and the captions start, in canvas pixels. Everything here sits in one
+    // sticky box, so these don't change while you scrub: measured on resize, never per frame (three
+    // rect reads per draw forced a layout on every scrubbed frame on phones).
+    let band: { top: number; bottom: number; k: number } | null = null;
+    const measureBand = () => {
+      const r = canvas.getBoundingClientRect();
+      const k = canvas.height / Math.max(1, r.height);
+      band = {
+        top: ((headRef.current?.getBoundingClientRect().bottom ?? r.top + r.height * 0.19) - r.top) * k,
+        bottom: ((footRef.current?.getBoundingClientRect().top ?? r.top + r.height * 0.69) - r.top) * k,
+        k,
+      };
+    };
+
+    // A small window of frames around the wanted one, decoded off the main thread straight to the
+    // size they're drawn at and kept as bitmaps (as Mini does). Drawing a plain image made the
+    // browser re-decode it on every draw: ~13 ms of main-thread decode per scrubbed frame on a
+    // phone. Frames outside the window are released, so memory stays small (21 bitmaps, ~45 MB).
+    // The images are already in the HTTP cache, so re-fetching them as blobs is instant.
+    const WIN = 10;
+    const bitmaps = new Map<number, ImageBitmap>();
+    const pending = new Set<number>();
+    let bw = 0;
+    let bh = 0;
+    let dead = false;
+    // Phones only: on desktop each bitmap is ~2160×1350, and uploading a fresh 12 MB texture per
+    // frame cost more than the decode it saved (measured: 7 → 26 slow frames); its CPU decodes fast.
+    const canBitmap = size === "m" && typeof createImageBitmap === "function";
+    const ensure = (c: number) => {
+      if (!canBitmap || !bw || c < 0) return;
+      for (const [j, bm] of bitmaps) {
+        if (Math.abs(j - c) > WIN + 2) {
+          bm.close();
+          bitmaps.delete(j);
+        }
+      }
+      for (let d = 0; d <= WIN && pending.size < 3; d++) {
+        for (const j of d ? [c + d, c - d] : [c]) {
+          if (pending.size >= 3) break;
+          if (j < 0 || j >= OPEN_COUNT || bitmaps.has(j) || pending.has(j) || !frames.has(j)) continue;
+          pending.add(j);
+          const w0 = bw;
+          const h0 = bh;
+          fetch(openSrc(j, size))
+            .then((r) => r.blob())
+            .then((blob) => createImageBitmap(blob, { resizeWidth: w0, resizeHeight: h0, resizeQuality: "medium" }))
+            .then(
+              (bm) => {
+                pending.delete(j);
+                if (dead || w0 !== bw || h0 !== bh || Math.abs(j - want) > WIN + 2) bm.close();
+                else {
+                  bitmaps.set(j, bm);
+                  if (j === frames.nearestIndex(want) && shown !== j) request();
+                }
+                if (!dead) ensure(frames.nearestIndex(want));
+              },
+              () => pending.delete(j),
+            );
+        }
+      }
+    };
 
     const draw = () => {
       raf = 0;
       const i = frames.nearestIndex(want);
-      const img = i >= 0 ? frames.get(i) : null;
-      if (!img) return;
+      if (i < 0) return;
+      // The wanted frame's bitmap, else the nearest bitmap within 3 frames, else the image itself.
+      let used = i;
+      let src: CanvasImageSource | null = bitmaps.get(i) ?? null;
+      if (!src) {
+        let best = -1;
+        for (const j of bitmaps.keys()) if (Math.abs(j - want) <= 3 && (best < 0 || Math.abs(j - want) < Math.abs(best - want))) best = j;
+        if (best >= 0) {
+          used = best;
+          src = bitmaps.get(best)!;
+        } else src = frames.get(i);
+      }
+      if (!src) return;
       const resized = fitCanvas(canvas);
-      if (i === shown && !resized && !force) return;
+      if (used === shown && !resized && !force) {
+        ensure(i);
+        return;
+      }
+      if (resized || force || !band) band = null;
       force = false;
-      shown = i;
+      shown = used;
       const W = canvas.width;
       const H = canvas.height;
       let fh: number, x: number, y: number;
       if (H > W) {
         // Portrait: the frame fills the band between the heading and the caption block.
-        const r = canvas.getBoundingClientRect();
-        const k = H / Math.max(1, r.height);
-        const top = ((headRef.current?.getBoundingClientRect().bottom ?? r.top + r.height * 0.19) - r.top) * k;
-        const bottom = ((footRef.current?.getBoundingClientRect().top ?? r.top + r.height * 0.69) - r.top) * k;
+        if (!band) measureBand();
+        const { top, bottom, k } = band!;
         fh = Math.max(H * 0.25, bottom - top + 24 * k);
         x = W * 0.5 - fh * 1.6 * 0.48;
         y = top - 4 * k;
@@ -157,8 +231,18 @@ function OpenScrub({ n }: { n?: string[] }) {
         x = W * 0.64 - fh * 1.6 * 0.5;
         y = 0;
       }
+      // A new drawn size: the bitmaps were made for the old one.
+      const nw = Math.round(fh * 1.6);
+      const nh = Math.round(fh);
+      if (nw !== bw || nh !== bh) {
+        bitmaps.forEach((b) => b.close());
+        bitmaps.clear();
+        bw = nw;
+        bh = nh;
+      }
       ctx.clearRect(0, 0, W, H);
-      ctx.drawImage(img, x, y, fh * 1.6, fh);
+      ctx.drawImage(src, x, y, fh * 1.6, fh);
+      ensure(i);
     };
     const request = () => {
       if (!raf) raf = requestAnimationFrame(draw);
@@ -203,12 +287,17 @@ function OpenScrub({ n }: { n?: string[] }) {
       request();
     });
     ro.observe(canvas);
+    if (headRef.current) ro.observe(headRef.current);
+    if (footRef.current) ro.observe(footRef.current);
 
     return () => {
       st.kill();
       io.disconnect();
       ro.disconnect();
       cancelAnimationFrame(raf);
+      dead = true;
+      bitmaps.forEach((b) => b.close());
+      bitmaps.clear();
       frames.dispose();
     };
   }, []);
