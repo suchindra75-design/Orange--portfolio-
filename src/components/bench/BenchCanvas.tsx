@@ -7,14 +7,18 @@ import { gsap } from "@/lib/gsap";
 import { bench, tourFrame } from "@/lib/bench";
 import { projects, type ProjectSlug } from "@/content/projects";
 import { BENCH } from "@/content/bench";
-import { COASTER, buildObject, coaster, disposeObject } from "./build";
+import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeometry.js";
+import { buildObject, disposeObject } from "./build";
 import { ObjectMeshes } from "./ObjectMeshes";
-import { CREAM, INK, hullGeometry, matMaterial, outlineMaterial, releaseMaterials, toon } from "./toon";
+import { StudioLights } from "./StudioLights";
+import { STUDIO_COASTER, releaseStudio, softShadow, studio, studioCoaster } from "./studio";
+import { CREAM, INK, releaseMaterials } from "./toon";
 import { StickerContent, StickerInvalidate, useStickerHandover, useStickerSpecs, useStickerMotions } from "@/components/world/HeroStickers";
 
 /**
  * THE BENCH (home hero, desktop with a mouse): one canvas, one WebGL context, two layers.
- *   1. The bench: a cutting-mat table and the seven project objects, seen by the crane camera.
+ *   1. The bench: a cutting-mat table and the seven project objects, seen by the crane camera,
+ *      in the studio look (bench/studio.ts: soft studio light, real finishes, soft shadows).
  *   2. The hero's three vinyl stickers, drawn on top with their own pixel camera (HeroStickers).
  *
  * Rendering: frameloop "never". The canvas draws inside GSAP's ticker, after Lenis and
@@ -76,13 +80,13 @@ type Live = {
 /** Coasters never dim: only the objects on them step back while touring. */
 const COASTER_DIM = { value: 0 };
 
-/** One object on its coaster: parts merged by colour, one outline hull, flat screens, a soft shadow. */
+/** One object on its coaster: parts merged by colour, flat screens, a soft contact shadow. */
 function BenchObject({ slug, onLive }: { slug: ProjectSlug; onLive: (o: Live) => void }) {
   const group = useRef<THREE.Group>(null);
   const lift = useRef<THREE.Group>(null);
   const shadow = useRef<THREE.Mesh>(null);
   const built = useMemo(() => buildObject(slug, bench.requestRender), [slug]);
-  const c = useMemo(() => coaster(), []);
+  const c = useMemo(() => studioCoaster(), []);
   useEffect(() => () => disposeObject(built), [built]);
 
   useEffect(() => {
@@ -92,14 +96,14 @@ function BenchObject({ slug, onLive }: { slug: ProjectSlug; onLive: (o: Live) =>
   const place = BENCH[slug];
   return (
     <group ref={group} position={[place.x, 0, place.z]} rotation={[0, (place.turn * Math.PI) / 180, 0]}>
-      <mesh geometry={c.geo} material={toon(COASTER, COASTER_DIM)} />
-      <mesh geometry={c.hull} material={outlineMaterial()} />
-      {/* A soft ink shadow on the coaster: it grounds the object without a black slab */}
-      <mesh ref={shadow} geometry={built.shadowGeo} position={[0.1, 0.085, 0.12]}>
-        <meshBasicMaterial color={INK} transparent opacity={0.22} depthWrite={false} toneMapped={false} />
+      <mesh geometry={c} material={studio(STUDIO_COASTER, COASTER_DIM)} castShadow receiveShadow />
+      {/* A soft contact shadow on the coaster: the dark where the object meets it */}
+      <mesh ref={shadow} rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.092, 0]}>
+        <planeGeometry args={[(built.box.max.x - built.box.min.x) * 1.55, (built.box.max.z - built.box.min.z) * 1.55]} />
+        <meshBasicMaterial map={softShadow()} transparent opacity={0.55} depthWrite={false} toneMapped={false} />
       </mesh>
-      <group ref={lift} position={[0, 0.08, 0]}>
-        <ObjectMeshes built={built} />
+      <group ref={lift} position={[0, 0.09, 0]}>
+        <ObjectMeshes built={built} look="studio" />
       </group>
     </group>
   );
@@ -110,22 +114,38 @@ function Table() {
   return <TableMeshes />;
 }
 
+/** The cutting mat's printed grid: one ink line per bench unit at 8%, on cream (lit like the rest). */
+function gridTexture() {
+  const c = document.createElement("canvas");
+  c.width = 1260;
+  c.height = 760;
+  const g = c.getContext("2d")!;
+  g.fillStyle = CREAM;
+  g.fillRect(0, 0, c.width, c.height);
+  g.strokeStyle = "rgba(20,15,11,.09)";
+  g.lineWidth = 2;
+  for (let x = 30; x < c.width; x += 100) g.strokeRect(x, -2, 0, c.height + 4);
+  for (let y = 80; y < c.height; y += 100) g.strokeRect(-2, y, c.width + 4, 0);
+  const t = new THREE.CanvasTexture(c);
+  t.colorSpace = THREE.SRGBColorSpace;
+  t.anisotropy = 8;
+  return t;
+}
+
 function TableMeshes() {
-  const top = useMemo(() => matMaterial(), []);
-  const side = useMemo(() => toon(CREAM, { value: 0 }), []);
-  const slab = useMemo(() => new THREE.BoxGeometry(12.6, 0.36, 7.6), []);
-  const hull = useMemo(() => hullGeometry(slab), [slab]);
-  const plane = useMemo(() => new THREE.PlaneGeometry(12.6, 7.6).rotateX(-Math.PI / 2), []);
-  useEffect(() => () => [slab, hull, plane, top].forEach((x) => x.dispose()), [slab, hull, plane, top]);
+  const grid = useMemo(() => gridTexture(), []);
+  const top = useMemo(() => new THREE.MeshPhysicalMaterial({ map: grid, roughness: 0.72, clearcoat: 0.1, clearcoatRoughness: 0.6 }), [grid]);
+  const slab = useMemo(() => new RoundedBoxGeometry(12.6, 0.36, 7.6, 4, 0.12), []);
+  const plane = useMemo(() => new THREE.PlaneGeometry(12.4, 7.4).rotateX(-Math.PI / 2), []);
+  useEffect(() => () => [slab, plane, top, grid].forEach((x) => x.dispose()), [slab, plane, top, grid]);
   return (
     <group>
-      <mesh geometry={slab} material={side} position={[0, -0.18, 0]} />
-      <mesh geometry={hull} material={outlineMaterial()} position={[0, -0.18, 0]} />
-      <mesh geometry={plane} material={top} position={[0, 0.001, 0]} />
-      {/* The table's own hard ink shadow on the orange, down and to the right */}
-      <mesh position={[0.22, -0.42, 0.16]} rotation={[-Math.PI / 2, 0, 0]}>
-        <planeGeometry args={[12.6, 7.6]} />
-        <meshBasicMaterial color={INK} transparent opacity={0.85} toneMapped={false} />
+      <mesh geometry={slab} material={studio(CREAM, { value: 0 })} position={[0, -0.18, 0]} castShadow receiveShadow />
+      <mesh geometry={plane} material={top} position={[0, 0.002, 0]} receiveShadow />
+      {/* The table's soft shadow on the orange, falling down and to the right */}
+      <mesh position={[0.5, -0.4, 0.45]} rotation={[-Math.PI / 2, 0, 0]}>
+        <planeGeometry args={[22, 13.3]} />
+        <meshBasicMaterial map={softShadow()} color={INK} transparent opacity={0.6} depthWrite={false} toneMapped={false} />
       </mesh>
     </group>
   );
@@ -287,14 +307,14 @@ function stepRig(camera: THREE.PerspectiveCamera, w: number, h: number, objects:
     const out = tour.w > 0.5 && current !== null && current !== o.slug ? 1 : 0;
     s.dim += (out * 0.32 - s.dim) * (1 - Math.exp(-dt * 7));
     if (Math.abs(s.liftV) > 1e-3 || Math.abs(s.lift - tl) > 1e-3 || Math.abs(s.dim - out * 0.32) > 1e-3) moving = true;
-    o.lift.position.y = 0.08 + s.lift + drop * drop * 1.1;
+    o.lift.position.y = 0.09 + s.lift + drop * drop * 1.1;
     o.lift.scale.setScalar(1 - drop * 0.45);
     o.group.scale.setScalar(1 - drop * 0.25);
     o.group.visible = drop < 0.999 && (!STILL_SLUG || o.slug === STILL_SLUG);
     // The shadow stays on the coaster; it spreads and softens as the object rises.
-    o.shadow.position.set(0.1 + s.lift * 0.3, 0.085, 0.12 + s.lift * 0.34);
-    o.shadow.scale.setScalar(0.94 + s.lift * 0.08);
-    (o.shadow.material as THREE.MeshBasicMaterial).opacity = 0.22 - s.lift * 0.12;
+    o.shadow.position.set(s.lift * 0.3, 0.092, s.lift * 0.34);
+    o.shadow.scale.setScalar(1 + s.lift * 0.25);
+    (o.shadow.material as THREE.MeshBasicMaterial).opacity = 0.55 - s.lift * 0.3;
     o.dim.value = s.dim;
     for (const m of o.screens) m.color.setScalar(1 - 0.6 * s.dim);
     o.group.updateMatrixWorld();
@@ -426,7 +446,13 @@ export default function BenchCanvas({ hero, targets, onReady, onLost }: { hero: 
   useStickerHandover(hero, shown);
 
   // The shared materials go with this canvas (they would otherwise keep the old page alive).
-  useEffect(() => () => releaseMaterials(), []);
+  useEffect(
+    () => () => {
+      releaseMaterials();
+      releaseStudio();
+    },
+    [],
+  );
 
   // One loop: GSAP's ticker (after Lenis and ScrollTrigger) draws the bench when it has been asked to.
   useEffect(() => {
@@ -483,7 +509,7 @@ export default function BenchCanvas({ hero, targets, onReady, onLost }: { hero: 
   return (
     <div aria-hidden="true" className="bench-canvas pointer-events-none absolute inset-0 z-[2]" data-shown={shown ? "" : undefined}>
       <Canvas
-        flat
+        shadows="percentage"
         frameloop="never"
         dpr={[1, 1.5]}
         camera={{ fov: 30, near: 0.5, far: 80, position: [0, 1, 16] }}
@@ -524,6 +550,7 @@ export default function BenchCanvas({ hero, targets, onReady, onLost }: { hero: 
           });
         }}
       >
+        <StudioLights reach={7.5} />
         <Table />
         <Objects targets={targets} cardRef={cardRef} />
         <Layers stickerScene={stickerScene} stickerCam={stickerCam} cardRef={cardRef} targets={targets} restRef={restRef} />
