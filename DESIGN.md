@@ -212,3 +212,14 @@ The template provides: hero, The idea, What I built, How it works (features), Re
 - **World** (`worlds/ev-charging-stations/`): deep green-black ground, solar gold accent, verdigris second accent. Hero and Mini are a studio render of the bench object (`public/work/ev-charging-stations/hero.webp`). The demo simulates the report's sharing logic (request below 30%, donate above 70%) with the demo's own 50% target and 60% reserve, badged as a simulation; it runs only on screen.
 - **Renders:** made from the bench object by the dev-only still mode (`?benchStill=ev-charging-stations&benchView=hero|top|side&benchZoom=0.4`), captioned as 3D renders, not photos. A project whose screens are all renders titles that section "3D renders".
 - **Phones:** the spin section clips sideways (`.spin { overflow-x: clip }`); its canvas is 24% larger than the object and made every project page 437 px wide on a 390 px phone.
+
+## The bench on phones (21 Dec 2026)
+
+The owner found the phone home "not the laptop experience": phones got the flat card tray instead of the bench. Now a phone held upright (at least 500 px tall, WebGL, no Save-Data, more than 4 cores and at least 4 GB of memory) gets the bench too, designed for the portrait screen rather than squeezed:
+
+- **Overview:** the crane ends above the bench's right-hand end (`PHONE_CAM` in BenchCanvas), so the 2 × 4 bench runs up the screen and fills it, name tags under each object. His card fades out once the crane is up (there's no free corner on a phone).
+- **Tour:** each object is framed from the front, as it was designed to be seen, in the upper part of the view; the camera swings round from the end-on overview as the tour starts. The project card is a compact sheet along the bottom (title, status, a two-line summary, Open and Skip, the progress bar), with 44 px tap targets.
+- **Hint:** "Scroll for the tour ↓" sits under the header.
+- Landscape phones (under 500 px tall), weaker phones and Save-Data keep the card tray; the console says why.
+- Screen textures are uploaded while idle after the scene compiles, not on the frame each object first appears.
+- Measured on a production build at 4× CPU throttle, 390 × 844: median and p95 frame 16.7–16.8 ms; the few slow frames are the scene loading and the tour's first card (the same moments the laptop has).

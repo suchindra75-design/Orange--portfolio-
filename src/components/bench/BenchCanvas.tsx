@@ -67,6 +67,8 @@ const CAM = {
   from: { pos: new THREE.Vector3(0, 0.9, 16), at: new THREE.Vector3(0, 4.3, 0) },
   to: { pos: new THREE.Vector3(-1.85, 14.8, 11.4), at: new THREE.Vector3(-1.85, 0, -0.1) },
 };
+/** Phones held upright: the overview from above the bench's right-hand end, so the 2 × 4 fills the height. */
+const PHONE_CAM = { pos: new THREE.Vector3(15.5, 19.5, 0.3), at: new THREE.Vector3(0.4, 0, 0) };
 
 type Live = {
   slug: ProjectSlug;
@@ -207,8 +209,16 @@ type Focus = { v: number; slug: ProjectSlug | null; par: { x: number; y: number;
  * on the left. Narrow (portrait) windows: the panel sits across the top, so the object is framed
  * centred in the lower part of the view, below it.
  */
-function frameObject(i: number, outPos: THREE.Vector3, outAt: THREE.Vector3, back: number, narrow: boolean) {
+function frameObject(i: number, outPos: THREE.Vector3, outAt: THREE.Vector3, back: number, narrow: boolean, phone = false) {
   const o = BENCH[SLUGS[Math.max(0, Math.min(N - 1, i))]];
+  if (phone) {
+    // Phones: from the front, as each object is designed to be seen, framed in the upper part of
+    // the view; the project's card is a sheet along the bottom. (The camera swings round from the
+    // overview's end-on view as the tour starts.)
+    outAt.set(o.x, 0.3, o.z + 1.6);
+    outPos.set(o.x, 7.9, o.z + 8.1);
+    return;
+  }
   if (narrow) {
     const b = Math.min(back, 1.9);
     outAt.set(o.x, 0.5, o.z - 2.1 * b);
@@ -230,6 +240,8 @@ function stepRig(camera: THREE.PerspectiveCamera, w: number, h: number, objects:
 
   // The crane: one move from the hero's eye line up and over the bench. Narrow screens step back.
   const narrow = w / h < 1;
+  // Phones held upright: the bench turns a quarter so its long side runs up the screen (2 × 4).
+  const phone = w / h < 0.75;
   // Narrow windows lose the list, so the bench can come closer and fill the width.
   const back = narrow ? Math.max(1, 1.3 / (w / h)) : Math.max(1, 1.75 / (w / h));
   pos.lerpVectors(CAM.from.pos, CAM.to.pos, e);
@@ -242,11 +254,18 @@ function stepRig(camera: THREE.PerspectiveCamera, w: number, h: number, objects:
   pos.sub(at).multiplyScalar(THREE.MathUtils.lerp(1, back, e)).add(at);
   // A crane, not a lift: the camera swings out to the side on its way up, then settles square.
   pos.x += Math.sin(Math.PI * e) * 2.4;
+  if (phone) {
+    // From the hero's eye line to above the bench's right-hand end, looking along it.
+    tpos.set(PHONE_CAM.pos.x, PHONE_CAM.pos.y * (0.46 / Math.max(0.36, w / h)), PHONE_CAM.pos.z);
+    pos.lerpVectors(CAM.from.pos, tpos, e);
+    at.lerpVectors(CAM.from.at, PHONE_CAM.at, e);
+    pos.z += Math.sin(Math.PI * e) * 2.4;
+  }
 
   // The tour: scrolling walks the camera from project to project (lib/bench.ts, tourFrame).
   if (tour.w > 0) {
-    frameObject(tour.a, tpos, tat, back, narrow);
-    frameObject(tour.b, fpos, fat, back, narrow);
+    frameObject(tour.a, tpos, tat, back, narrow, phone);
+    frameObject(tour.b, fpos, fat, back, narrow, phone);
     tpos.lerp(fpos, tour.k);
     tat.lerp(fat, tour.k);
     pos.lerp(tpos, tour.w);
@@ -404,6 +423,10 @@ function drawLayers(gl: THREE.WebGLRenderer, scene: THREE.Scene, camera: THREE.C
   // watches the bench (and, on the tour, the project in focus) without covering any of it.
   // (the card layer is inset-0 in the hero, the canvas's own box: its size, without reading layout)
   const corner = Math.max(card.tour, smooth(0.55, 0.95, p));
+  // Phones have no free corner: he steps out once the crane is up, and the bench has the screen.
+  const gone = w / h < 0.75 ? smooth(0.3, 0.55, p) : 0;
+  const op = gone > 0 ? (1 - gone).toFixed(3) : "";
+  if (c.style.opacity !== op) c.style.opacity = op;
   const tx = THREE.MathUtils.lerp(card.x, w - 96, corner);
   const ty = THREE.MathUtils.lerp(card.y, h - 14, corner);
   const dx = (tx - rest.cx) * blend;
@@ -554,6 +577,22 @@ export default function BenchCanvas({ hero, targets, onReady, onLost }: { hero: 
             const jobs = [s.gl.compileAsync(s.scene, s.camera), s.gl.compileAsync(stickerScene, stickerCam)];
             for (const n of hidden) n.visible = false;
             Promise.all(jobs).then(ready, ready);
+            // Upload the objects' screen textures while idle, not on the frame each object first
+            // appears (on a phone that first appearance cost a 250 ms frame mid-crane). The
+            // screenshots arrive over the network, so look again a little later for late ones.
+            const done = new Set<THREE.Texture>();
+            const upload = () =>
+              s.scene.traverse((n) => {
+                const m = (n as THREE.Mesh).material as THREE.MeshBasicMaterial | undefined;
+                const t = m && !Array.isArray(m) ? m.map : null;
+                if (t && t.image && !done.has(t)) {
+                  done.add(t);
+                  s.gl.initTexture(t);
+                }
+              });
+            const idle = (fn: () => void, ms: number) => window.setTimeout(() => ("requestIdleCallback" in window ? requestIdleCallback(fn, { timeout: 800 }) : fn()), ms);
+            idle(upload, 300);
+            idle(upload, 2000);
           });
         }}
       >

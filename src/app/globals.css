@@ -937,15 +937,15 @@ html:active-view-transition-type(open-project)::view-transition-new(root) {
 }
 
 /* ---------------------------------------------------------------------------------------------
-   THE BENCH (home hero, desktop with a mouse): see DESIGN.md v8 and components/home/Bench.tsx.
+   THE BENCH (home hero, desktops, tablets and capable phones): see DESIGN.md v8 and components/home/Bench.tsx.
    The bench replaces the "Stuff I made" grid on the home page (its rail lists every project). */
 html[data-bench] #worlds {
   display: none;
 }
 /* The crane: 130% of a screen of scroll while the hero stays put (sticky, never re-parented). */
 html[data-bench] .crane-stage {
-  /* 130vh of crane, then the tour: 48vh per project plus one to arrive and one to leave (8 units for 7 projects). */
-  height: calc(max(100svh, 600px) + 130vh + 8 * 48vh);
+  /* 130vh of crane, then the tour: 48vh per project plus one to arrive and one to leave (9 units for 8 projects). */
+  height: calc(max(100svh, 600px) + 130vh + 9 * 48vh);
 }
 html[data-bench] .crane-stage > #hero {
   position: sticky;

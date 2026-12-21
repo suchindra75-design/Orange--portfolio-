@@ -11,7 +11,7 @@ import { PageLink, ProjectLink } from "@/components/chrome/Links";
 import type { BenchTargets } from "@/components/bench/BenchCanvas";
 
 /**
- * THE BENCH, DOM SIDE (home hero, any screen at least 768 px wide with WebGL; DESIGN.md v8).
+ * THE BENCH, DOM SIDE (home hero, any screen with WebGL and room for it, phones included; DESIGN.md v8).
  *
  * The hero sticks inside a tall stage. Scrolling first cranes the camera from the hero over the
  * bench (the crane), then walks it to each project in turn (the tour), then back to the overview.
@@ -42,20 +42,22 @@ const SHORT: Record<ProjectSlug, string> = {
 
 let mode: { on: boolean; reason: string } | null = null;
 /**
- * Who gets the bench: any screen at least 768 × 500 with WebGL and no Save-Data, plus narrower
- * desktop windows (mouse or trackpad) down to 460 px. A touch screen and reduced motion get it
- * too (reduced motion as cuts). When it's off, the console
- * says why, so a missing bench is never a mystery.
+ * Who gets the bench: any screen at least 500 px tall with WebGL and no Save-Data. Phones held
+ * upright get it too (21 Dec 2026: the owner wanted the laptop's experience on his phone), turned
+ * a quarter so the bench runs up the screen; a phone with 4 cores or fewer, or under 4 GB of
+ * memory, keeps the lighter card tray, as does a narrow desktop window under 460 px. Reduced
+ * motion gets the bench as cuts. When it's off, the console says why, so a missing bench is
+ * never a mystery.
  */
 function benchMode() {
   if (mode) return mode;
-  // Tablets and up get the bench; so does a narrower desktop window (mouse or trackpad), down to
-  // a half-width split. Phones (touch, narrow) keep the lighter tray.
-  const big =
-    window.matchMedia("(min-width: 768px) and (min-height: 500px)").matches ||
-    window.matchMedia("(min-width: 460px) and (min-height: 500px) and (hover: hover) and (pointer: fine)").matches;
+  const nav = navigator as Navigator & { deviceMemory?: number };
+  const tall = window.matchMedia("(min-height: 500px)").matches;
+  const phone = window.matchMedia("(max-width: 767px) and (hover: none)").matches;
+  const weak = phone && ((nav.hardwareConcurrency || 8) <= 4 || (nav.deviceMemory ?? 8) < 4);
+  const big = tall && (phone || window.matchMedia("(min-width: 768px)").matches || window.matchMedia("(min-width: 460px) and (hover: hover) and (pointer: fine)").matches);
   const gl = webglCapable();
-  const reason = !big ? "screen too small (under 768 px wide on touch, under 460 px with a mouse, or under 500 px tall)" : gl.reason;
+  const reason = !big ? "screen too small (under 500 px tall, or a desktop window under 460 px wide)" : weak ? "a lighter phone (4 cores or fewer, or under 4 GB of memory)" : gl.reason;
   mode = { on: !reason, reason };
   if (reason) console.info(`[bench] showing the card layout instead of the 3D bench: ${reason}.`);
   return mode;
@@ -345,37 +347,38 @@ export function Bench({ hero, card, fig }: { hero: RefObject<HTMLElement | null>
       </nav>
 
       {/* The scroll hint at the overview: the tour starts below */}
-      <p data-bench-ui className="bench-ui bench-hint t-label pointer-events-none absolute bottom-[clamp(1.25rem,4svh,2.5rem)] left-1/2 z-[7] -translate-x-1/2 rounded-full border-2 border-ink bg-cream px-4 py-2 text-ink" aria-hidden="true">
-        Scroll to walk through each project ↓
+      <p data-bench-ui className="bench-ui bench-hint t-label pointer-events-none absolute bottom-[clamp(1.25rem,4svh,2.5rem)] left-1/2 z-[7] -translate-x-1/2 w-max whitespace-nowrap rounded-full border-2 border-ink bg-cream px-4 py-2 text-ink max-sm:bottom-auto max-sm:top-[calc(var(--header-h)+0.6rem)]" aria-hidden="true">
+        <span className="max-sm:hidden">Scroll to walk through each project ↓</span>
+        <span className="sm:hidden">Scroll for the tour ↓</span>
       </p>
 
       {/* The tour panel: the project the camera is on */}
-      <aside className="bench-panel absolute left-[var(--gutter)] top-[calc(var(--header-h)+1.25rem)] z-[8] w-[min(25rem,calc(100%-2*var(--gutter)))]" aria-label="Project in focus">
+      <aside className="bench-panel absolute left-[var(--gutter)] top-[calc(var(--header-h)+1.25rem)] z-[8] w-[min(25rem,calc(100%-2*var(--gutter)))] max-sm:top-auto max-sm:bottom-[max(0.9rem,env(safe-area-inset-bottom))]" aria-label="Project in focus">
         {cur && (
-          <div key={cur.slug} className="bench-panel-card chunky px-6 py-5">
+          <div key={cur.slug} className="bench-panel-card chunky px-6 py-5 max-sm:px-5 max-sm:py-4">
             <p className="t-label text-ink/70">
               {String(current + 1).padStart(2, "0")} / {String(N).padStart(2, "0")} · {cur.category}
             </p>
-            <h3 className="t-name mt-2 text-[clamp(1.9rem,2.6vw,2.6rem)] leading-[0.95]">{cur.title}</h3>
+            <h3 className="t-name mt-2 text-[clamp(1.6rem,2.6vw,2.6rem)] leading-[0.95]">{cur.title}</h3>
             <p className="t-label mt-2 text-pop-deep">{cur.status.label}</p>
-            <p className="mt-3 text-[1rem] leading-snug text-ink/85">{cur.oneLine}</p>
-            <ul className="mt-4 flex flex-wrap gap-1.5" aria-label="Built with">
+            <p className="mt-3 text-[1rem] leading-snug text-ink/85 max-sm:line-clamp-2 max-sm:text-[0.92rem]">{cur.oneLine}</p>
+            <ul className="mt-4 flex flex-wrap gap-1.5 max-sm:hidden" aria-label="Built with">
               {cur.stack.slice(0, 5).map((s) => (
                 <li key={s} className="t-label rounded-full border-2 border-ink/80 px-2 py-0.5 text-[0.62rem]">
                   {s}
                 </li>
               ))}
             </ul>
-            <div className="mt-5 flex flex-wrap items-center gap-3">
-              <ProjectLink href={`/projects/${cur.slug}`} onClick={open(cur.slug)} className="pill-ink t-label">
+            <div className="mt-5 flex flex-wrap items-center gap-3 max-sm:mt-4">
+              <ProjectLink href={`/projects/${cur.slug}`} onClick={open(cur.slug)} className="pill-ink t-label max-sm:inline-flex max-sm:min-h-11 max-sm:items-center">
                 Open the project →
               </ProjectLink>
-              <button type="button" onClick={skipTour} className="t-label text-ink/80 underline-offset-4 hover:underline">
+              <button type="button" onClick={skipTour} className="t-label text-ink/80 underline-offset-4 hover:underline max-sm:min-h-11 max-sm:px-1">
                 Skip the tour ↓
               </button>
             </div>
             {/* Progress through the tour */}
-            <ol className="mt-5 flex gap-1.5" aria-hidden="true">
+            <ol className="mt-5 flex gap-1.5 max-sm:mt-4" aria-hidden="true">
               {projects.map((p, i) => (
                 <li key={p.slug} className={`h-1.5 flex-1 rounded-full ${i === current ? "bg-ink" : i < current ? "bg-ink/45" : "bg-ink/15"}`} />
               ))}
