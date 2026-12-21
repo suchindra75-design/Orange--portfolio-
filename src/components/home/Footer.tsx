@@ -32,7 +32,7 @@ function useHydTime(ref: RefObject<HTMLElement | null>) {
 /**
  * THE FOOTER (every page): one short story in two sections, the second overlapping the first with
  * the site's rounded edge.
- *   1. The pitch (cream, footer/Pitch.tsx): "Seven builds in. The next one is yours." Ribbons of
+ *   1. The pitch (cream, footer/Pitch.tsx): "Eight builds in. The next one is yours." Ribbons of
  *      his projects and his stack race across; one big magnetic button opens an email.
  *   2. The signature (orange, footer/Signature.tsx): "See you around.", every link, and the
  *      finale (CrowdScene.tsx): him, drawn in ink, in a crowd that makes way for him; click him

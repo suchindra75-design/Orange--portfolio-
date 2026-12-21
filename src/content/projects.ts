@@ -15,6 +15,7 @@
 export type ProjectSlug =
   | "raya-assistant"
   | "esp32-home-automation"
+  | "ev-charging-stations"
   | "infinos-website"
   | "infinos-app"
   | "brain-matrix"
@@ -193,8 +194,52 @@ export const projects: Project[] = [
     world: { bg: "#1E1117", ink: "#F2E9DD", muted: "#A8968C", accent: "#FFD9A0", accent2: "#5FB8A0", ground: "dark" },
   },
   {
-    slug: "infinos-website",
+    slug: "ev-charging-stations",
     index: "03",
+    tier: "main",
+    title: "Hybrid EV Charging Stations",
+    subtitle: "Two stations that share power",
+    category: "EV charging · Battery management · ESP32",
+    status: { label: "In progress · major project", tone: "dev" },
+    role: "Team of three · final-year major project, CBIT",
+    oneLine: "Two EV charging stations that run on solar, wind and piezoelectric energy, watch their own batteries, and send power to each other when one runs low.",
+    hook: "When one station runs low, the other one helps, and they agree on it without a router.",
+    idea:
+      "Charging stations lean on the grid, and solar and wind come and go. Two neighbouring stations can cover for each other: each harvests its own renewable energy into a protected battery, and when one runs short, the other shares power with it. They decide over a direct wireless link between the two controllers, with no Wi-Fi router in between.",
+    built: [
+      "Three sources per station: a solar panel through a UC3843 DC-DC converter with an IRFZ44N switch, a small wind turbine through a 10 A Schottky bridge rectifier, and piezoelectric discs under a speed breaker.",
+      "Storage: a 3S1P pack of 18650 lithium-ion cells (11.1 V nominal, 12.6 V full) behind a 3S BMS, charged by a 12.6 V constant-current, constant-voltage stage.",
+      "An ESP32 in each station reads the pack’s voltage, current, temperature and state of charge, and shows them on the station’s display.",
+      "The two ESP32s talk over ESP-NOW and decide when one station donates power to the other through a protected, current-limited DC-DC link.",
+    ],
+    features: [
+      { title: "Three renewable sources", body: "Solar is the main source. Wind adds power where the site has it. Piezo discs under a speed breaker add a little from passing vehicles, and an LED shows when they generate." },
+      { title: "A protected battery", body: "Each 3S pack sits behind a BMS that guards against overcharge, overdischarge, overcurrent and short circuits, and charges through a proper CC/CV stage: the BMS doesn’t replace the charger." },
+      { title: "State of charge, not just voltage", body: "Voltage alone misleads under load, so the ESP32 estimates the charge by counting the current in and out, calibrated and corrected by voltage." },
+      { title: "A station that asks for help", body: "Below a request level (30% in the design), a station asks its neighbour over ESP-NOW. The neighbour gives only above its own level (70%), after checking its voltage, temperature and BMS." },
+      { title: "Sharing that stays safe", body: "Two packs are never tied straight together. Power moves through a current-limited DC-DC stage, and it stops at the target, at the donor’s reserve, if the link drops or on any fault." },
+    ],
+    screens: [
+      { src: "/work/ev-charging-stations/render-front.webp", alt: "3D render of the two charging stations: solar canopies, a wind turbine, a speed breaker with piezo discs, and the battery and sharing link between them", caption: "3D render of the design, not a photo of the prototype: Station A (donor, 85%) sharing power with Station B (20%).", width: 1600, height: 1000, kind: "render" },
+      { src: "/work/ev-charging-stations/render-top.webp", alt: "3D render from above: the two stations, their panels, the battery pack and the DC link between them", caption: "3D render from above: each station’s sources feed its own battery; the sharing link runs between them.", width: 1600, height: 1000, kind: "render" },
+      { src: "/work/ev-charging-stations/render-side.webp", alt: "3D render from the side, showing the wind turbine, the battery pack with its BMS board and the ESP-NOW link", caption: "3D render, side view: the wind turbine, the 3S pack with its BMS, and the ESP-NOW link between the controllers.", width: 1600, height: 1000, kind: "render" },
+    ],
+    stack: ["ESP32", "ESP-NOW", "18650 Li-ion (3S1P)", "3S BMS", "UC3843 DC-DC", "IRFZ44N", "INA219 / INA226", "Schottky rectifiers"],
+    links: [],
+    notes: [
+      "A final-year major project at CBIT, by a team of three under faculty guidance. Part 1, the design and its review, is done; the stations are being built and tested in Part 2.",
+      "The figures on this page are design values from our Part 1 report, not measurements yet.",
+      "The pictures are 3D renders of the design, not photos of the prototype. The prototype powers a small demonstration load that stands in for an EV, not a real car.",
+      "The energy-sharing demo runs the planned logic in your browser, with the example thresholds from the report.",
+    ],
+    eight: { what: "Two renewable-powered EV charging stations that monitor their batteries and share power with each other.", did: "A three-person team: the sources, the protected battery, ESP32 monitoring and the station-to-station sharing logic.", hard: "Moving energy between two batteries safely: never directly in parallel, always current-limited, stopping on any fault.", changed: "Part 1 design reviewed in October 2026; the prototype is being built and tested." },
+    numbers: [{ value: "3", label: "Renewable sources per station" }, { value: "11.1 V", label: "3S Li-ion pack, nominal" }, { value: "27.75 Wh", label: "Stored per station (design)" }],
+    cover: { src: "/work/ev-charging-stations/render-front.webp", focus: 0.5 },
+    world: { bg: "#141912", ink: "#F2E9DD", muted: "#A39C8E", accent: "#F2C14E", accent2: "#5FB8A0", ground: "dark" },
+  },
+  {
+    slug: "infinos-website",
+    index: "04",
     tier: "main",
     title: "INFINOS",
     subtitle: "Product website",
@@ -245,7 +290,7 @@ export const projects: Project[] = [
   },
   {
     slug: "infinos-app",
-    index: "04",
+    index: "05",
     tier: "main",
     title: "INFINOS Telemetry",
     subtitle: "Monitoring platform",
@@ -295,7 +340,7 @@ export const projects: Project[] = [
   },
   {
     slug: "brain-matrix",
-    index: "05",
+    index: "06",
     tier: "main",
     title: "Brain Matrix",
     subtitle: "EEG research workstation",
@@ -347,7 +392,7 @@ export const projects: Project[] = [
   },
   {
     slug: "simplein-school",
-    index: "06",
+    index: "07",
     tier: "main",
     title: "SIMPLEIN School",
     subtitle: "School ERP",
@@ -395,7 +440,7 @@ export const projects: Project[] = [
   },
   {
     slug: "ai-3d-studio",
-    index: "07",
+    index: "08",
     tier: "also",
     title: "AI 3D Studio",
     subtitle: "Image-to-3D studio",

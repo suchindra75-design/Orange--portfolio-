@@ -26,7 +26,7 @@ function Ribbon({ items, dir, tone, className }: { items: string[]; dir: 1 | -1;
 
 /**
  * FOOTER, PART 1: THE PITCH (cream).
- * "Seven builds in. The next one is yours." Two ribbons cross the section, one with his seven
+ * "Eight builds in. The next one is yours." Two ribbons cross the section, one with his eight
  * projects and one with his stack, sliding opposite ways; scrolling makes them race and then
  * ease back. In the middle, one big round button: "Let's build it", ringed by a slowly turning
  * line of text. It leans toward a cursor that comes near and opens an email.
@@ -97,7 +97,7 @@ export function Pitch() {
   return (
     <section ref={root} data-ground="light" aria-labelledby="pitch-title" className="pitch relative -mt-10 overflow-hidden rounded-t-[40px] bg-cream text-ink">
       <h2 id="pitch-title" className="t-name relative z-[2] max-w-[16ch] px-[var(--gutter)] pt-[clamp(4rem,11svh,7rem)] text-[clamp(2.6rem,6.4vw,6rem)] leading-[0.9] tracking-[-0.05em]">
-        Seven builds in. The next one is yours.
+        Eight builds in. The next one is yours.
       </h2>
 
       <div className="relative h-[clamp(380px,40vw,560px)]">
@@ -112,7 +112,7 @@ export function Pitch() {
                 <path id="pitch-circle" d="M100 100 m-84 0 a84 84 0 1 1 168 0 a84 84 0 1 1 -168 0" />
               </defs>
               <text>
-                <textPath href="#pitch-circle" textLength="520">SEVEN BUILDS IN · THE NEXT ONE IS YOURS · </textPath>
+                <textPath href="#pitch-circle" textLength="520">EIGHT BUILDS IN · THE NEXT ONE IS YOURS · </textPath>
               </text>
             </svg>
             <span className="pitch-face relative z-[1] grid size-full place-items-center rounded-full text-center">

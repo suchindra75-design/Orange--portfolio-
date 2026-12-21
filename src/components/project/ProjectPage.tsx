@@ -187,9 +187,9 @@ export function ProjectPage({ project }: { project: Project }) {
       {/* ── Real screens */}
       {project.screens.length > 0 && (
         <section className="section pb-[clamp(5rem,12svh,9rem)]" aria-labelledby="screens-title">
-          <Label n={num()}>Real screens</Label>
+          <Label n={num()}>{project.screens.every((s) => s.kind === "render") ? "3D renders" : "Real screens"}</Label>
           <h2 id="screens-title" className="sr-only">
-            Real screens
+            {project.screens.every((s) => s.kind === "render") ? "3D renders" : "Real screens"}
           </h2>
           <div className="mt-10 grid gap-10">
             {project.screens.map((s) => (

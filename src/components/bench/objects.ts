@@ -6,12 +6,14 @@ import recorded from "@/components/worlds/infinos-app/recorded.json";
 import { CREAM, INK } from "./toon";
 
 /**
- * THE SEVEN OBJECTS ON THE BENCH, built in code.
+ * THE EIGHT OBJECTS ON THE BENCH, built in code.
  *
  * Each is a small scene, a designer-toy version of the project: a hero object with real detail
  * and one or two supporting pieces that say what it does.
  *   RAYA                a laptop running RAYA, and its voice: a glowing orb in two rings
  *   ESP32               the board wired to a relay and a lit bulb, and the spoken line that did it
+ *   EV Charging         two solar-topped stations, a wind turbine, a piezo speed breaker, a 3S pack
+ *                       and BMS beside each, the sharing link between them and the ESP-NOW arc above
  *   INFINOS             the medical cold bag: zip, handles, pocket, its temperature display
  *   INFINOS Telemetry   the dashboard, the phone app beside it, the sensor sending
  *   Brain Matrix        a mannequin head wearing the EEG band, wired to its amplifier
@@ -221,6 +223,129 @@ export const OBJECTS: Record<ProjectSlug, () => ObjectSpec> = {
       ],
       foot: [3.0, 1.4],
       height: 1.4,
+    };
+  },
+
+  // EV Charging Stations: Station A (donor) and Station B (receiving), each with a solar panel on
+  // top and a 3S pack with its BMS at its side; a wind turbine behind; a speed breaker with its
+  // piezo discs and LED in front; the protected DC-DC link between them, energy flowing A → B;
+  // the ESP-NOW link as a dotted arc; and a small car on Station B's cable.
+  "ev-charging-stations": () => {
+    const BODY = "#ECE6DC";
+    const DARK = "#22282A";
+    const CABLE = "#2A2420";
+    const GOLD = "#F2C14E";
+    const GREEN = "#5FB8A0";
+    const PANEL = "#1D2430";
+    const A = -1.05;
+    const B = 1.05;
+    const Z = -0.1;
+    const TILT: V3 = [0.32, 0, 0];
+    const station = (x: number, accent: string): Part[] => {
+      const cells: V3[] = [];
+      for (let r = 0; r < 4; r++) for (let c = 0; c < 6; c++) cells.push([-0.3 + c * 0.12, 0, -0.18 + r * 0.12]);
+      return [
+        { geo: rbox(0.52, 0.06, 0.42, 0.02), color: "#BDB6AA", at: [x, 0.03, Z] },
+        { geo: rbox(0.4, 0.92, 0.28, 0.06), color: BODY, at: [x, 0.52, Z] },
+        { geo: rbox(0.412, 0.07, 0.292, 0.02), color: accent, at: [x, 0.2, Z] },
+        { geo: rbox(0.32, 0.28, 0.02, 0.02), color: DARK, at: [x, 0.7, Z + 0.145], line: false },
+        // the holster and its plug, on the side facing the car
+        { geo: rbox(0.06, 0.16, 0.12, 0.02), color: DARK, at: [x - 0.22, 0.5, Z], line: false },
+        // the solar panel on its pole
+        { geo: cyl(0.025, 0.025, 0.3, 10), color: "#9E9AA3", at: [x, 1.12, Z - 0.05], line: false },
+        { geo: rbox(0.8, 0.03, 0.54, 0.015), color: "#CFCCD3", at: [x, 1.28, Z], rot: TILT },
+        { geo: rbox(0.76, 0.02, 0.5, 0.01), color: PANEL, at: [x, 1.297, Z - 0.005], rot: TILT, line: false },
+        { geo: many(() => rbox(0.105, 0.006, 0.105, 0.004, 1), cells), color: "#2C3A4E", at: [x, 1.309, Z - 0.01], rot: TILT, line: false },
+      ];
+    };
+    const pack = (x: number): Part[] => [
+      { geo: rbox(0.36, 0.03, 0.32, 0.012), color: DARK, at: [x, 0.015, 0.32] },
+      // three 18650 cells in series, nickel strips at the ends, the BMS board standing behind them
+      { geo: many(() => cyl(0.055, 0.055, 0.28, 20).rotateZ(Math.PI / 2), [[0, 0, -0.07], [0, 0, 0.045], [0, 0, 0.16]]), color: "#C0503A", at: [x, 0.085, 0.32] },
+      { geo: many(() => cyl(0.03, 0.03, 0.012, 14).rotateZ(Math.PI / 2), [[0.146, 0, -0.07], [0.146, 0, 0.045], [0.146, 0, 0.16]]), color: "#CFCCD3", at: [x, 0.085, 0.32], line: false },
+      { geo: many(() => rbox(0.012, 0.1, 0.3, 0.004, 1), [[-0.148, 0, 0.045], [0.155, 0, 0.045]]), color: "#CFCCD3", at: [x, 0.085, 0.32], line: false },
+      { geo: rbox(0.3, 0.2, 0.018, 0.008), color: "#2F7F6C", at: [x, 0.13, 0.17] },
+      { geo: rbox(0.09, 0.06, 0.02, 0.006), color: DARK, at: [x - 0.05, 0.14, 0.182], line: false },
+      { geo: rbox(0.03, 0.03, 0.012, 0.004), color: "glow:#7BE0B8", at: [x + 0.08, 0.17, 0.182], line: false },
+    ];
+    // The ESP-NOW link: a dotted arc between the two stations.
+    const arc: V3[] = range(13, 0, 1).map((i) => {
+      const t = i / 12;
+      return [-0.72 + t * 1.44, 1.06 + Math.sin(t * Math.PI) * 0.26, 0.2];
+    });
+    // The DC sharing link: from Station A's base to the converter and on to Station B's.
+    const linkA: V3[] = [[A + 0.12, 0.03, Z - 0.2], [-0.55, 0.02, -0.46], [-0.21, 0.05, -0.52]];
+    const linkB: V3[] = [[0.21, 0.05, -0.52], [0.55, 0.02, -0.46], [B - 0.12, 0.03, Z - 0.2]];
+    const flow = (pts: V3[], n: number) => {
+      const c = new THREE.CatmullRomCurve3(pts.map((q) => new THREE.Vector3(...q)));
+      return range(n, 0, 1).map((i): V3 => {
+        const v = c.getPoint((i + 0.5) / n);
+        return [v.x, v.y + 0.035, v.z];
+      });
+    };
+    const blade = () => ellipsoid(0.035, 0.27, 0.012).translate(0, 0.27, 0);
+    const HUB: V3 = [0, 1.36, -0.78];
+    return {
+      parts: [
+        ...station(A, GREEN),
+        ...station(B, GOLD),
+        ...pack(A - 0.45),
+        ...pack(B + 0.45),
+        // the wind turbine behind
+        { geo: cyl(0.022, 0.04, 1.36, 14), color: "#D8D4CC", at: [0, 0.68, -0.88] },
+        { geo: rbox(0.12, 0.09, 0.2, 0.03), color: "#D8D4CC", at: [0, 1.36, -0.88] },
+        { geo: sph(0.045, 14, 10), color: GOLD, at: HUB },
+        ...[0, 1, 2].map((k): Part => ({ geo: blade(), color: "#F4EFE6", at: HUB, rot: [0, 0, 0.3 + (k * Math.PI * 2) / 3] })),
+        // the converter on the sharing link, the cables, and the energy flowing A → B
+        { geo: rbox(0.42, 0.18, 0.26, 0.04), color: "#2A2228", at: [0, 0.09, -0.52] },
+        { geo: rbox(0.14, 0.022, 0.012, 0.004), color: "glow:#FFB26B", at: [0, 0.13, -0.386], line: false },
+        { geo: tube(linkA, 0.018), color: CABLE, line: false },
+        { geo: tube(linkB, 0.018), color: CABLE, line: false },
+        { geo: many(() => sph(0.026, 10, 8), [...flow(linkA, 3), ...flow(linkB, 3)]), color: "glow:#FFB26B", line: false },
+        // ESP-NOW
+        { geo: many(() => sph(0.02, 10, 8), arc), color: "glow:#9BF0D2", line: false },
+        ...[0.1, 0.18].flatMap((r): Part[] => [A, B].map((x) => ({ geo: torus(r, 0.012, Math.PI / 2, 16), color: "glow:#9BF0D2", at: [x + (x < 0 ? 0.22 : -0.22), 0.98, 0.2] as V3, rot: [0, 0, x < 0 ? -Math.PI / 4 : (Math.PI * 3) / 4] as V3, line: false }))),
+        // the speed breaker, its piezo discs and the LED that lights when they generate
+        { geo: many(() => cyl(0.075, 0.075, 0.13, 20).rotateZ(Math.PI / 2), range(4, -0.7, 0.26).map((x): V3 => [x, 0, 0])), color: GOLD, at: [0, 0, 0.72] },
+        { geo: many(() => cyl(0.0755, 0.0755, 0.13, 20).rotateZ(Math.PI / 2), range(4, -0.57, 0.26).map((x): V3 => [x, 0, 0])), color: "#1E1A18", at: [0, 0, 0.72] },
+        { geo: many(() => cyl(0.045, 0.045, 0.012, 18), range(4, -0.6, 0.22).map((x): V3 => [x, 0.006, 0])), color: "#E3BE62", at: [0, 0, 0.87], line: false },
+        { geo: tube([[-0.62, 0.012, 0.87], [-0.8, 0.012, 0.85], [-0.92, 0.02, 0.8]], 0.008), color: CABLE, line: false },
+        { geo: sph(0.035, 12, 10), color: "glow:#FF5A3C", at: [-0.94, 0.035, 0.79], line: false },
+        // the car on Station B's cable
+        { geo: rbox(0.82, 0.17, 0.4, 0.07), color: "#EFE8DE", at: [0.15, 0.15, 0.3] },
+        { geo: rbox(0.46, 0.15, 0.36, 0.07), color: "#2B3236", at: [0.11, 0.29, 0.3] },
+        { geo: rbox(0.42, 0.035, 0.37, 0.014), color: "#EFE8DE", at: [0.11, 0.38, 0.3] },
+        { geo: many(() => cyl(0.08, 0.08, 0.06, 20).rotateX(Math.PI / 2), [[-0.13, 0, -0.18], [-0.13, 0, 0.18], [0.43, 0, -0.18], [0.43, 0, 0.18]]), color: "#1E1A18", at: [0, 0.08, 0.3], line: false },
+        { geo: rbox(0.03, 0.04, 0.06, 0.01), color: "glow:#7BE0B8", at: [0.56, 0.2, 0.2], line: false },
+        { geo: tube([[B - 0.25, 0.48, Z + 0.02], [B - 0.32, 0.2, 0.05], [0.75, 0.12, 0.14], [0.58, 0.2, 0.2]], 0.02), color: CABLE, line: false },
+      ],
+      screens: [A, B].map((x): Screen => {
+        const donor = x < 0;
+        return {
+          w: 0.28,
+          h: 0.24,
+          at: [x, 0.7, Z + 0.157],
+          src: label(280, 240, (g, w, h) => {
+            g.fillStyle = "#101511";
+            g.fillRect(0, 0, w, h);
+            g.fillStyle = "#A39C8E";
+            g.font = `600 22px ${MONO}`;
+            g.fillText(donor ? "STATION A" : "STATION B", 18, 38);
+            g.fillStyle = donor ? "#7BE0C4" : "#F2C14E";
+            g.font = `800 76px ${SANS}`;
+            g.fillText(donor ? "85%" : "20%", 16, 122);
+            g.fillStyle = "rgba(242,233,221,.15)";
+            g.fillRect(18, 144, w - 36, 18);
+            g.fillStyle = donor ? "#7BE0C4" : "#F2C14E";
+            g.fillRect(18, 144, (w - 36) * (donor ? 0.85 : 0.2), 18);
+            g.fillStyle = "#F2E9DD";
+            g.font = `700 22px ${MONO}`;
+            g.fillText(donor ? "DONOR → B" : "RECEIVE ← A", 18, 206);
+          }),
+        };
+      }),
+      foot: [3.4, 1.7],
+      height: 1.6,
     };
   },
 

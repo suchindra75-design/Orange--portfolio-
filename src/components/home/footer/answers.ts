@@ -30,8 +30,8 @@ export const INTENTS: Intent[] = [
     ask: "What does he build?",
     keys: /\b(build|built|make|makes|work|projects?|portfolio|does he do)\b/i,
     reply: () => ({
-      text: "Software that does things. Me, an assistant that acts on his Mac. The telemetry behind INFINOS’s medical cold bag. An EEG research workstation. A platform that runs many schools. And lights that switch on when he tells me to.",
-      cta: { label: "See all seven", href: "/projects", kind: "page" },
+      text: "Software that does things. Me, an assistant that acts on his Mac. The telemetry behind INFINOS’s medical cold bag. An EEG research workstation. A platform that runs many schools. Two EV charging stations that share power. And lights that switch on when he tells me to.",
+      cta: { label: "See all eight", href: "/projects", kind: "page" },
     }),
   },
   {

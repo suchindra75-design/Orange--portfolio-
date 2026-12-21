@@ -909,6 +909,22 @@ html:active-view-transition-type(open-project)::view-transition-new(root) {
   }
 }
 
+/* EV charging stations world: the warm light behind the render, and the energy on the sharing link. */
+.ev-sun {
+  background: radial-gradient(closest-side, color-mix(in oklab, var(--w-accent) 34%, transparent), color-mix(in oklab, var(--w-accent2) 10%, transparent) 55%, transparent 72%);
+}
+.ev-flow {
+  background: repeating-linear-gradient(90deg, var(--w-accent) 0 10px, transparent 10px 20px);
+}
+.ev-flow-run {
+  animation: ev-flow 0.6s linear infinite;
+}
+@keyframes ev-flow {
+  to {
+    background-position: 20px 0;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
@@ -1559,6 +1575,11 @@ dd {
    still = the bench's still above the cards; turn = the 3D object above the cards, turning as it
    passes; pin = the stage holds (sticky) while the object turns and the answers land around it.
    --------------------------------------------------------------------------------------------- */
+/* The canvas reaches 24% past the object on every side so its shadow isn't cut; on a phone that is
+   wider than the screen, so the section clips sideways (clip, not hidden: the sticky stage still works). */
+.spin {
+  overflow-x: clip;
+}
 .spin-object {
   position: relative;
   margin-inline: auto;

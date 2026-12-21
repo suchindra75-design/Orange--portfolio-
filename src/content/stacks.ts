@@ -39,6 +39,18 @@ export const STACKS: Record<ProjectSlug, SystemStack> = {
       { title: "Appliance", what: "Relays switch the connected lights or fan. Several devices can change from one instruction." },
     ],
   },
+  "ev-charging-stations": {
+    trace: "steps",
+    signal: "a low battery",
+    layers: [
+      { title: "Sources", what: "Solar through a UC3843 DC-DC converter, wind through a Schottky bridge rectifier, and piezo discs under a speed breaker." },
+      { title: "Protected battery", what: "A 3S1P lithium-ion pack (11.1 V nominal, 12.6 V full) behind a 3S BMS, charged by a CC/CV stage." },
+      { title: "ESP32 monitor", what: "Voltage, current, temperature and state of charge, estimated by counting the current in and out, shown on the station’s display." },
+      { title: "ESP-NOW request", what: "Below 30% (the design’s example), a station asks its neighbour directly, with no Wi-Fi router. The neighbour checks it has more than 70% and is safe to give." },
+      { title: "Protected DC-DC link", what: "Current-limited power from the donor into the receiving pack. It stops at the target, at the donor’s reserve, if the link drops or on any fault.", gate: true },
+      { title: "Charging load", what: "Each station’s 12 V inverter powers a demonstration load that stands in for an EV." },
+    ],
+  },
   "infinos-website": {
     trace: "frames",
     signal: "a frame of the story",

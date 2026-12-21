@@ -37,6 +37,7 @@ const words = (s: string) =>
 const SYNONYMS: Record<ProjectSlug, string> = {
   "raya-assistant": "ai assistant voice gemini computer control desktop automation mac approval",
   "esp32-home-automation": "hardware esp esp32 iot home smart relay lights appliance embedded automation",
+  "ev-charging-stations": "hardware ev electric vehicle charging station solar wind piezo renewable battery bms lithium li-ion esp32 esp-now power sharing major project",
   "infinos-website": "website site web 3d threejs blender product landing company bag",
   "infinos-app": "telemetry iot monitoring esp esp32 thingspeak hardware bag temperature dashboard app mobile flutter",
   "brain-matrix": "eeg brain biosignal bluetooth ble sleep mask hardware research mobile app",

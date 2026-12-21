@@ -17,7 +17,7 @@ import { StickerContent, StickerInvalidate, useStickerHandover, useStickerSpecs,
 
 /**
  * THE BENCH (home hero, desktop with a mouse): one canvas, one WebGL context, two layers.
- *   1. The bench: a cutting-mat table and the seven project objects, seen by the crane camera,
+ *   1. The bench: a cutting-mat table and the eight project objects, seen by the crane camera,
  *      in the studio look (bench/studio.ts: soft studio light, real finishes, soft shadows).
  *   2. The hero's three vinyl stickers, drawn on top with their own pixel camera (HeroStickers).
  *
@@ -56,6 +56,8 @@ const smooth = (a: number, b: number, v: number) => {
 const STILL: string | null =
   process.env.NODE_ENV !== "production" && typeof window !== "undefined" ? new URLSearchParams(window.location.search).get("benchStill") : null;
 const STILL_SLUG = STILL && STILL !== "overview" ? (STILL as ProjectSlug) : null;
+const STILL_VIEW: string | null = STILL ? new URLSearchParams(window.location.search).get("benchView") : null;
+const STILL_ZOOM = STILL ? Number(new URLSearchParams(window.location.search).get("benchZoom")) : 0;
 
 /** The cursor, -1…1 across the hero, for the overview's small parallax. */
 const pointerN = { x: 0, y: 0 };
@@ -281,9 +283,14 @@ function stepRig(camera: THREE.PerspectiveCamera, w: number, h: number, objects:
     const o = BENCH[STILL_SLUG];
     const spec = objects.find((x) => x.slug === STILL_SLUG)!;
     const size = spec.box.getSize(v);
-    const r = Math.max(size.x, size.y, size.z, 2.5); // the coaster (2.3 across) is in the picture too
+    // The coaster (2.3 across) is in the picture too; `&benchZoom=` moves in closer for a gallery render.
+    const r = Math.max(size.x, size.y, size.z, 2.5) * (STILL_ZOOM || 1);
     at.set(o.x, size.y * 0.35, o.z);
     pos.set(o.x + r * 0.9, r * 1.55 + size.y * 0.4, o.z + r * 2.2);
+    // `&benchView=` picks another angle, for a project's gallery of renders.
+    if (STILL_VIEW === "hero") pos.set(o.x - r * 0.85, r * 1.05 + size.y * 0.3, o.z + r * 2.1);
+    if (STILL_VIEW === "top") pos.set(o.x + r * 0.2, r * 3.1, o.z + r * 1.1);
+    if (STILL_VIEW === "side") pos.set(o.x + r * 2.2, r * 0.75 + size.y * 0.3, o.z + r * 0.8);
   }
   camera.position.copy(pos);
   camera.lookAt(at);

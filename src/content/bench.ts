@@ -12,14 +12,15 @@ import { projects, type Project, type ProjectSlug } from "./projects";
  * iconic shape (a laptop, a board, a bag) carrying the project's one accent colour.
  */
 export const BENCH: Record<ProjectSlug, { x: number; z: number; turn: number }> = {
-  // Reading order, each on its coaster: 01–04 across the back, 05–07 centred in front.
+  // Reading order, each on its coaster: 01–04 across the back, 05–08 across the front.
   "raya-assistant": { x: -4.5, z: -1.45, turn: 0 },
   "esp32-home-automation": { x: -1.5, z: -1.45, turn: 0 },
-  "infinos-website": { x: 1.5, z: -1.45, turn: 0 },
-  "infinos-app": { x: 4.5, z: -1.45, turn: 0 },
-  "brain-matrix": { x: -3, z: 1.45, turn: 0 },
-  "simplein-school": { x: 0, z: 1.45, turn: 0 },
-  "ai-3d-studio": { x: 3, z: 1.45, turn: 0 },
+  "ev-charging-stations": { x: 1.5, z: -1.45, turn: 0 },
+  "infinos-website": { x: 4.5, z: -1.45, turn: 0 },
+  "infinos-app": { x: -4.5, z: 1.45, turn: 0 },
+  "brain-matrix": { x: -1.5, z: 1.45, turn: 0 },
+  "simplein-school": { x: 1.5, z: 1.45, turn: 0 },
+  "ai-3d-studio": { x: 4.5, z: 1.45, turn: 0 },
 };
 
 /**
@@ -27,8 +28,8 @@ export const BENCH: Record<ProjectSlug, { x: number; z: number; turn: number }> 
  * stack and links), so a chip never claims more than the project page does.
  */
 export const CHIPS: { id: string; label: string; test: (p: Project) => boolean }[] = [
-  // Physical hardware in the build: an ESP32, the smart bag's sensors, an EEG headset over Bluetooth LE.
-  { id: "hardware", label: "Hardware", test: (p) => ["esp32-home-automation", "infinos-app", "brain-matrix"].includes(p.slug) },
+  // Physical hardware in the build: an ESP32, the charging stations, the smart bag's sensors, an EEG headset over Bluetooth LE.
+  { id: "hardware", label: "Hardware", test: (p) => ["esp32-home-automation", "ev-charging-stations", "infinos-app", "brain-matrix"].includes(p.slug) },
   // AI is the product: the assistant, and the image-to-3D studio's local AI generation.
   { id: "ai", label: "AI", test: (p) => ["raya-assistant", "ai-3d-studio"].includes(p.slug) },
   // Both a front end and a server of his own in the stack (Express, FastAPI, Supabase).

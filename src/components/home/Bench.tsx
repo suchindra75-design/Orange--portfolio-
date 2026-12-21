@@ -32,6 +32,7 @@ const FLY_MS = 640;
 const SHORT: Record<ProjectSlug, string> = {
   "raya-assistant": "RAYA",
   "esp32-home-automation": "ESP32 Home",
+  "ev-charging-stations": "EV Charging",
   "infinos-website": "INFINOS",
   "infinos-app": "Telemetry",
   "brain-matrix": "Brain Matrix",

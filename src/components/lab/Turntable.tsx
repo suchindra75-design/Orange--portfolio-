@@ -15,6 +15,7 @@ import { projects, type ProjectSlug } from "@/content/projects";
 const SHORT: Record<ProjectSlug, string> = {
   "raya-assistant": "RAYA",
   "esp32-home-automation": "ESP32",
+  "ev-charging-stations": "EV Charging",
   "infinos-website": "INFINOS",
   "infinos-app": "Telemetry",
   "brain-matrix": "Brain Matrix",
