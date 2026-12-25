@@ -158,7 +158,8 @@ const subscribeMobile = (cb: () => void) => {
 export function Stage({ def, Scene, poster }: { def: ActDef; Scene: ComponentType; poster?: StagePoster }) {
   const reduced = useReducedMotion();
   const mobile = useSyncExternalStore(subscribeMobile, () => window.matchMedia(mobileQuery).matches, () => false);
-  const [weak] = useState(() => (navigator.hardwareConcurrency ?? 8) <= 4);
+  // Core count means nothing in Safari (it reports 2 to 8 whatever the machine), so only Chrome's is trusted.
+  const [weak] = useState(() => "deviceMemory" in navigator && (navigator.hardwareConcurrency ?? 8) <= 4);
   const [supported] = useState(detectWebGL);
   const [forced] = useState(() => {
     const q = new URLSearchParams(window.location.search).get("quality");

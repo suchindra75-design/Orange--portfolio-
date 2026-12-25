@@ -252,3 +252,8 @@ The owner said much of the site had become poor in quality and wanted more creat
 ## Job facts (25 Dec 2026)
 
 The owner confirmed his INFINOS internship has ended. Titles and dates on the site match his résumé: Intern, INFINOS Tech, Sep to Dec 2026; Developer Intern, SIMPLEIN SOLUTIONS, Jul to Oct 2026. "Now" is his final-year EV project. They live in `site.now` and `site.previous` (`content/site.ts`) and `experience` (`content/profile.ts`): change all three together, and keep them the same as the résumé.
+
+## Real iPhones (25 Dec 2026)
+
+- **Never gate on `navigator.hardwareConcurrency` alone.** Safari hides it: every iPhone reports 2. The bench's "4 cores or fewer" rule kept the 3D bench off every iPhone from 21 to 25 Dec while every test (Chrome emulation on a many-core Mac) passed. Core count now counts only where `deviceMemory` exists too (Chrome); otherwise the canvas's own GPU timing decides, and a phone over 120 ms a frame gets the list.
+- **Test phone work with 2 cores and no `deviceMemory`,** and once with scroll timelines switched off (Safari before iOS 26): `chrome/ScrollMotion.tsx` gives those the same phone motion through ScrollTrigger.

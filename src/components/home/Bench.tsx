@@ -44,8 +44,8 @@ let mode: { on: boolean; reason: string } | null = null;
 /**
  * Who gets the bench: any screen at least 500 px tall with WebGL and no Save-Data. Phones held
  * upright get it too (21 Dec 2026: the owner wanted the laptop's experience on his phone), turned
- * a quarter so the bench runs up the screen; a phone with 4 cores or fewer, or under 4 GB of
- * memory, keeps the lighter card tray, as does a narrow desktop window under 460 px. Reduced
+ * a quarter so the bench runs up the screen; an Android phone with 4 cores or fewer, or under 4 GB
+ * of memory, keeps the lighter card tray, as does a narrow desktop window under 460 px. Reduced
  * motion gets the bench as cuts. When it's off, the console says why, so a missing bench is
  * never a mystery.
  */
@@ -54,7 +54,10 @@ function benchMode() {
   const nav = navigator as Navigator & { deviceMemory?: number };
   const tall = window.matchMedia("(min-height: 500px)").matches;
   const phone = window.matchMedia("(max-width: 767px) and (hover: none)").matches;
-  const weak = phone && ((nav.hardwareConcurrency || 8) <= 4 || (nav.deviceMemory ?? 8) < 4);
+  // Never judge by core count alone: Safari hides it (every iPhone says 2), which once kept the
+  // bench off every iPhone. Only a browser that also reports its memory (Chrome on Android) is
+  // telling the truth here; the canvas times the GPU itself before it shows (BenchCanvas, probe).
+  const weak = phone && nav.deviceMemory !== undefined && (nav.deviceMemory < 4 || (nav.hardwareConcurrency || 8) <= 4);
   const big = tall && (phone || window.matchMedia("(min-width: 768px)").matches || window.matchMedia("(min-width: 460px) and (hover: hover) and (pointer: fine)").matches);
   const gl = webglCapable();
   const reason = !big ? "screen too small (under 500 px tall, or a desktop window under 460 px wide)" : weak ? "a lighter phone (4 cores or fewer, or under 4 GB of memory)" : gl.reason;

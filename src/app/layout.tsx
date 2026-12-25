@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { Bricolage_Grotesque, JetBrains_Mono } from "next/font/google";
 import { site } from "@/content/site";
 import { SmoothScroll } from "@/components/chrome/SmoothScroll";
+import { ScrollMotion } from "@/components/chrome/ScrollMotion";
 import { Nav } from "@/components/chrome/Nav";
 import { JumpTo } from "@/components/chrome/JumpTo";
 import { Eggs } from "@/components/chrome/Eggs";
@@ -58,6 +59,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         {children}
         <Footer />
         <SmoothScroll />
+        <ScrollMotion />
       </body>
     </html>
   );

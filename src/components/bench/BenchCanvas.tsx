@@ -605,6 +605,8 @@ export default function BenchCanvas({ hero, targets, onReady, onLost }: { hero: 
                 return performance.now() - t0;
               });
               for (const n of hidden) n.visible = false;
+              // Far too slow to be worth watching (a very old phone): the poster and the list instead.
+              if (Math.min(...times) > 120) return onLost?.();
               if (Math.min(...times) > 15) setDpr((d) => Math.max(1.5, d * 0.65)); // never below the old cap
               ready();
             };
