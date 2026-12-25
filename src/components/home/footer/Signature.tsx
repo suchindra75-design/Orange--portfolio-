@@ -91,7 +91,7 @@ export function Signature({ time }: { time: string | null }) {
           <div>
             <p className="t-label text-ink/70">Right now</p>
             <p className="mt-4 text-[1.02rem]">
-              {site.role} at {site.current.company}
+              {site.now.doing}
             </p>
             <p className="mt-1 text-[1.02rem] text-ink/75">
               {site.education.short} · {site.education.schoolShort}

@@ -49,9 +49,9 @@ export type Role = {
 export const experience: Role[] = [
   {
     company: "INFINOS Tech",
-    role: "Full Stack Developer",
-    current: true,
-    period: "Present",
+    role: "Intern",
+    current: false,
+    period: "Sep\u00a0–\u00a0Dec\u00a02026",
     notes: [
       "Developed Brain Matrix, a mobile app that connects to a Bluetooth-enabled sleeping mask, receives its sensor readings wirelessly and displays the data.",
       "Developed the complete mobile app for a medical temperature-monitoring transport bag, retrieving sensor readings sent through ESP32 and ThingSpeak.",
@@ -61,9 +61,9 @@ export const experience: Role[] = [
   },
   {
     company: "SIMPLEIN SOLUTIONS",
-    role: "Full Stack Developer",
+    role: "Developer Intern",
     current: false,
-    period: null,
+    period: "Jul\u00a0–\u00a0Oct\u00a02026",
     notes: ["Independently developed SIMPLEIN School, a multi-tenant school ERP portal, now in review and refinement before launch."],
   },
   {

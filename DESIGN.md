@@ -248,3 +248,7 @@ The owner said much of the site had become poor in quality and wanted more creat
 - **Footer portrait:** the same approved drawing with each tone's outline redrawn at twice the size (`tools/peeps/smooth.mjs`). Re-inking from the photo at that size put specks on his skin; don't.
 - **The objects perform** (`act` on a part in `bench/objects.ts`, `perform` in `bench/build.ts`): each shows what its project does. RAYA's orb breathes in its turning rings; a command runs from the board to the bulb; the turbine turns, current flows A to B and messages cross the ESP-NOW arc; the sensor sends and the recording replays; brain waves cross their screen; the scanned model turns. Full pace for the project in focus, a quiet idle at the overview, 30 frames a second when nothing else moves, and only while on screen. The project pages' turning object performs too. Stills, the lab, the spiral and reduced motion show them at rest.
 - **Measured** (production build, 390 x 844 at 3x, 4x CPU throttle): the whole bench scroll p50 16.7, p95 16.8 ms, no frame over 34 ms; laptop at 1440 x 900 the same. Not yet measured on a real phone's GPU.
+
+## Job facts (25 Dec 2026)
+
+The owner confirmed his INFINOS internship has ended. Titles and dates on the site match his résumé: Intern, INFINOS Tech, Sep to Dec 2026; Developer Intern, SIMPLEIN SOLUTIONS, Jul to Oct 2026. "Now" is his final-year EV project. They live in `site.now` and `site.previous` (`content/site.ts`) and `experience` (`content/profile.ts`): change all three together, and keep them the same as the résumé.

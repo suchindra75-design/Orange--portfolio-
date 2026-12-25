@@ -47,7 +47,10 @@ export function useStickerPlay(root: RefObject<HTMLElement | null>) {
       const at = { x: 0, y: 0 };
       let grab: { id: number; x: number; y: number; ox: number; oy: number } | null = null;
       let v = { x: 0, y: 0, t: 0, px: 0, py: 0 };
-      const put = () => (s.style.translate = at.x || at.y ? `${at.x.toFixed(1)}px ${at.y.toFixed(1)}px` : "");
+      const put = () => {
+        s.style.translate = at.x || at.y ? `${at.x.toFixed(1)}px ${at.y.toFixed(1)}px` : "";
+        bench.requestRender(); // the 3D sticker follows this one, right to its resting place
+      };
       const down = (e: PointerEvent) => {
         gsap.killTweensOf(at);
         grab = { id: e.pointerId, x: e.clientX, y: e.clientY, ox: at.x, oy: at.y };
@@ -75,6 +78,8 @@ export function useStickerPlay(root: RefObject<HTMLElement | null>) {
             onUpdate: put,
             onComplete: () => {
               s.style.transition = "";
+              at.x = at.y = 0;
+              put();
             },
           })
           .to(at, { x: at.x + cap(v.x * 130), y: at.y + cap(v.y * 130), duration: 0.28, ease: "power3.out" })

@@ -5,8 +5,8 @@ import { Reveal } from "@/components/ui/Reveal";
 /** Hello: a paper band, one paragraph with the human words highlighted, and the facts a reader scans for first. */
 export function Intro() {
   const facts = [
-    { k: "Now", v: `${site.current.role}, ${site.current.company}` },
-    { k: "Before", v: `${site.previous[0].role}, ${site.previous[0].company}` },
+    { k: "Now", v: site.now.doing },
+    { k: "Before", v: `${site.previous[0].role}, ${site.previous[0].company} · ${site.previous[0].period}` },
     { k: "Studying", v: `${site.education.short}, ${site.education.schoolShort} · ${site.education.years}` },
     { k: "Builds", v: "AI assistants · full-stack apps · hardware-connected software" },
   ];

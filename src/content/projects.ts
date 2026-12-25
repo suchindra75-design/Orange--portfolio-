@@ -246,7 +246,7 @@ export const projects: Project[] = [
     family: "INFINOS",
     category: "Product website · 3D storytelling",
     status: { label: "Live", tone: "live" },
-    role: "Design & development, INFINOS Tech",
+    role: "Design & development, internship at INFINOS Tech",
     oneLine:
       "A scroll-driven product story for INFINOS Tech’s Pro Dual-Chamber Bag, with photoreal renders that hand over to a live, rotatable 3D model.",
     hook: "The only references were 13 photographs, so the bag was rebuilt procedurally in Blender and checked against them.",
@@ -297,7 +297,7 @@ export const projects: Project[] = [
     family: "INFINOS",
     category: "Full-stack app · IoT telemetry",
     status: { label: "Built · hosted demo offline", tone: "built" },
-    role: "Full Stack Developer, INFINOS Tech",
+    role: "Full-stack development, internship at INFINOS Tech",
     oneLine:
       "The software behind the bag. Every compartment’s temperature is synced from the device’s cloud channel, stored, checked against thresholds and turned into audit reports, on the web and on a phone.",
     hook: "A background worker turns a stream of raw sensor fields into history, alerts and a PDF audit trail.",
@@ -346,7 +346,7 @@ export const projects: Project[] = [
     subtitle: "EEG research workstation",
     category: "Biosignal app · Bluetooth LE",
     status: { label: "Live · research use", tone: "live" },
-    role: "Full Stack Developer, INFINOS Tech",
+    role: "Full-stack development, internship at INFINOS Tech",
     oneLine:
       "A workstation for a Bluetooth EEG sleep mask: live brain and eye-movement signals, the full cloud history and correctly timed reports, on the web and on Android.",
     hook: "The cloud sends a packet about every 20 seconds. Bluetooth streams about 250 samples a second. The app speaks both.",
@@ -398,7 +398,7 @@ export const projects: Project[] = [
     subtitle: "School ERP",
     category: "Multi-tenant SaaS · full stack",
     status: { label: "Pre-launch · demo live", tone: "prelaunch" },
-    role: "Full Stack Developer, SIMPLEIN SOLUTIONS",
+    role: "Full-stack development, internship at SIMPLEIN SOLUTIONS",
     oneLine: "One platform for many schools: four role portals, 129 API operations and a database that keeps every school’s data apart.",
     hook: "Tenant isolation is enforced in Postgres itself and tested with hundreds of pgTAP assertions.",
     idea:

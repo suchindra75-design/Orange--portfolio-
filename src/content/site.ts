@@ -15,7 +15,7 @@ export type ContactLink = {
 const links: ContactLink[] = [
   { label: "Email", href: "mailto:suchindra75@gmail.com", display: "suchindra75@gmail.com" },
   { label: "GitHub", href: "https://github.com/suchindra75-design", display: "suchindra75-design" },
-  { label: "LinkedIn", href: "https://linkedin.com/in/lakshminarayan", display: "in/lakshminarayan" },
+  { label: "LinkedIn", href: "https://linkedin.com/in/suchindra-denduluri", display: "in/suchindra-denduluri" },
 ];
 
 export const site = {
@@ -25,8 +25,12 @@ export const site = {
   initials: "SD",
   role: "Full Stack Developer",
   location: "Hyderabad, India",
-  current: { company: "INFINOS Tech", role: "Full Stack Developer" },
-  previous: [{ company: "SIMPLEIN SOLUTIONS", role: "Full Stack Developer" }],
+  /** What he is doing now, and his past jobs with their real titles and dates: keep them the same as his résumé. */
+  now: { doing: "Building EV charging stations, my final-year project", label: "Final-year EEE, CBIT", badge: "CBIT · Final year" },
+  previous: [
+    { company: "INFINOS Tech", role: "Intern", period: "Sep\u00a0–\u00a0Dec\u00a02026" },
+    { company: "SIMPLEIN SOLUTIONS", role: "Developer Intern", period: "Jul\u00a0–\u00a0Oct\u00a02026" },
+  ],
   education: {
     degree: "B.E. Electrical & Electronics Engineering",
     short: "B.E. EEE",

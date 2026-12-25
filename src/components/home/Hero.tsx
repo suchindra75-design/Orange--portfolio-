@@ -194,7 +194,7 @@ export function Hero() {
       <div data-lead className="absolute bottom-[clamp(1.5rem,6svh,3.5rem)] left-[var(--gutter)] z-[5] max-w-[21rem] max-xl:hidden">
         <p className="text-[clamp(1.3rem,1.9vw,1.75rem)] font-semibold leading-[1.18] tracking-[-0.02em]">Full stack dev who builds things that talk, sense and ship.</p>
         <p className="t-label mt-4">
-          {site.location.split(",")[0]} · {site.current.company}
+          {site.location.split(",")[0]} · {site.now.label}
         </p>
       </div>
       <button

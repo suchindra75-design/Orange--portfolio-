@@ -14,7 +14,7 @@ const jsonLd = {
   alternateName: site.name,
   jobTitle: site.role,
   url: site.url,
-  worksFor: { "@type": "Organization", name: site.current.company },
+  affiliation: { "@type": "CollegeOrUniversity", name: site.education.school },
   address: { "@type": "PostalAddress", addressLocality: "Hyderabad", addressCountry: "IN" },
   sameAs: site.links.filter((l) => l.href?.startsWith("http")).map((l) => l.href),
   knowsAbout: ["Full-stack development", "AI assistants", "AI-assisted development", "IoT", "ESP32", "Three.js"],

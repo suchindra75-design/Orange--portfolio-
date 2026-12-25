@@ -412,8 +412,11 @@ export function useStickerHandover(hero: RefObject<HTMLElement | null>, shown: b
   useEffect(() => {
     const el = hero.current;
     if (!el || !shown) return;
-    el.dataset.stickers3d = "";
+    // The canvas fades in over 0.6 s (.bench-canvas, .hero-stickers-3d): the HTML ones stay until it
+    // is solid. Leaving at once made all three go see-through for a moment.
+    const t = window.setTimeout(() => (el.dataset.stickers3d = ""), 640);
     return () => {
+      window.clearTimeout(t);
       delete el.dataset.stickers3d;
     };
   }, [hero, shown]);

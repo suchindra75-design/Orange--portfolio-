@@ -9,7 +9,7 @@ import { bom, experience, recognition, type BomGroup } from "@/content/profile";
 
 export const metadata: Metadata = {
   title: "About",
-  description: `${site.name}: ${site.role} at ${site.current.company}, ${site.education.short} student at ${site.education.schoolShort}. How I work, where I've worked, what I work with.`,
+  description: `${site.name}: ${site.role} and final-year ${site.education.short} student at ${site.education.schoolShort}. How I work, where I've worked, what I work with.`,
   alternates: { canonical: "/about" },
 };
 
@@ -61,7 +61,7 @@ export default function AboutPage() {
             {rest.join(" ")}
           </h1>
           <p className="mt-8 max-w-[34rem] text-[clamp(1.2rem,1.9vw,1.6rem)] font-semibold leading-[1.25] tracking-[-0.02em]">
-            {site.role} at {site.current.company}, {site.education.short} student at {site.education.schoolShort}. I build software products, AI assistants, automation and hardware-connected apps,{" "}
+            {site.role} and final-year {site.education.short} student at {site.education.schoolShort}. I build software products, AI assistants, automation and hardware-connected apps,{" "}
             <span className="whitespace-nowrap rounded-[0.3em] border-2 border-ink bg-cream px-[0.25em]">end to end</span>.
           </p>
           <p className="t-label mt-7 text-ink/90">

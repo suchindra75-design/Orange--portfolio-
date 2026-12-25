@@ -61,7 +61,7 @@ export const INTENTS: Intent[] = [
     id: "now",
     ask: "What’s he doing now?",
     keys: /\b(now|job|role|company|current|study|studying|college|student)\b/i,
-    reply: () => ({ text: `${site.current.role} at ${site.current.company}, while studying ${site.education.short} at ${site.education.schoolShort} (${site.education.years}). Before that, ${site.previous[0].company}.` }),
+    reply: () => ({ text: `He’s in the final year of his ${site.education.short} at ${site.education.schoolShort} (${site.education.years}), building two EV charging stations with a team of three. Before that he interned at ${site.previous.map((p) => `${p.company} (${p.period})`).join(" and ")}.` }),
   },
   {
     id: "where",
