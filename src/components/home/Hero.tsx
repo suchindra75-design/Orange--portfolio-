@@ -9,6 +9,7 @@ import { site } from "@/content/site";
 import { HeroCharacter } from "./HeroCharacter";
 import { Bench, craneEnd, useBenchMode } from "./Bench";
 import { heroIntro } from "@/lib/bench";
+import { useStickerPlay } from "./useStickerPlay";
 
 const NAME = "SUCHINDRA";
 
@@ -70,6 +71,7 @@ export function Hero() {
   const card = useRef<HTMLDivElement>(null);
   const load3D = useLoad3DStickers();
   const benchMode = useBenchMode();
+  useStickerPlay(root);
 
   useGSAP(
     () => {

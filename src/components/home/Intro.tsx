@@ -11,7 +11,7 @@ export function Intro() {
     { k: "Builds", v: "AI assistants · full-stack apps · hardware-connected software" },
   ];
   return (
-    <section id="intro" data-ground="dark" aria-labelledby="intro-title" className="relative bg-ink text-cream">
+    <section id="intro" data-ground="dark" aria-labelledby="intro-title" className="curtain sheet-m relative bg-ink text-cream">
       <div className="section grid gap-12 py-[clamp(6rem,16svh,10rem)] lg:grid-cols-12">
         <div className="lg:col-span-8">
           <p className="t-label text-cream/60">Hello, I’m {site.name.split(" ")[0]}</p>
@@ -28,7 +28,7 @@ export function Intro() {
         </div>
         <dl className="grid content-end gap-0 border-t border-cream/15 lg:col-span-4 lg:border-t-0">
           {facts.map((f) => (
-            <div key={f.k} className="grid grid-cols-[6rem_1fr] gap-3 border-b border-cream/12 py-3.5">
+            <div key={f.k} className="land grid grid-cols-[6rem_1fr] gap-3 border-b border-cream/12 py-3.5">
               <dt className="t-label pt-0.5 text-cream/50">{f.k}</dt>
               <dd className="text-[0.98rem] leading-snug">{f.v}</dd>
             </div>

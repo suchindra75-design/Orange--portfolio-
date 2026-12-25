@@ -8,7 +8,7 @@ export function Invitation({ as: Tag = "h2", id = "invite-title" }: { as?: "h1" 
   const email = site.links.find((l) => l.label === "Email")!;
   const others = site.links.filter((l) => l.label !== "Email" && l.href);
   return (
-    <section data-ground="light" aria-labelledby={id} className="relative overflow-hidden bg-cream text-ink">
+    <section data-ground="light" aria-labelledby={id} className="sheet-m relative overflow-hidden bg-cream text-ink">
 
       <div className="section relative grid min-h-[90svh] content-center gap-12 py-[clamp(6rem,14svh,10rem)] md:grid-cols-2">
         {/* The question rises line by line through a mask as it comes into view (Reveal). */}

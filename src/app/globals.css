@@ -66,6 +66,18 @@
 html {
   background: var(--color-carbon);
   -webkit-text-size-adjust: 100%;
+  -webkit-tap-highlight-color: transparent; /* every control answers with its own press state */
+}
+/* No double-tap wait on controls, and a long press never selects a button's label. */
+a,
+button,
+[role="button"] {
+  touch-action: manipulation;
+}
+button,
+[role="button"] {
+  user-select: none;
+  -webkit-user-select: none;
 }
 
 body {
@@ -485,9 +497,11 @@ body {
   rotate: var(--rot, 0deg);
   transition: rotate 0.35s cubic-bezier(0.3, 1.6, 0.5, 1), translate 0.35s cubic-bezier(0.3, 1.6, 0.5, 1);
 }
-.hero-sticker:hover {
-  rotate: calc(var(--rot, 0deg) * -1);
-  translate: 0 -3px;
+@media (hover: hover) {
+  .hero-sticker:hover {
+    rotate: calc(var(--rot, 0deg) * -1);
+    translate: 0 -3px;
+  }
 }
 /* Once the 3D stickers have drawn (world/HeroStickers.tsx) they take over the look; the HTML
    stickers stay in place, transparent, as the text and the hit areas. */
@@ -661,9 +675,11 @@ body {
     background-color 0.3s,
     color 0.3s;
 }
-.nav-pill:hover {
-  translate: 0 -2px;
-  box-shadow: 0 4px 0 var(--color-ink);
+@media (hover: hover) {
+  .nav-pill:hover {
+    translate: 0 -2px;
+    box-shadow: 0 4px 0 var(--color-ink);
+  }
 }
 .nav-pill--ghost {
   background: var(--color-cream);
@@ -700,8 +716,10 @@ body {
   background: var(--color-pop);
   color: var(--color-ink);
 }
-.nav[data-ground="dark"] .nav-pill:hover {
-  box-shadow: 0 4px 0 var(--color-cream);
+@media (hover: hover) {
+  .nav[data-ground="dark"] .nav-pill:hover {
+    box-shadow: 0 4px 0 var(--color-cream);
+  }
 }
 @media (prefers-reduced-motion: reduce) {
   .nav-pill {
@@ -1844,5 +1862,243 @@ html[data-nogl] .spiral-alt {
   .pill-ink:active,
   .btn:active {
     scale: none;
+  }
+}
+
+/* ---------------------------------------------------------------------------------------------
+   PHONES, ALIVE (25 Dec 2026; DESIGN.md "Phones, alive"). Phones held upright, motion allowed.
+   The laptop's best moments made for a portrait screen: the nav steps aside, sections slide over
+   each other, projects stack into a pile, the project object holds while its answers are dealt,
+   and How I build glides past in giant words. Scroll-linked moves run on the compositor (view
+   timelines); a browser without them gets the same layouts, just without the extra depth.
+   --------------------------------------------------------------------------------------------- */
+@media (max-width: 767px) and (min-height: 560px) and (orientation: portrait) and (prefers-reduced-motion: no-preference) {
+  /* 1 · The nav leaves as you read down and comes back the moment you scroll up. */
+  .nav {
+    transition: color 0.4s var(--ease-out-expo), translate 0.42s var(--ease-out-expo);
+  }
+  .nav[data-away]:not(:has(:focus-visible)) {
+    translate: 0 -115%;
+  }
+
+  /* 2 · Every section is a sheet with a rounded top, sliding over the one before it. */
+  .sheet-m {
+    position: relative;
+    margin-top: -40px;
+    border-radius: 40px 40px 0 0;
+  }
+
+  /* 3 · /projects: a pile. Each card pins and the next lands on top of it. */
+  .deck {
+    display: flex;
+    flex-direction: column;
+    gap: 3.5rem;
+  }
+  .deck > li {
+    position: sticky;
+    top: calc(1.1rem + var(--i) * 8px);
+    height: min(33.5rem, calc(100svh - 5.5rem));
+  }
+  .deck > li > a {
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    transform-origin: 50% 0;
+    transition: scale 0.16s var(--ease-out-expo);
+  }
+  /* Every card is the same height, so its status and Open sit at its foot. */
+  .deck > li > a > div:last-child {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+  }
+  .deck > li > a > div:last-child > div:last-child {
+    margin-top: auto;
+    padding-top: 1rem;
+  }
+  .deck > li > a:active,
+  .tray-card:active {
+    scale: 0.985;
+  }
+
+  /* 4 · Project pages: the object holds at the top, turning, while its answers are dealt below. */
+  .spin[data-spin="deck"] {
+    --obj: min(84vw, 40svh);
+    --note: 13rem;
+  }
+  .spin[data-spin="deck"] .spin-object {
+    position: sticky;
+    top: 3svh;
+    width: var(--obj);
+    margin: 1.5rem auto calc(var(--note) + 3svh + 36px);
+  }
+  .spin[data-spin="deck"] .spin-notes {
+    gap: 0;
+    margin-top: calc(-1 * (var(--note) + 36px));
+    display: flex;
+    flex-direction: column;
+  }
+  .spin[data-spin="deck"] .spin-note {
+    position: sticky;
+    top: calc(6svh + var(--obj) + var(--i) * 9px);
+    min-height: var(--note);
+    rotate: var(--tilt, 0deg);
+  }
+  .spin[data-spin="deck"] .spin-note dd {
+    font-size: 1.16rem;
+    font-weight: 500;
+    line-height: 1.38;
+    letter-spacing: -0.01em;
+  }
+  .spin[data-spin="deck"] .spin-note + .spin-note {
+    margin-top: 24svh;
+  }
+
+  /* 5 · How I build: one held screen; the steps glide sideways in giant type along a line of light. */
+  .js .how-pin {
+    height: 290svh;
+    margin-top: calc(-1 * clamp(6rem, 16svh, 10rem));
+  }
+  .js .how-stage {
+    position: sticky;
+    top: 0;
+    height: 100svh;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    margin-inline: calc(-1 * var(--gutter));
+    padding-inline: var(--gutter);
+    overflow: clip;
+  }
+  .js .how-stage .how-line {
+    display: block;
+    order: 3;
+    margin-top: 2.5rem;
+  }
+  .js .how-steps {
+    order: 2;
+    display: flex;
+    gap: 0;
+    align-items: flex-end;
+    width: max-content;
+    margin-top: 9svh;
+  }
+  .js .how-steps > li {
+    flex: none;
+    min-width: 74vw;
+    padding: 0 12vw 0 0;
+    border: 0;
+  }
+  .js .how-steps h3 {
+    font-size: min(33vw, calc(168vw / var(--len)));
+    font-weight: 800;
+    line-height: 0.86;
+    letter-spacing: -0.055em;
+    /* Outlined in ink, filled with the ground: painting the fill over the stroke hides the seams
+       where this variable font's strokes overlap inside a letter. */
+    color: var(--color-pop);
+    -webkit-text-stroke: 4px var(--color-ink);
+    paint-order: stroke fill;
+    padding: 2px;
+    transition: color 0.35s var(--ease-out-expo);
+  }
+  .js .how-steps li[data-on] h3 {
+    color: var(--color-cream);
+  }
+  .js .how-steps p:last-child {
+    max-width: 70vw;
+    min-height: 4.6em;
+    margin-top: 1.1rem;
+    font-size: 1.05rem;
+    color: var(--color-ink);
+  }
+
+  /* 6 · Hero stickers can be picked up: sideways grabs drag them, vertical swipes still scroll. */
+  .hero-sticker {
+    touch-action: pan-y;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+  .hero-sticker[data-held] {
+    transition: rotate 0.2s var(--ease-out-expo);
+    rotate: 0deg;
+    scale: 1.08;
+    z-index: 6;
+  }
+
+  @supports (animation-timeline: view()) {
+    /* A section leaving is overtaken by the next: it lags a little behind the page. */
+    .curtain {
+      animation: curtain-away linear both;
+      animation-timeline: view();
+      animation-range: exit 0% exit 100%;
+    }
+    /* The pile sinks back, oldest furthest. */
+    .deck {
+      view-timeline: --deck block;
+    }
+    .deck > li > a {
+      animation: deck-back linear both;
+      animation-timeline: --deck;
+      animation-range: exit-crossing calc(var(--i) / var(--n) * 100%) exit-crossing 100%;
+    }
+    /* The marker is drawn as you reach the word. */
+    .hl {
+      background: linear-gradient(var(--color-pop), var(--color-pop)) no-repeat 0 0 / 100% 100%;
+      animation: hl-draw linear both;
+      animation-timeline: view();
+      animation-range: entry 100% cover 34%;
+    }
+    /* Things land as they come in: cards, facts, numbers, skill stickers. */
+    .land,
+    .project .chunky-w:not(.spin-note),
+    .spin li > .t-name {
+      animation: land-in var(--ease-out-expo) both;
+      animation-timeline: view();
+      animation-range: entry 0% cover 24%;
+    }
+    .land-sticker {
+      animation: sticker-in linear both;
+      animation-timeline: view();
+      animation-range: entry 0% cover 16%;
+    }
+    /* Screens settle into their frame. */
+    .project figure img {
+      animation: frame-settle linear both;
+      animation-timeline: view();
+      animation-range: entry 0% cover 50%;
+    }
+  }
+}
+@keyframes curtain-away {
+  to {
+    transform: translate3d(0, 24svh, 0);
+  }
+}
+@keyframes deck-back {
+  to {
+    transform: scale(calc(1 - (var(--n) - 1 - var(--i)) * 0.028));
+  }
+}
+@keyframes hl-draw {
+  from {
+    background-size: 0% 100%;
+    color: inherit;
+  }
+}
+@keyframes land-in {
+  from {
+    translate: 0 4.5rem;
+  }
+}
+@keyframes sticker-in {
+  from {
+    scale: 0.55;
+    rotate: -16deg;
+  }
+}
+@keyframes frame-settle {
+  from {
+    transform: scale(1.14);
   }
 }

@@ -77,13 +77,23 @@ export function Nav() {
   const [open, setOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const toggle = useRef<HTMLButtonElement>(null);
+  const bar = useRef<HTMLElement>(null);
   const jumpKey = useJumpKey();
 
   useEffect(() => {
     let raf = 0;
+    let from = window.scrollY;
+    bar.current?.removeAttribute("data-away");
     const read = () => {
       raf = 0;
-      setScrolled(window.scrollY > 24);
+      const y = window.scrollY;
+      setScrolled(y > 24);
+      // Away on the way down, back on the way up (globals.css uses it on phones only). The few
+      // pixels of slack ignore a resting thumb and iOS's bounce.
+      if (y < 120) bar.current?.removeAttribute("data-away");
+      else if (y > from + 8) bar.current?.setAttribute("data-away", "");
+      else if (y < from - 8) bar.current?.removeAttribute("data-away");
+      if (Math.abs(y - from) > 8) from = y;
     };
     const onScroll = () => {
       if (!raf) raf = requestAnimationFrame(read);
@@ -100,7 +110,7 @@ export function Nav() {
 
   return (
     <>
-      <header className="nav" data-ground={open ? "dark" : ground} data-scrolled={scrolled && !open}>
+      <header ref={bar} className="nav" data-ground={open ? "dark" : ground} data-scrolled={scrolled && !open}>
         <PageLink href="/" className="nav-pill nav-pill--home" aria-label={`${site.name}, home`}>
           <span aria-hidden="true">suchindra</span>
           <span aria-hidden="true" className="nav-pill__dot" />

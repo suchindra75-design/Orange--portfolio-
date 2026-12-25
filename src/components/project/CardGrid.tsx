@@ -15,11 +15,11 @@ const TILT = [-1.6, 1.2, -1, 1.4, -1.3, 1];
  */
 export function CardGrid({ projects }: { projects: Project[] }) {
   return (
-    <Settle className="card-stage grid gap-x-7 gap-y-12 sm:grid-cols-2 lg:grid-cols-3">
+    <Settle style={{ ["--n" as string]: projects.length }} className="card-stage deck grid gap-x-7 gap-y-12 sm:grid-cols-2 lg:grid-cols-3">
       {projects.map((p, i) => {
         const w = worldFor(p.slug);
         return (
-          <li key={p.slug} style={{ ["--tilt" as string]: `${TILT[i % TILT.length]}deg` }} className="card-tilt">
+          <li key={p.slug} style={{ ["--tilt" as string]: `${TILT[i % TILT.length]}deg`, ["--i" as string]: i }} className="card-tilt">
             <ProjectLink href={`/projects/${p.slug}`} className="chunky group block overflow-hidden">
               <ViewTransition name={`visual-${p.slug}`} share="morph" default="none">
                 <div className="relative aspect-[16/10] overflow-hidden border-b-2 border-ink" style={{ background: p.world.bg }}>

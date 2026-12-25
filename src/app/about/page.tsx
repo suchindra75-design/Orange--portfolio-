@@ -44,7 +44,7 @@ function Eyebrow({ n, children, tone = "light" }: { n: string; children: ReactNo
 
 const H2 = "t-name mt-6 max-w-[18ch] text-[clamp(2.4rem,5vw,4.6rem)] leading-[0.98] tracking-[-0.04em]";
 /** Each section after the hero is a sheet laid over the one before (as on the home page). */
-const SHEET = "section relative -mt-10 rounded-t-[40px]";
+const SHEET = "curtain section relative -mt-10 rounded-t-[40px]";
 
 /** ABOUT (bold colour): the name and the badge on orange, then sheets of cream, ink, orange and cream. */
 export default function AboutPage() {
@@ -110,7 +110,7 @@ export default function AboutPage() {
         </h2>
         <ol className="mt-12 grid">
           {experience.map((r) => (
-            <li key={r.company} className="grid gap-5 border-t-2 border-cream/15 py-10 md:grid-cols-12">
+            <li key={r.company} className="land grid gap-5 border-t-2 border-cream/15 py-10 md:grid-cols-12">
               <div className="md:col-span-5">
                 <h3 className="t-name text-[clamp(1.9rem,3.2vw,2.9rem)] leading-[0.95] tracking-[-0.04em]">{r.company}</h3>
                 <p className="t-label mt-4 flex flex-wrap items-center gap-x-3 gap-y-2 text-cream/65">
@@ -157,7 +157,7 @@ export default function AboutPage() {
                 <ul className="mt-6 grid gap-5">
                   {parts.map((b, i) => (
                     <li key={b.part}>
-                      <p className="sticker px-3 py-1.5 text-[1rem] leading-tight tracking-[-0.01em] shadow-[0_4px_0_var(--color-ink)]" style={{ rotate: `${[-2, 1.5, -1, 2][i % 4]}deg` }}>
+                      <p className="land-sticker sticker px-3 py-1.5 text-[1rem] leading-tight tracking-[-0.01em] shadow-[0_4px_0_var(--color-ink)]" style={{ rotate: `${[-2, 1.5, -1, 2][i % 4]}deg` }}>
                         {b.part}
                       </p>
                       <p className="mt-2 pl-1 font-mono text-[0.74rem] leading-snug text-ink/80">{b.usedIn}</p>

@@ -223,3 +223,18 @@ The owner found the phone home "not the laptop experience": phones got the flat 
 - Landscape phones (under 500 px tall), weaker phones and Save-Data keep the card tray; the console says why.
 - Screen textures are uploaded while idle after the scene compiles, not on the frame each object first appears.
 - Measured on a production build at 4× CPU throttle, 390 × 844: median and p95 frame 16.7–16.8 ms; the few slow frames are the scene loading and the tour's first card (the same moments the laptop has).
+
+## Phones, alive (25 Dec 2026)
+
+The owner found the phone site static and not premium. A walk of the live site at 390 px showed why: outside the bench, almost every screen had nothing moving, the nav pills sat over the text all the time, and phones got plain lists where the laptop had its best moments. These rules hold for phones held upright (max-width 767, at least 560 tall) with motion allowed; everything lives in one block at the end of `globals.css`. Wider screens and reduced motion are unchanged.
+
+- **Nav:** slides away on the way down, back on the way up (`data-away`, set in `Nav.tsx`); it stays for keyboard focus and the open menu.
+- **Sheets:** each home and About section has the 40px rounded top (`.sheet-m`) and overtakes the one before it, which lags a little (`.curtain`).
+- **/projects is a pile** (`.deck`): every card pins, the next lands on it, older ones sink back. Cards share one height, with status and Open at the foot.
+- **The spin's `deck` mode:** the 3D object holds at the top, turning once, while the five answers are dealt over each other below. `--obj` and `--note` size the two halves; both release together at the end.
+- **How I build:** one held screen (290svh); the six words glide sideways in giant type with a pause on each, along the line of light. The word in focus fills in cream. Outlines are painted stroke-then-fill, because this variable font's overlapping contours show otherwise.
+- **Hero stickers can be thrown** (`home/useStickerPlay.ts`): sideways grabs drag them (vertical swipes still scroll), a flick carries on for a moment, then they spring home; he watches the one you hold. On arrival he looks at each sticker once, then at you. This fetches his direction frames (about 680 KB) 2 s after the hero mounts, never on Save-Data or below 4G.
+- **Finishing:** the marker draws itself behind a word, cards and facts land, skill stickers slap on, screens settle into their frames.
+- **How it moves:** CSS view timelines, so the depth effects run on the compositor. A browser without them keeps the same layouts (sticky needs no timeline). Nothing fades reading text.
+- **Touch basics, every screen size:** no grey tap flash, no double-tap wait on controls, labels don't select on a long press, and nav and sticker hover states only where there is a real pointer.
+- **Measured** (production build, 390 x 844, 4x CPU throttle) on /projects, a project page, home below the bench and About: median and p95 frame 16.7 to 16.8 ms, CLS 0, no repeatable difference from the version before.

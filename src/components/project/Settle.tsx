@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, type ReactNode } from "react";
+import { useRef, type CSSProperties, type ReactNode } from "react";
 import { gsap, MOTION, ScrollTrigger, useGSAP } from "@/lib/gsap";
 import { prefersReducedMotion } from "@/lib/hooks";
 
@@ -13,7 +13,7 @@ import { prefersReducedMotion } from "@/lib/hooks";
  * Moves only `transform`; the resting tilt and the hover lift live on the CSS `rotate`/`translate`
  * properties (.card-tilt), so the two never fight.
  */
-export function Settle({ children, className }: { children: ReactNode; className?: string }) {
+export function Settle({ children, className, style }: { children: ReactNode; className?: string; style?: CSSProperties }) {
   const ref = useRef<HTMLUListElement>(null);
 
   useGSAP(
@@ -38,7 +38,7 @@ export function Settle({ children, className }: { children: ReactNode; className
   );
 
   return (
-    <ul ref={ref} className={className}>
+    <ul ref={ref} className={className} style={style}>
       {children}
     </ul>
   );

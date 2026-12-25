@@ -16,16 +16,19 @@ const SpinCanvas = dynamic(() => import("./SpinCanvas"), { ssr: false });
  * stay. Every line is the project's own data (`project.eight`, `project.status`): nothing new.
  *
  *   pin    wide screens with WebGL: the stage holds still (CSS sticky) while the object turns.
- *   turn   narrower screens with WebGL: the object turns as it passes, the answers are cards below.
+ *   deck   phones held upright with WebGL: the object holds at the top of the screen, turning,
+ *          while the answers are dealt over each other below it (CSS sticky).
+ *   turn   other narrower screens with WebGL: the object turns as it passes, the answers are cards below.
  *   still  everyone else (reduced motion, Save-Data, no WebGL, before hydration): the bench's still
  *          of the object above the cards. Nothing moves.
  */
 
-type Mode = "still" | "turn" | "pin";
+type Mode = "still" | "turn" | "deck" | "pin";
 
 const noSubscribe = () => () => {};
 function readMode(): Mode {
   if (window.matchMedia("(prefers-reduced-motion: reduce)").matches || !webglCapable().ok) return "still";
+  if (window.matchMedia("(max-width: 767px) and (min-height: 560px) and (orientation: portrait)").matches) return "deck";
   return window.matchMedia("(min-width: 1024px) and (min-height: 640px)").matches ? "pin" : "turn";
 }
 
@@ -82,7 +85,9 @@ export function Spin({ project }: { project: Project }) {
         scrollTrigger:
           mode === "pin"
             ? { trigger: track.current, start: "top top", end: "bottom bottom", scrub: MOTION.scrub }
-            : { trigger: object.current, start: "top bottom", end: "bottom top", scrub: MOTION.scrub },
+            : mode === "deck"
+              ? { trigger: track.current, start: "top 75%", end: "bottom bottom", scrub: MOTION.scrub }
+              : { trigger: object.current, start: "top bottom", end: "bottom top", scrub: MOTION.scrub },
         onUpdate() {
           const p = turn.p;
           draw.current();
@@ -126,7 +131,7 @@ export function Spin({ project }: { project: Project }) {
           </div>
           <dl className="spin-notes">
             {answers.map(([k, v], i) => (
-              <div key={k} data-note={i} className="spin-note chunky-w p-6 md:p-7">
+              <div key={k} data-note={i} style={{ ["--i" as string]: i, ["--tilt" as string]: `${TILT[i]}deg` }} className="spin-note chunky-w p-6 md:p-7">
                 <dt className="t-label text-[var(--w-muted)]">{k}</dt>
                 <dd className="mt-3 text-[0.98rem] leading-[1.5]">{v}</dd>
               </div>
