@@ -407,8 +407,14 @@ body {
       0 0 0 2px var(--color-ink),
       12px 12px 0 2px var(--color-ink);
   }
-  .hero-card .hero-character {
-    border-radius: 24px;
+  /* He stands in the card but isn't held by its top edge: clipped at the sides and foot only. */
+  .hero-cut {
+    --edge: clamp(7px, 0.75vw, 11px);
+    clip-path: inset(-20% var(--edge) var(--edge) round 0 0 25px 25px);
+  }
+  /* Once the canvas has a frame up, the still behind it goes (both are cut out). */
+  .hero-character[data-live] .hero-still {
+    visibility: hidden;
   }
 }
 @keyframes caret-blink {
@@ -1923,7 +1929,7 @@ html[data-nogl] .spiral-alt {
 
   /* 4 · Project pages: the object holds at the top, turning, while its answers are dealt below. */
   .spin[data-spin="deck"] {
-    --obj: min(84vw, 40svh);
+    --obj: min(78vw, 38svh);
     --note: 13rem;
   }
   .spin[data-spin="deck"] .spin-object {

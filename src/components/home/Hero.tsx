@@ -6,6 +6,7 @@ import { gsap, MOTION, useGSAP } from "@/lib/gsap";
 import { prefersReducedMotion } from "@/lib/hooks";
 import { scrollToTarget } from "@/lib/scroll";
 import { site } from "@/content/site";
+import { character } from "@/content/character";
 import { HeroCharacter } from "./HeroCharacter";
 import { Bench, craneEnd, useBenchMode } from "./Bench";
 import { heroIntro } from "@/lib/bench";
@@ -80,6 +81,7 @@ export function Hero() {
       // Done inside 1.2 s (DESIGN.md §4): name, then card, then stickers and the line.
       tl.from("[data-letter]", { yPercent: 110, duration: 0.65, stagger: 0.04 }, 0.1)
         .from(fig.current, { yPercent: 18, scale: 0.92, autoAlpha: 0, duration: 0.75, ease: "back.out(1.3)" }, 0.3)
+        .from(".hero-character", { yPercent: 24, duration: 0.8, ease: "back.out(1.7)" }, 0.42)
         .from("[data-sticker]", { scale: 0.4, autoAlpha: 0, duration: 0.45, stagger: 0.07 }, 0.6)
         .from("[data-lead]", { y: 20, autoAlpha: 0, duration: 0.5, ease: "expo.out" }, 0.65);
       heroIntro.tl = tl;
@@ -151,7 +153,9 @@ export function Hero() {
           On the bench, the wrapper is moved by the crane so the card stands on the bench's front edge. */}
       <div ref={card} className="pointer-events-none absolute inset-0 z-[3]">
       <div ref={fig} data-sense="off" className="pointer-events-auto absolute bottom-[-5%] left-1/2 aspect-[3/4] h-[min(60svh,118vw)] -translate-x-1/2 rotate-[-2deg] md:aspect-[4/5] md:h-[min(68svh,52vw)] md:portrait:aspect-[3/4] md:portrait:h-[min(60svh,70vw)]">
-        <div className="hero-card h-full w-full">
+        {/* The card is a little shorter than he is: he's cut out, so his hair breaks its top edge. */}
+        <div aria-hidden="true" className="hero-card absolute inset-x-0 bottom-0 top-[15%]" style={{ background: `radial-gradient(80% 70% at 50% 40%, ${character.bg.mid}, ${character.bg.edge})` }} />
+        <div className="hero-cut absolute inset-0">
           <HeroCharacter alt={`${site.name} as an animated cartoon character`} />
         </div>
         <svg aria-hidden="true" viewBox="0 0 100 100" preserveAspectRatio="none" className="sense-lines absolute left-1/2 top-[10%] h-[30%] w-[74%] -translate-x-1/2 overflow-visible">

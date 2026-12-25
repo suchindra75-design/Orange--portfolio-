@@ -29,8 +29,24 @@ import { CREAM, INK } from "./toon";
  * Units are free: build.ts scales every object to the same footprint and height on its coaster.
  */
 
-export type Part = { geo: THREE.BufferGeometry; color: string; at?: [number, number, number]; rot?: [number, number, number]; line?: boolean };
-export type Screen = { w: number; h: number; at: [number, number, number]; rot?: [number, number, number]; src: string | (() => HTMLCanvasElement) };
+/**
+ * What a part does while its object is performing (build.ts, `perform`). The object at rest (stills,
+ * the lab, reduced motion) is drawn exactly as modelled. Each move shows what the real project does.
+ *   spin    turns about its own axis                       (the wind turbine, a turntable, RAYA's rings)
+ *   pulse   breathes in size                               (RAYA's voice, the bulb's light)
+ *   blink   an LED: on, off, on
+ *   ripple  comes and goes in turn, like a signal          (a sensor sending)
+ *   travel  one bead moving along a path                   (current in a wire, a message on the air)
+ */
+export type Act =
+  | { do: "spin"; axis: [number, number, number]; speed: number }
+  | { do: "pulse"; amount: number; speed: number; phase?: number }
+  | { do: "blink"; speed: number; phase?: number }
+  | { do: "ripple"; speed: number; phase: number }
+  | { do: "travel"; path: [number, number, number][]; speed: number; phase: number };
+export type Part = { geo: THREE.BufferGeometry; color: string; at?: [number, number, number]; rot?: [number, number, number]; line?: boolean; act?: Act };
+/** `play` redraws a drawn screen while its object performs (t in seconds): waves run, a recording replays. */
+export type Screen = { w: number; h: number; at: [number, number, number]; rot?: [number, number, number]; src: string | (() => HTMLCanvasElement); play?: (g: CanvasRenderingContext2D, w: number, h: number, t: number) => void };
 export type ObjectSpec = { parts: Part[]; screens: Screen[]; foot: [number, number]; height: number };
 
 type V3 = [number, number, number];
@@ -66,15 +82,18 @@ const range = (n: number, from: number, step: number) => Array.from({ length: n 
 
 /** A real screenshot, through Next's image optimiser (small WebP, cached). Quality must be 75:
  *  production only serves the configured qualities, and anything else is a 400. */
-const shot = (src: string) => `/_next/image?url=${encodeURIComponent(src)}&w=640&q=75`;
+const shot = (src: string) => `/_next/image?url=${encodeURIComponent(src)}&w=1080&q=75`;
 
 /** A small drawn label for a screen or a sign. */
 function label(w: number, h: number, draw: (g: CanvasRenderingContext2D, w: number, h: number) => void) {
   return () => {
+    // Drawn at twice the size, so small type stays sharp when the camera comes close.
     const c = document.createElement("canvas");
-    c.width = w;
-    c.height = h;
-    draw(c.getContext("2d")!, w, h);
+    c.width = w * 2;
+    c.height = h * 2;
+    const g = c.getContext("2d")!;
+    g.scale(2, 2);
+    draw(g, w, h);
     return c;
   };
 }
@@ -82,7 +101,7 @@ const SANS = "ui-sans-serif, system-ui, -apple-system, 'Helvetica Neue', Arial, 
 const MONO = "ui-monospace, 'SF Mono', Menlo, monospace";
 
 /** INFINOS Telemetry's screen: its recorded readings (Field 1 and Field 2), plotted in its own colours. */
-function plot(g: CanvasRenderingContext2D, w: number, h: number, pad: number, lw: number, title: string | null) {
+function plot(g: CanvasRenderingContext2D, w: number, h: number, pad: number, lw: number, title: string | null, upTo = 1) {
   g.fillStyle = "#120A0F";
   g.fillRect(0, 0, w, h);
   const rows = recorded.rows as [number, number, number][];
@@ -103,7 +122,7 @@ function plot(g: CanvasRenderingContext2D, w: number, h: number, pad: number, lw
     g.lineWidth = lw;
     g.lineJoin = "round";
     g.beginPath();
-    rows.forEach((r, i) => (i ? g.lineTo(x(r[0]), y(r[k])) : g.moveTo(x(r[0]), y(r[k]))));
+    rows.slice(0, Math.max(2, Math.ceil(rows.length * upTo))).forEach((r, i) => (i ? g.lineTo(x(r[0]), y(r[k])) : g.moveTo(x(r[0]), y(r[k]))));
     g.stroke();
   });
   if (title) {
@@ -111,6 +130,27 @@ function plot(g: CanvasRenderingContext2D, w: number, h: number, pad: number, lw
     g.font = `600 ${Math.round(pad * 0.9)}px ${MONO}`;
     g.fillText(title, pad, pad * 1.45);
   }
+}
+
+/** Brain Matrix's little screen: four drawn traces, running right to left as `t` (seconds) passes. */
+function eeg(g: CanvasRenderingContext2D, w: number, h: number, time: number) {
+  g.fillStyle = "#16100F";
+  g.fillRect(0, 0, w, h);
+  ["#F2E9DD", "#5FB8A0", "#C9566A", "#E3BE62"].forEach((col, k) => {
+    g.strokeStyle = col;
+    g.lineWidth = 3;
+    g.lineJoin = "round";
+    g.beginPath();
+    for (let x = 0; x <= w - 24; x += 4) {
+      const at = x + time * 62;
+      const t = at / 24;
+      const spike = k === 2 && at % 330 > 220 && at % 330 < 250 ? -22 : 0;
+      const y = 44 + k * 54 + Math.sin(t * (1.3 + k * 0.4) + k) * 9 + Math.sin(t * 4.1 + k * 2) * 5 + spike;
+      if (x) g.lineTo(12 + x, y);
+      else g.moveTo(12, y);
+    }
+    g.stroke();
+  });
 }
 
 /* ───────────────────────── the objects ───────────────────────── */
@@ -139,9 +179,9 @@ export const OBJECTS: Record<ProjectSlug, () => ObjectSpec> = {
         // RAYA's voice: a base, the orb, two rings
         { geo: cyl(0.3, 0.34, 0.1), color: SILVER, at: [1.55, 0.05, 0.35] },
         { geo: torus(0.24, 0.025), color: "glow:#FFB26B", at: [1.55, 0.105, 0.35], rot: [Math.PI / 2, 0, 0], line: false },
-        { geo: sph(0.24), color: "glow:#FFC98E", at: [1.55, 0.62, 0.35] },
-        { geo: torus(0.4, 0.022), color: "#FFB26B", at: [1.55, 0.62, 0.35], rot: [1.25, 0.3, 0], line: false },
-        { geo: torus(0.36, 0.018), color: CREAM, at: [1.55, 0.62, 0.35], rot: [1.9, -0.5, 0.4], line: false },
+        { geo: sph(0.24, 40, 28), color: "glow:#FFC98E", at: [1.55, 0.62, 0.35], act: { do: "pulse", amount: 0.13, speed: 1.15 } },
+        { geo: torus(0.4, 0.022), color: "#FFB26B", at: [1.55, 0.62, 0.35], rot: [1.25, 0.3, 0], line: false, act: { do: "spin", axis: [1, 0.35, 0], speed: 1.1 } },
+        { geo: torus(0.36, 0.018), color: CREAM, at: [1.55, 0.62, 0.35], rot: [1.9, -0.5, 0.4], line: false, act: { do: "spin", axis: [0.3, 1, 0], speed: -1.5 } },
       ],
       screens: [{ w: 2.0, h: 1.24, at: along(0.75, 0.052), rot: [lid, 0, 0], src: shot("/work/raya.jpg") }],
       foot: [3.0, 1.6],
@@ -153,6 +193,7 @@ export const OBJECTS: Record<ProjectSlug, () => ObjectSpec> = {
   // bulb on, and a speech bubble with the spoken line that did it.
   "esp32-home-automation": () => {
     const PCB = "#2F7F6C";
+    const ESP_PATH: V3[] = [[-0.2, 0.2, 0.0], [0.0, 0.45, -0.1], [0.3, 0.33, -0.3], [0.5, 0.3, -0.36], [0.93, 0.2, -0.35], [1.15, 0.1, -0.3], [1.32, 0.09, -0.1], [1.45, 0.13, 0.05]];
     const pins = (z: number): V3[] => range(15, -0.63, 0.09).map((x) => [x, 0, z]);
     return {
       parts: [
@@ -167,7 +208,7 @@ export const OBJECTS: Record<ProjectSlug, () => ObjectSpec> = {
         { geo: rbox(0.16, 0.07, 0.2, 0.02), color: "#C9C5BE", at: [0.24, 0.095, 0.3], line: false },
         { geo: many(() => cyl(0.04, 0.04, 0.04, 14), [[0, 0, -0.14], [0, 0, 0.14]]), color: "#1E1A18", at: [-0.2, 0.08, 0.3], line: false },
         { geo: rbox(0.1, 0.03, 0.06, 0.01), color: "glow:#FF5A3C", at: [-0.42, 0.075, 0.3], line: false },
-        { geo: rbox(0.1, 0.03, 0.06, 0.01), color: "glow:#7BE0B8", at: [-0.42, 0.075, 0.42], line: false },
+        { geo: rbox(0.1, 0.03, 0.06, 0.01), color: "glow:#7BE0B8", at: [-0.42, 0.075, 0.42], line: false, act: { do: "blink", speed: 1.4 } },
         // the relay module
         { geo: rbox(0.6, 0.05, 0.5, 0.02), color: "#2A5C9A", at: [0.62, 0.025, -0.35] },
         { geo: rbox(0.34, 0.3, 0.3, 0.03), color: "#3D74BA", at: [0.56, 0.2, -0.38] },
@@ -193,7 +234,10 @@ export const OBJECTS: Record<ProjectSlug, () => ObjectSpec> = {
           color: "glow:#FFD86B",
           at: [1.45, 0.68, 0.12],
           line: false,
+          act: { do: "pulse", amount: 0.16, speed: 1.6 },
         },
+        // the command on its way: board → relay → lamp
+        ...[0, 0.5].map((phase): Part => ({ geo: sph(0.035, 12, 10), color: "glow:#7BE0B8", line: false, act: { do: "travel", path: ESP_PATH, speed: 0.55, phase } })),
         // the speech bubble
         { geo: rbox(1.1, 0.46, 0.05, 0.12), color: CREAM, at: [-0.6, 1.12, -0.5] },
         { geo: new THREE.ConeGeometry(0.1, 0.22, 3).rotateZ(Math.PI * 0.85), color: CREAM, at: [-0.35, 0.86, -0.5] },
@@ -295,28 +339,29 @@ export const OBJECTS: Record<ProjectSlug, () => ObjectSpec> = {
         { geo: cyl(0.022, 0.04, 1.36, 14), color: "#D8D4CC", at: [0, 0.68, -0.88] },
         { geo: rbox(0.12, 0.09, 0.2, 0.03), color: "#D8D4CC", at: [0, 1.36, -0.88] },
         { geo: sph(0.045, 14, 10), color: GOLD, at: HUB },
-        ...[0, 1, 2].map((k): Part => ({ geo: blade(), color: "#F4EFE6", at: HUB, rot: [0, 0, 0.3 + (k * Math.PI * 2) / 3] })),
+        { geo: mergeGeometries([0, 1, 2].map((k) => blade().rotateZ(0.3 + (k * Math.PI * 2) / 3)))!, color: "#F4EFE6", at: HUB, act: { do: "spin", axis: [0, 0, 1], speed: 2.6 } },
         // the converter on the sharing link, the cables, and the energy flowing A → B
         { geo: rbox(0.42, 0.18, 0.26, 0.04), color: "#2A2228", at: [0, 0.09, -0.52] },
         { geo: rbox(0.14, 0.022, 0.012, 0.004), color: "glow:#FFB26B", at: [0, 0.13, -0.386], line: false },
         { geo: tube(linkA, 0.018), color: CABLE, line: false },
         { geo: tube(linkB, 0.018), color: CABLE, line: false },
-        { geo: many(() => sph(0.026, 10, 8), [...flow(linkA, 3), ...flow(linkB, 3)]), color: "glow:#FFB26B", line: false },
+        ...[linkA, linkB].flatMap((pts, s) => [0, 1, 2].map((k): Part => ({ geo: sph(0.028, 14, 10), color: "glow:#FFB26B", line: false, act: { do: "travel", path: flow(pts, 8), speed: 0.42, phase: (k + 0.5) / 3 + s * 0.16 } }))),
         // ESP-NOW
-        { geo: many(() => sph(0.02, 10, 8), arc), color: "glow:#9BF0D2", line: false },
+        { geo: many(() => sph(0.018, 10, 8), arc), color: "glow:#9BF0D2", line: false },
+        ...[0, 0.5].map((phase): Part => ({ geo: sph(0.036, 14, 10), color: "glow:#D6FFEF", line: false, act: { do: "travel", path: phase ? arc : [...arc].reverse(), speed: 0.4, phase } })),
         ...[0.1, 0.18].flatMap((r): Part[] => [A, B].map((x) => ({ geo: torus(r, 0.012, Math.PI / 2, 16), color: "glow:#9BF0D2", at: [x + (x < 0 ? 0.22 : -0.22), 0.98, 0.2] as V3, rot: [0, 0, x < 0 ? -Math.PI / 4 : (Math.PI * 3) / 4] as V3, line: false }))),
         // the speed breaker, its piezo discs and the LED that lights when they generate
         { geo: many(() => cyl(0.075, 0.075, 0.13, 20).rotateZ(Math.PI / 2), range(4, -0.7, 0.26).map((x): V3 => [x, 0, 0])), color: GOLD, at: [0, 0, 0.72] },
         { geo: many(() => cyl(0.0755, 0.0755, 0.13, 20).rotateZ(Math.PI / 2), range(4, -0.57, 0.26).map((x): V3 => [x, 0, 0])), color: "#1E1A18", at: [0, 0, 0.72] },
         { geo: many(() => cyl(0.045, 0.045, 0.012, 18), range(4, -0.6, 0.22).map((x): V3 => [x, 0.006, 0])), color: "#E3BE62", at: [0, 0, 0.87], line: false },
         { geo: tube([[-0.62, 0.012, 0.87], [-0.8, 0.012, 0.85], [-0.92, 0.02, 0.8]], 0.008), color: CABLE, line: false },
-        { geo: sph(0.035, 12, 10), color: "glow:#FF5A3C", at: [-0.94, 0.035, 0.79], line: false },
+        { geo: sph(0.035, 12, 10), color: "glow:#FF5A3C", at: [-0.94, 0.035, 0.79], line: false, act: { do: "blink", speed: 0.9 } },
         // the car on Station B's cable
         { geo: rbox(0.82, 0.17, 0.4, 0.07), color: "#EFE8DE", at: [0.15, 0.15, 0.3] },
         { geo: rbox(0.46, 0.15, 0.36, 0.07), color: "#2B3236", at: [0.11, 0.29, 0.3] },
         { geo: rbox(0.42, 0.035, 0.37, 0.014), color: "#EFE8DE", at: [0.11, 0.38, 0.3] },
         { geo: many(() => cyl(0.08, 0.08, 0.06, 20).rotateX(Math.PI / 2), [[-0.13, 0, -0.18], [-0.13, 0, 0.18], [0.43, 0, -0.18], [0.43, 0, 0.18]]), color: "#1E1A18", at: [0, 0.08, 0.3], line: false },
-        { geo: rbox(0.03, 0.04, 0.06, 0.01), color: "glow:#7BE0B8", at: [0.56, 0.2, 0.2], line: false },
+        { geo: rbox(0.03, 0.04, 0.06, 0.01), color: "glow:#7BE0B8", at: [0.56, 0.2, 0.2], line: false, act: { do: "blink", speed: 1.3, phase: 0.5 } },
         { geo: tube([[B - 0.25, 0.48, Z + 0.02], [B - 0.32, 0.2, 0.05], [0.75, 0.12, 0.14], [0.58, 0.2, 0.2]], 0.02), color: CABLE, line: false },
       ],
       screens: [A, B].map((x): Screen => {
@@ -372,6 +417,8 @@ export const OBJECTS: Record<ProjectSlug, () => ObjectSpec> = {
         { geo: tube([[-0.36, 1.08, -0.2], [-0.3, 1.42, -0.2], [0, 1.52, -0.2], [0.3, 1.42, -0.2], [0.36, 1.08, -0.2]], 0.05), color: "#2A1A18" },
         { geo: rbox(0.06, 0.24, 0.2, 0.02), color: "#2A1A18", at: [-0.83, 0.7, 0], line: false },
         { geo: rbox(0.06, 0.24, 0.2, 0.02), color: "#2A1A18", at: [0.83, 0.7, 0], line: false },
+        // the display's own light
+        { geo: sph(0.022, 12, 10), color: "glow:#7BE0C4", at: [0.36, 0.56, 0.61], line: false, act: { do: "blink", speed: 0.8 } },
         // a sample vial lying beside it, in the second zone's teal
         { geo: cyl(0.07, 0.07, 0.42, 16).rotateZ(Math.PI / 2), color: "#BFE6DA", at: [1.25, 0.07, 0.45] },
         { geo: cyl(0.085, 0.085, 0.12, 16).rotateZ(Math.PI / 2), color: "#5FB8A0", at: [1.5, 0.085, 0.45] },
@@ -419,10 +466,10 @@ export const OBJECTS: Record<ProjectSlug, () => ObjectSpec> = {
         { geo: torus(0.2, 0.02), color: "glow:#9BF0D2", at: [-1.2, 0.165, 0.42], rot: [Math.PI / 2, 0, 0], line: false },
         { geo: cyl(0.02, 0.02, 0.34, 8), color: "#2A2228", at: [-1.05, 0.32, 0.36], line: false },
         { geo: sph(0.04, 10, 8), color: "glow:#FFB26B", at: [-1.05, 0.5, 0.36], line: false },
-        ...[0.16, 0.27, 0.38].map((r): Part => ({ geo: torus(r, 0.016, Math.PI / 2, 20), color: "glow:#9BF0D2", at: [-1.05, 0.5, 0.36], rot: [0, 0, Math.PI / 4], line: false })),
+        ...[0.16, 0.27, 0.38].map((r): Part => ({ geo: torus(r, 0.016, Math.PI / 2, 20), color: "glow:#9BF0D2", at: [-1.05, 0.5, 0.36], rot: [0, 0, Math.PI / 4], line: false, act: { do: "ripple", speed: 0.9, phase: -(r - 0.16) * 1.3 } })),
       ],
       screens: [
-        { w: 1.76, h: 1.06, at: face(MON, MON_R, 0.045), rot: MON_R, src: label(640, 384, (g, w, h) => plot(g, w, h, 30, 6, "RECORDED DATA · REPLAYED")) },
+        { w: 1.76, h: 1.06, at: face(MON, MON_R, 0.045), rot: MON_R, src: label(640, 384, (g, w, h) => plot(g, w, h, 30, 6, "RECORDED DATA · REPLAYED")), play: (g, w, h, t) => plot(g, w, h, 30, 6, "RECORDED DATA · REPLAYED", Math.min(1, (t % 9) / 7)) },
         {
           w: 0.42,
           h: 0.84,
@@ -483,7 +530,8 @@ export const OBJECTS: Record<ProjectSlug, () => ObjectSpec> = {
         { geo: tube([[0.42, HY + 0.98, -0.2], [0.62, HY + 0.6, -0.42], [0.85, 0.3, -0.45], [1.05, 0.14, -0.3]], 0.018), color: INK, line: false },
         { geo: tube([[0.3, HY + 0.98, -0.36], [0.55, HY + 0.5, -0.55], [0.9, 0.25, -0.55], [1.12, 0.14, -0.38]], 0.018), color: BAND, line: false },
         { geo: rbox(0.56, 0.22, 0.4, 0.05), color: "#2A2228", at: [1.18, 0.11, -0.3] },
-        { geo: many(() => rbox(0.05, 0.03, 0.03, 0.01, 1), [[-0.12, 0, 0], [0, 0, 0], [0.12, 0, 0]]), color: "glow:#9BF0D2", at: [1.18, 0.16, -0.095], line: false },
+        ...[-0.12, 0, 0.12].map((x, k): Part => ({ geo: rbox(0.05, 0.03, 0.03, 0.01, 1), color: "glow:#9BF0D2", at: [1.18 + x, 0.16, -0.095], line: false, act: { do: "blink", speed: 1.6, phase: k / 3 } })),
+        ...[0, 0.5].map((phase): Part => ({ geo: sph(0.032, 12, 10), color: "glow:#9BF0D2", line: false, act: { do: "travel", path: [[0.42, HY + 1.0, -0.2], [0.62, HY + 0.62, -0.42], [0.85, 0.32, -0.45], [1.05, 0.16, -0.3]], speed: 0.6, phase } })),
         // the little screen of waves, propped up in front
         { geo: rbox(0.78, 0.5, 0.05, 0.04), color: "#2A2228", at: TAB, rot: TAB_R },
         { geo: rbox(0.5, 0.06, 0.24, 0.02), color: TEAL, at: [1.05, 0.03, 0.56], rot: [0, -0.3, 0] },
@@ -494,24 +542,8 @@ export const OBJECTS: Record<ProjectSlug, () => ObjectSpec> = {
           h: 0.42,
           at: face(TAB, TAB_R, 0.03),
           rot: TAB_R,
-          src: label(420, 252, (g, w, h) => {
-            g.fillStyle = "#16100F";
-            g.fillRect(0, 0, w, h);
-            const cols = ["#F2E9DD", "#5FB8A0", "#C9566A", "#E3BE62"];
-            cols.forEach((col, k) => {
-              g.strokeStyle = col;
-              g.lineWidth = 3;
-              g.beginPath();
-              for (let x = 0; x <= w - 24; x += 4) {
-                const t = x / 24;
-                const v = Math.sin(t * (1.3 + k * 0.4) + k) * 9 + Math.sin(t * 4.1 + k * 2) * 5 + (k === 2 && x > 220 && x < 250 ? -22 : 0);
-                const y = 44 + k * 54 + v;
-                if (x) g.lineTo(12 + x, y);
-                else g.moveTo(12, y);
-              }
-              g.stroke();
-            });
-          }),
+          src: label(420, 252, (g, w, h) => eeg(g, w, h, 0)),
+          play: eeg,
         },
       ],
       foot: [2.3, 1.4],
@@ -541,7 +573,7 @@ export const OBJECTS: Record<ProjectSlug, () => ObjectSpec> = {
         { geo: cyl(0.2, 0.22, 0.14, 20), color: "#1A1216", at: [-1.25, 0.46, 0.3] },
         { geo: rbox(0.62, 0.04, 0.62, 0.01), color: "#1A1216", at: [-1.25, 0.55, 0.3], rot: [0, Math.PI / 4, 0] },
         { geo: tube([[-1.25, 0.58, 0.3], [-1.05, 0.58, 0.38], [-0.98, 0.42, 0.42], [-0.98, 0.3, 0.42]], 0.015), color: "#E3BE62", line: false },
-        { geo: cyl(0.035, 0.02, 0.12, 10), color: "#E3BE62", at: [-0.98, 0.25, 0.42], line: false },
+        { geo: cyl(0.035, 0.02, 0.12, 10), color: "#E3BE62", at: [-0.98, 0.25, 0.42], line: false, act: { do: "pulse", amount: 0.12, speed: 0.8 } },
         // the report card on the desk, and a pencil
         { geo: rbox(0.62, 0.012, 0.82, 0.005), color: "#FFFAF4", at: [1.25, 0.006, 0.5], rot: [0, -0.2, 0] },
         { geo: cyl(0.03, 0.03, 0.7, 6).rotateZ(Math.PI / 2), color: "#E3BE62", at: [1.25, 0.035, 0.98], rot: [0, -0.5, 0], line: false },
@@ -597,7 +629,7 @@ export const OBJECTS: Record<ProjectSlug, () => ObjectSpec> = {
         { geo: rbox(0.26, 0.14, 0.24, 0.04), color: BODY, at: [-1.2, 0.58, 0.18], rot: [0, 0.55, 0] },
         { geo: cyl(0.06, 0.06, 0.05, 14), color: AMBER, at: [-1.4, 0.56, 0.02], line: false },
         { geo: cyl(0.2, 0.2, 0.34, 28).rotateX(Math.PI / 2), color: "#3A3238", at: [-0.98, 0.3, 0.46], rot: [0, 0.55, 0] },
-        { geo: cyl(0.15, 0.15, 0.02, 28).rotateX(Math.PI / 2), color: "glow:#5FB8A0", at: [-0.89, 0.3, 0.6], rot: [0, 0.55, 0], line: false },
+        { geo: cyl(0.15, 0.15, 0.02, 28).rotateX(Math.PI / 2), color: "glow:#5FB8A0", at: [-0.89, 0.3, 0.6], rot: [0, 0.55, 0], line: false, act: { do: "pulse", amount: 0.18, speed: 0.7 } },
         { geo: torus(0.2, 0.02), color: AMBER, at: [-0.95, 0.3, 0.52], rot: [0, 0.55, 0], line: false },
         // the photos it took, fanned on the desk
         { geo: rbox(0.6, 0.012, 0.42, 0.005), color: "#FFFAF4", at: [-1.05, 0.006, -0.45], rot: [0, 0.35, 0] },
@@ -605,8 +637,8 @@ export const OBJECTS: Record<ProjectSlug, () => ObjectSpec> = {
         // the turntable and the model
         { geo: cyl(0.62, 0.66, 0.1, 40), color: CREAM, at: [0.75, 0.05, 0] },
         { geo: torus(0.6, 0.02, Math.PI * 2, 48), color: AMBER, at: [0.75, 0.1, 0], rot: [Math.PI / 2, 0, 0], line: false },
-        { geo: lathe([[0, 0], [0.26, 0], [0.32, 0.18], [0.22, 0.42], [0.16, 0.62], [0.22, 0.82], [0.3, 0.98], [0, 1.0]], 7), color: AMBER, at: [0.75, 0.1, 0] },
-        { geo: many(() => sph(0.028, 8, 6), cloud), color: "glow:#7BE0C4", at: [0.75, 0.1, 0], line: false },
+        { geo: lathe([[0, 0], [0.26, 0], [0.32, 0.18], [0.22, 0.42], [0.16, 0.62], [0.22, 0.82], [0.3, 0.98], [0, 1.0]], 7), color: AMBER, at: [0.75, 0.1, 0], act: { do: "spin", axis: [0, 1, 0], speed: 0.9 } },
+        { geo: many(() => sph(0.028, 8, 6), cloud), color: "glow:#7BE0C4", at: [0.75, 0.1, 0], line: false, act: { do: "spin", axis: [0, 1, 0], speed: -0.45 } },
       ],
       screens: [{ w: 0.54, h: 0.36, at: [-0.95, 0.027, -0.5], rot: [-Math.PI / 2, 0, 0.1], src: shot("/work/ai-3d-studio.jpg") }],
       foot: [2.6, 1.4],

@@ -1,5 +1,6 @@
 "use client";
 
+import { crispDpr } from "@/lib/crisp";
 import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
 import { REVEAL_REST, revealSrc } from "./frames";
@@ -68,7 +69,7 @@ export function Mini() {
     const pending = new Set<number>();
     let gen = 0;
     const size = () => {
-      const r = Math.min(window.devicePixelRatio || 1, 1.5);
+      const r = crispDpr(canvas.clientWidth, canvas.clientHeight, 900_000);
       const w = Math.max(1, Math.round(canvas.clientWidth * r));
       const h = Math.max(1, Math.round(canvas.clientHeight * r));
       if (canvas.width === w && canvas.height === h) return;

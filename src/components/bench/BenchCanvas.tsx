@@ -6,6 +6,7 @@ import { Canvas, advance, createPortal, useFrame, useThree, type RootState } fro
 import { gsap } from "@/lib/gsap";
 import { bench, tourFrame } from "@/lib/bench";
 import { projects, type ProjectSlug } from "@/content/projects";
+import { crispDpr } from "@/lib/crisp";
 import { BENCH } from "@/content/bench";
 import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeometry.js";
 import { buildObject, disposeObject } from "./build";
@@ -59,6 +60,9 @@ const STILL_SLUG = STILL && STILL !== "overview" ? (STILL as ProjectSlug) : null
 const STILL_VIEW: string | null = STILL ? new URLSearchParams(window.location.search).get("benchView") : null;
 const STILL_ZOOM = STILL ? Number(new URLSearchParams(window.location.search).get("benchZoom")) : 0;
 
+/** The objects perform (bench/build.ts) unless this is a still or the visitor prefers less motion. */
+const LIVELY = !STILL && typeof window !== "undefined" && !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
 /** The cursor, -1…1 across the hero, for the overview's small parallax. */
 const pointerN = { x: 0, y: 0 };
 
@@ -78,9 +82,12 @@ type Live = {
   dim: { value: number };
   screens: THREE.MeshBasicMaterial[];
   box: THREE.Box3;
-  s: { lift: number; liftV: number; back: number; dim: number };
+  perform: (dt: number, energy: number) => void;
+  s: { lift: number; liftV: number; back: number; dim: number; play: number };
 };
 
+/** What the key light's shadow has to cover: the table, and the objects standing on it. */
+const BENCH_AREA = [6.6, 2.4, 4.1] as const;
 /** Coasters never dim: only the objects on them step back while touring. */
 const COASTER_DIM = { value: 0 };
 
@@ -94,7 +101,7 @@ function BenchObject({ slug, onLive }: { slug: ProjectSlug; onLive: (o: Live) =>
   useEffect(() => () => disposeObject(built), [built]);
 
   useEffect(() => {
-    onLive({ slug, group: group.current!, lift: lift.current!, shadow: shadow.current!, dim: built.dim, screens: built.screens.map((x) => x.mat), box: built.box, s: { lift: 0, liftV: 0, back: 0, dim: 0 } });
+    onLive({ slug, group: group.current!, lift: lift.current!, shadow: shadow.current!, dim: built.dim, screens: built.screens.map((x) => x.mat), box: built.box, perform: built.perform, s: { lift: 0, liftV: 0, back: 0, dim: 0, play: 0 } });
   }, [built, onLive, slug]);
 
   const place = BENCH[slug];
@@ -333,6 +340,11 @@ function stepRig(camera: THREE.PerspectiveCamera, w: number, h: number, objects:
     const out = tour.w > 0.5 && current !== null && current !== o.slug ? 1 : 0;
     s.dim += (out * 0.32 - s.dim) * (1 - Math.exp(-dt * 7));
     if (Math.abs(s.liftV) > 1e-3 || Math.abs(s.lift - tl) > 1e-3 || Math.abs(s.dim - out * 0.32) > 1e-3) moving = true;
+    // Performing: the project in focus works at full pace, the rest idle along quietly at the overview.
+    if (LIVELY && p > 0.4) {
+      s.play += ((hot ? 1 : current ? 0 : 0.55) - s.play) * (1 - Math.exp(-dt * 3));
+      o.perform(dt, s.play);
+    }
     o.lift.position.y = 0.09 + s.lift + drop * drop * 1.1;
     o.lift.scale.setScalar(1 - drop * 0.45);
     o.group.scale.setScalar(1 - drop * 0.25);
@@ -473,6 +485,7 @@ export default function BenchCanvas({ hero, targets, onReady, onLost }: { hero: 
   const motions = useStickerMotions(specs);
   const canvasRect = useRef<DOMRect | null>(null);
   const [shown, setShown] = useState(false);
+  const [dpr, setDpr] = useState(() => crispDpr(window.innerWidth, window.innerHeight));
   useStickerHandover(hero, shown);
 
   // The shared materials go with this canvas (they would otherwise keep the old page alive).
@@ -488,7 +501,10 @@ export default function BenchCanvas({ hero, targets, onReady, onLost }: { hero: 
   useEffect(() => {
     const ask = () => (dirty.current = true);
     bench.setRenderer(ask);
+    let beat = 0;
     const tick = () => {
+      // With nothing else moving, the performing objects ask for every second frame (30 a second).
+      if (LIVELY && bench.get().crane > 0.4 && ++beat % 2 === 0) dirty.current = true;
       if (!dirty.current || !live.current || !state.current || !compiled.current) return;
       dirty.current = false;
       advance(performance.now(), false, state.current);
@@ -541,7 +557,7 @@ export default function BenchCanvas({ hero, targets, onReady, onLost }: { hero: 
       <Canvas
         shadows="percentage"
         frameloop="never"
-        dpr={[1, 1.5]}
+        dpr={dpr}
         camera={{ fov: 30, near: 0.5, far: 80, position: [0, 1, 16] }}
         gl={{ alpha: true, antialias: true, powerPreference: "high-performance" }}
         style={{ pointerEvents: "none" }}
@@ -576,7 +592,23 @@ export default function BenchCanvas({ hero, targets, onReady, onLost }: { hero: 
             reveal(stickerScene);
             const jobs = [s.gl.compileAsync(s.scene, s.camera), s.gl.compileAsync(stickerScene, stickerCam)];
             for (const n of hidden) n.visible = false;
-            Promise.all(jobs).then(ready, ready);
+            // Sharp by default; a GPU that can't keep up is found out here, before anything shows,
+            // by timing three real frames of the whole bench (reading a pixel back waits for the GPU).
+            const probe = () => {
+              for (const n of hidden) n.visible = true;
+              const ctx = s.gl.getContext();
+              const px = new Uint8Array(4);
+              const times = [0, 1, 2].map(() => {
+                const t0 = performance.now();
+                s.gl.render(s.scene, s.camera);
+                ctx.readPixels(0, 0, 1, 1, ctx.RGBA, ctx.UNSIGNED_BYTE, px);
+                return performance.now() - t0;
+              });
+              for (const n of hidden) n.visible = false;
+              if (Math.min(...times) > 15) setDpr((d) => Math.max(1.5, d * 0.65)); // never below the old cap
+              ready();
+            };
+            Promise.all(jobs).then(probe, ready);
             // Upload the objects' screen textures while idle, not on the frame each object first
             // appears (on a phone that first appearance cost a 250 ms frame mid-crane). The
             // screenshots arrive over the network, so look again a little later for late ones.
@@ -596,7 +628,7 @@ export default function BenchCanvas({ hero, targets, onReady, onLost }: { hero: 
           });
         }}
       >
-        <StudioLights reach={7.5} />
+        <StudioLights area={BENCH_AREA} mapSize={window.innerWidth < 768 ? 3072 : 4096} />
         <Table />
         <Objects targets={targets} cardRef={cardRef} />
         <Layers stickerScene={stickerScene} stickerCam={stickerCam} cardRef={cardRef} targets={targets} restRef={restRef} />

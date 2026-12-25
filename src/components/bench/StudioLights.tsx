@@ -15,11 +15,14 @@ export function StudioLights({
   reach = 2.6,
   at = [0, 0, 0],
   mapSize = 2048,
+  area,
   followY,
 }: {
   reach?: number;
   at?: [number, number, number];
   mapSize?: number;
+  /** Half-width, height and half-depth of a flat scene (the bench): the shadow map covers just that, so its texels are finer. */
+  area?: readonly [number, number, number];
   followY?: () => number;
 }) {
   const { gl, scene, invalidate } = useThree();
@@ -37,11 +40,18 @@ export function StudioLights({
     const cam = k.shadow.camera;
     cam.left = cam.bottom = -reach;
     cam.right = cam.top = reach;
+    if (area) {
+      k.updateMatrixWorld();
+      const view = new THREE.Matrix4().lookAt(k.position, k.target.position, cam.up).setPosition(k.position).invert();
+      const b = new THREE.Box3();
+      for (const x of [-area[0], area[0]]) for (const y of [0, area[1]]) for (const z of [-area[2], area[2]]) b.expandByPoint(new THREE.Vector3(x, y, z).applyMatrix4(view));
+      Object.assign(cam, { left: b.min.x, right: b.max.x, bottom: b.min.y, top: b.max.y });
+    }
     cam.near = 0.5;
     cam.far = 40;
     cam.updateProjectionMatrix();
     invalidate();
-  }, [at, reach, invalidate]);
+  }, [at, reach, area, invalidate]);
   useFrame(() => {
     const k = key.current;
     if (!k || !followY) return;

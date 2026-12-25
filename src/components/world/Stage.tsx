@@ -1,5 +1,6 @@
 "use client";
 
+import { crispDpr } from "@/lib/crisp";
 import { Component, useEffect, useMemo, useRef, useState, useSyncExternalStore, type ComponentType, type ReactNode } from "react";
 import * as THREE from "three";
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
@@ -190,7 +191,7 @@ export function Stage({ def, Scene, poster }: { def: ActDef; Scene: ComponentTyp
         {poster && <PosterImage poster={poster} />}
         <Canvas
           frameloop={live ? "demand" : "never"}
-          dpr={quality === "low" ? 1 : [1, 1.5]}
+          dpr={quality === "low" ? crispDpr(window.innerWidth, window.innerHeight, 1_300_000) : [1, 1.5]}
           camera={{ fov: 40, near: 0.1, far: 260, position: [0, 2, 40] }}
           gl={{ antialias: quality === "high", powerPreference: "high-performance", alpha: false }}
           style={{ pointerEvents: "none" }}

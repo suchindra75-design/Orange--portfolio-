@@ -1,5 +1,6 @@
 "use client";
 
+import { crispDpr } from "@/lib/crisp";
 import { useEffect, useMemo, useRef } from "react";
 import * as THREE from "three";
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
@@ -44,7 +45,23 @@ function Scene({ slug, turn, onFirstFrame }: { slug: ProjectSlug; turn: Turn; on
     invalidate();
   }, [built, camera, size.width, size.height, invalidate]);
 
-  useFrame(() => {
+  // The object performs while it's on screen: 30 frames a second is plenty, and none off it.
+  const canvas = useThree((s) => s.gl.domElement);
+  useEffect(() => {
+    let timer = 0;
+    const io = new IntersectionObserver(([e]) => {
+      window.clearInterval(timer);
+      if (e.isIntersecting) timer = window.setInterval(() => !document.hidden && invalidate(), 33);
+    });
+    io.observe(canvas);
+    return () => {
+      io.disconnect();
+      window.clearInterval(timer);
+    };
+  }, [canvas, invalidate]);
+
+  useFrame((_, delta) => {
+    built.perform(Math.min(delta, 0.05), 1);
     const g = spin.current;
     if (!g) return;
     const p = turn.p;
@@ -92,11 +109,14 @@ export default function SpinCanvas({
     },
     [],
   );
+  // The canvas is a square 1.48 times the object (.spin-canvas): sharp enough for the screen it is on.
+  const side = 1.48 * Math.min(window.innerWidth * (window.innerWidth < 1024 ? 0.84 : 0.4), window.innerHeight * 0.62);
+  const dpr = crispDpr(side, side);
   return (
     <Canvas
       shadows="percentage"
       frameloop="demand"
-      dpr={[1, 1.5]}
+      dpr={dpr}
       camera={{ fov: 26, near: 0.1, far: 80 }}
       gl={{ alpha: true, antialias: true, powerPreference: "default" }}
       onCreated={(s) => onInvalidate(s.invalidate)}

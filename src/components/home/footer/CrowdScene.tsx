@@ -200,7 +200,7 @@ export function CrowdScene({ name, time }: { name: string; time: string | null }
       <button type="button" onClick={() => setOpen(true)} aria-label="Suchindra, drawn in ink. Click to ask his assistant, RAYA, about him." className="crowd-hero absolute bottom-[3%] left-1/2 z-[2] h-[80%]">
         <span className="crowd-hero-body relative block h-full">
           {[0, 1, 2].map((t) => (
-            <Image key={t} src={`/footer/hero/take${t}.webp`} alt="" width={359} height={1200} unoptimized draggable={false} className={`crowd-take h-full w-auto ${t ? "absolute inset-0" : ""}`} style={{ ["--t" as string]: t }} />
+            <Image key={t} src={`/footer/hero/take${t}.webp`} alt="" width={684} height={2300} unoptimized draggable={false} className={`crowd-take h-full w-auto ${t ? "absolute inset-0" : ""}`} style={{ ["--t" as string]: t }} />
           ))}
         </span>
         <span aria-hidden="true" className="crowd-tag t-label absolute bottom-[101%] left-1/2 -translate-x-1/2 whitespace-nowrap rounded-full bg-ink px-3 py-1.5 text-[0.65rem] text-cream">

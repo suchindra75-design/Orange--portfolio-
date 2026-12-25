@@ -21,6 +21,20 @@ export function ObjectMeshes({ built, outline = true, look = "sticker" }: { buil
       {built.meshes.map((m) => (
         <mesh key={m.color} geometry={m.geo} material={s ? studio(m.color, built.dim) : toon(m.color, built.dim)} castShadow={s} receiveShadow={s} />
       ))}
+      {built.movers.map((m, i) => (
+        <mesh
+          key={`m${i}`}
+          ref={(o) => {
+            m.mesh = o;
+          }}
+          geometry={m.geo}
+          position={m.at}
+          quaternion={m.rot}
+          material={s ? studio(m.color, built.dim) : toon(m.color, built.dim)}
+          castShadow={s}
+          receiveShadow={s}
+        />
+      ))}
       {!s && <mesh geometry={built.hull} material={outlineMaterial()} visible={outline} />}
       {built.screens.map((sc, i) => (
         <mesh key={i} geometry={sc.geo} material={sc.mat} position={sc.at} rotation={sc.rot} />

@@ -1,5 +1,6 @@
 "use client";
 
+import { crispDpr } from "@/lib/crisp";
 import { useEffect, useRef } from "react";
 import NextImage from "next/image";
 import { character } from "@/content/character";
@@ -37,7 +38,6 @@ const EYE_OUT = 0.18; // ...and further than this to turn away again (hysteresis
 const AIM_HOLD = (4 * Math.PI) / 180; // a new full turn must be this much closer in angle
 const STEP = 1000 / 60; // one real frame per display frame...
 const STEP_FAST = 1000 / 120; // ...two when the shown frame is far behind the aim
-const DPR = 1.5; // DESIGN §5 cap: on this class of GPU a 2× canvas on the tilted card cost scroll frames
 
 /** A frame, decoded off the main thread into a GPU-ready bitmap (drawing it never decodes). */
 type Frame = { bmp: ImageBitmap; name: string };
@@ -89,7 +89,7 @@ export function HeroCharacter({ alt }: { alt: string }) {
     // --- canvas size and drawing -------------------------------------------------------------
     const size = () => {
       const r = el.getBoundingClientRect();
-      const s = Math.min(window.devicePixelRatio || 1, DPR);
+      const s = crispDpr(r.width, r.height, 1_100_000);
       cv.width = Math.max(1, Math.round(r.width * s));
       cv.height = Math.max(1, Math.round(r.height * s));
       if (drawn) paint(drawn, true);
@@ -103,6 +103,7 @@ export function HeroCharacter({ alt }: { alt: string }) {
       const k = Math.max(cv.width / f.bmp.width, cv.height / f.bmp.height);
       const w = f.bmp.width * k;
       const h = f.bmp.height * k;
+      ctx.clearRect(0, 0, cv.width, cv.height); // the frames are cut out: nothing may show from the last one
       ctx.drawImage(f.bmp, (cv.width - w) / 2, cv.height - h, w, h);
       el.dataset.live = "";
       el.dataset.frame = f.name; // which frame is up (tests, devtools)
@@ -336,11 +337,11 @@ export function HeroCharacter({ alt }: { alt: string }) {
   }, []);
 
   return (
-    <div ref={box} className="hero-character relative h-full w-full overflow-hidden" style={{ background: character.bg.edge }}>
+    <div ref={box} className="hero-character relative h-full w-full">
       {/* The centre frame, from the first paint (also what reduced motion and no-JS see). */}
       {/* unoptimized: the canvas draws this very file, so it must not be re-encoded under another URL.
           priority: it is the hero's main image, so it gets a preload tag in the head. */}
-      <NextImage src={character.center} alt={alt} fill priority unoptimized sizes="(max-width: 768px) 90vw, 40vw" className="object-cover object-bottom" />
+      <NextImage src={character.center} alt={alt} fill priority unoptimized sizes="(max-width: 768px) 90vw, 40vw" className="hero-still object-cover object-bottom" />
       <canvas ref={canvas} aria-hidden="true" className="absolute inset-0 h-full w-full" />
     </div>
   );

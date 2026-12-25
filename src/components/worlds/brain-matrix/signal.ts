@@ -1,3 +1,4 @@
+import { crispDpr } from "@/lib/crisp";
 import { isScrolling } from "@/lib/scroll";
 /**
  * Brain Matrix world: synthetic signals and canvas plumbing.
@@ -129,7 +130,7 @@ export function runCanvas(
   const resize = () => {
     const r = canvas.getBoundingClientRect();
     if (!r.width || !r.height) return;
-    const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+    const dpr = crispDpr(r.width, r.height, 900_000);
     w = r.width;
     h = r.height;
     canvas.width = Math.round(w * dpr);

@@ -1,5 +1,6 @@
 "use client";
 
+import { crispDpr } from "@/lib/crisp";
 import { useEffect, useMemo, useRef } from "react";
 import * as THREE from "three";
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
@@ -66,7 +67,7 @@ export default function TurntableCanvas({ slug, outline, soft }: { slug: Project
     <Canvas
       flat
       frameloop="demand"
-      dpr={[1, 1.5]}
+      dpr={crispDpr(420, 420)}
       camera={{ fov: 30, near: 0.1, far: 60 }}
       gl={{ alpha: true, antialias: true }}
       onCreated={(s) => (inv.current = s.invalidate)}

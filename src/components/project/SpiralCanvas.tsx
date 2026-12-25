@@ -1,5 +1,6 @@
 "use client";
 
+import { crispDpr } from "@/lib/crisp";
 import { useEffect, useMemo, useRef } from "react";
 import * as THREE from "three";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
@@ -239,7 +240,7 @@ export default function SpiralCanvas({
     <Canvas
       shadows="percentage"
       frameloop="demand"
-      dpr={[1, 1.5]}
+      dpr={crispDpr(window.innerWidth, window.innerHeight)}
       camera={{ fov: 30, near: 0.1, far: 120 }}
       gl={{ alpha: true, antialias: true, powerPreference: "default" }}
       onCreated={(s) => onInvalidate(s.invalidate)}

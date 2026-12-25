@@ -1,5 +1,6 @@
 "use client";
 
+import { crispDpr } from "@/lib/crisp";
 import { useEffect, useRef } from "react";
 import { isScrolling } from "@/lib/scroll";
 
@@ -57,7 +58,7 @@ export function useCanvasLoop(draw: (f: Frame) => void, fps = 30) {
     };
     const resize = () => {
       const r = canvas.getBoundingClientRect();
-      const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+      const dpr = crispDpr(r.width, r.height, 900_000);
       w = r.width;
       h = r.height;
       canvas.width = Math.max(1, Math.round(w * dpr));
