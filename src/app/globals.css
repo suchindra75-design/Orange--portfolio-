@@ -1405,99 +1405,37 @@ dd {
 }
 .ask-log { scrollbar-width: thin; }
 
-/* 3 · The signature's finale: the main character in a hand-drawn crowd (CrowdScene.tsx). */
-.crowd-band {
-  container-type: size;
+/* 3 · The finale (Finale.tsx): the drop, the living name and the orbit, one scene around him. */
+.fin {
+  height: max(100svh, 620px);
+  touch-action: pan-y; /* sideways spins the ring; up and down is always the page */
+  cursor: grab;
 }
-.crowd-name {
-  font-size: 21cqw;
-  line-height: 0.8;
-  letter-spacing: -0.06em;
-  /* a cream stencil drawn in ink, standing in front of the wall of his work */
-  color: var(--color-cream);
-  -webkit-text-stroke: 0.22cqw rgba(20, 15, 11, 0.85);
-  paint-order: stroke fill;
-}
-.crowd-breathe {
-  transform-origin: 50% 100%;
-  animation: breathe 3.2s ease-in-out var(--d) infinite alternate;
-}
-.crowd-band:not([data-live]) .crowd-breathe {
-  animation-play-state: paused;
-}
-@keyframes breathe {
-  from { transform: translateY(0) rotate(-0.6deg); }
-  to { transform: translateY(-1.6%) rotate(0.6deg); }
-}
-.crowd-hero {
-  cursor: pointer;
+.fin:active { cursor: grabbing; }
+.fin-him {
+  height: min(70svh, 150vw);
   translate: -50% 0;
+  cursor: pointer;
 }
-.crowd-hero:focus-visible {
-  outline: 3px solid var(--color-pop);
+@media (min-width: 768px) {
+  .fin-him { height: 74svh; }
+}
+.fin-him:focus-visible {
+  outline: 3px solid var(--color-cream);
   outline-offset: 4px;
   border-radius: 12px;
 }
-/* The wall of his work: the inside of a cylinder seen from outside it, so backface culling hides
-   the near half and the whole ring can turn on the compositor. Radius 70cqw, eye 80cqw away. */
-.crowd-wall {
-  --u: 1cqw; /* the wall's unit: phones scale it up (a tall poster) */
-  perspective: calc(80 * var(--u));
-  perspective-origin: 50% 34%;
-  -webkit-mask-image: linear-gradient(to bottom, transparent 0%, #000 16%, #000 52%, transparent 74%);
-  mask-image: linear-gradient(to bottom, transparent 0%, #000 16%, #000 52%, transparent 74%);
-}
-.crowd-wall-ring {
-  position: absolute;
-  left: 50%;
-  top: 34%;
-  transform-style: preserve-3d;
-  animation: wall-spin 300s linear infinite;
-}
-.crowd-tile {
-  position: absolute;
-  width: calc(15 * var(--u));
-  height: calc(9.375 * var(--u));
-  left: calc(-7.5 * var(--u));
-  top: calc((-4.6875 + var(--r) * 10.2) * var(--u));
-  max-width: none;
-  border-radius: calc(0.5 * var(--u));
-  outline: calc(0.2 * var(--u)) solid rgba(20, 15, 11, 0.55);
-  backface-visibility: hidden;
-  transform: rotateY(var(--a)) translateZ(calc(-70 * var(--u)));
-}
-.crowd-tile[data-edge] { display: none; }
-@keyframes wall-spin {
-  to { transform: rotateY(-360deg); }
-}
-@keyframes wall-sway {
-  from { transform: rotateY(-9deg); }
-  to { transform: rotateY(9deg); }
-}
-/* The crowd, sized by the band's height (phones re-size them by its width, below). */
-.crowd-peep {
-  height: calc(var(--h) * 1cqh);
-  width: calc(var(--w) * 1cqh);
-  margin-left: calc(var(--w) * -0.5cqh);
-  bottom: -6%;
-}
-.crowd-peep[data-row="0"] { bottom: 24%; }
-.crowd-band:not([data-live]) .crowd-wall-ring { animation-play-state: paused; }
-
-/* He holds the middle: he breathes and his lines boil (3 takes); his aura rises as the crowd parts. */
-.crowd-aura {
-  opacity: 0;
-  background: radial-gradient(40% 60% at 50% 58%, rgba(20, 15, 11, 0.32), rgba(20, 15, 11, 0.12) 55%, rgba(20, 15, 11, 0) 100%);
-}
-.crowd-hero-body {
+.fin-body {
   transform-origin: 50% 100%;
   animation: hero-breathe 4.2s ease-in-out infinite alternate;
+  transition: scale 0.16s var(--ease-out-expo);
 }
+.fin-him:active .fin-body { scale: 0.98; }
 @keyframes hero-breathe {
-  from { scale: 1 1; }
-  to { scale: 1.006 1.012; }
+  from { transform: none; }
+  to { transform: scale(1.006, 1.012); }
 }
-.crowd-take {
+.fin-take {
   visibility: hidden;
   animation: hero-boil 0.375s steps(1, end) calc(var(--t) * -0.125s) infinite;
 }
@@ -1505,92 +1443,69 @@ dd {
   0% { visibility: visible; }
   33.333%, 100% { visibility: hidden; }
 }
-.crowd-band:not([data-live]) :is(.crowd-take, .crowd-hero-body) {
-  animation-play-state: paused;
+.fin:not([data-live]) :is(.fin-take, .fin-body) { animation-play-state: paused; }
+.fin-planet {
+  will-change: transform;
+  visibility: hidden; /* until the scene has placed them */
 }
-/* his shadow on the floor */
-.crowd-hero::after {
-  content: "";
-  position: absolute;
-  left: 50%;
-  bottom: -1%;
-  width: 150%;
-  height: 4%;
-  translate: -50% 0;
-  border-radius: 50%;
-  background: radial-gradient(closest-side, rgba(20, 15, 11, 0.35), rgba(20, 15, 11, 0));
-  z-index: -1;
+.fin[data-ready] .fin-planet { visibility: visible; }
+.fin-head [data-line] {
+  display: block;
+  grid-area: 1 / 1;
+  transition: opacity 0.3s var(--ease-out-expo), translate 0.45s var(--ease-out-expo);
 }
-.crowd-tag {
+.fin-head h2 { display: grid; max-width: 9ch; }
+.fin-head [data-line="heap"],
+.fin[data-heap] .fin-head [data-line="show"] {
   opacity: 0;
-  translate: -50% 6px;
-  transition: opacity 0.2s, translate 0.3s var(--ease-out-expo);
+  translate: 0 0.35em;
+}
+.fin[data-heap] .fin-head [data-line="heap"] {
+  opacity: 1;
+  translate: 0 0;
+}
+.fin-card {
+  translate: -50% 0;
+  transition: opacity 0.25s var(--ease-out-expo), translate 0.45s cubic-bezier(0.3, 1.5, 0.5, 1);
+}
+.fin-card-in { animation: fin-card 0.34s cubic-bezier(0.3, 1.6, 0.5, 1); }
+@keyframes fin-card {
+  from { transform: translateY(10px) scale(0.94); }
+}
+.fin:not([data-ready]) .fin-card,
+.fin[data-opening] .fin-card,
+.fin[data-heap] .fin-card {
+  opacity: 0;
+  translate: -50% 30px;
   pointer-events: none;
 }
-.crowd-hero:hover .crowd-tag,
-.crowd-hero:focus-visible .crowd-tag {
-  opacity: 1;
-  translate: -50% 0;
-}
+.fin-ask { transition: scale 0.16s var(--ease-out-expo); }
+.fin-ask:active { scale: 0.97; }
 /* RAYA: the scene dims and the chat slides in from the right. */
-.crowd-dim {
+.fin-dim {
   background: rgba(20, 15, 11, 0.45);
   opacity: 0;
   pointer-events: none;
   transition: opacity 0.35s var(--ease-out-expo);
 }
-.crowd-band[data-open] .crowd-dim {
-  opacity: 1;
-  pointer-events: auto;
-}
-.crowd-panel {
-  pointer-events: none;
-}
-.crowd-band[data-open] .crowd-panel {
-  pointer-events: auto;
-}
-.raya-panel {
-  animation: raya-in 0.45s var(--ease-out-expo) both;
-}
+.fin[data-open] .fin-dim { opacity: 1; pointer-events: auto; }
+.fin-panel { pointer-events: none; }
+.fin[data-open] .fin-panel { pointer-events: auto; }
+.raya-panel { animation: raya-in 0.45s var(--ease-out-expo) both; }
 @keyframes raya-in {
   from { opacity: 0; translate: 40px 0; }
 }
-.crowd-ask { transition: translate 0.25s var(--ease-out-expo); }
-.crowd-ask:hover { translate: 0 -2px; }
 @media (max-width: 640px) {
-  .crowd-band[data-open] .crowd-dim { position: fixed; z-index: 60; }
-  .crowd-panel { position: fixed; inset: 18svh 12px 12px 12px; width: auto; z-index: 61; }
-}
-/* Phones: the finale is a full-screen poster, not a strip. His name whole across the top, the wall
-   of his work big behind him (5 rows, only the columns in view, swaying instead of turning), him
-   three quarters of the screen tall with room around him, a few people at the edges cropped by the
-   frame (they step in as he's revealed), and "Ask RAYA" under his feet. */
-@media (max-width: 640px) {
-  .crowd-band { height: min(100svh, 820px); margin-top: 3svh; }
-  .crowd-name { top: 9%; } /* clear of the fixed nav */
-  .crowd-credit { top: auto; right: auto; left: 50%; bottom: 0.7%; translate: -50% 0; white-space: nowrap; }
-  .crowd-wall {
-    --u: 2.05cqw;
-    perspective-origin: 50% 35%;
-    -webkit-mask-image: linear-gradient(to bottom, transparent 11%, #000 20%, #000 48%, transparent 66%);
-    mask-image: linear-gradient(to bottom, transparent 11%, #000 20%, #000 48%, transparent 66%);
-  }
-  .crowd-wall-ring { top: 35%; animation: wall-sway 26s ease-in-out infinite alternate; }
-  .crowd-tile[data-edge] { display: block; }
-  .crowd-tile[data-off] { display: none; }
-  .crowd-peep { display: none; height: calc(var(--h) * 1.15cqw); width: calc(var(--w) * 1.15cqw); margin-left: calc(var(--w) * -0.575cqw); }
-  .crowd-peep[data-phone] { display: block; }
-  .crowd-peep[data-row="0"] { bottom: 15%; }
-  .crowd-hero { z-index: 4; height: 70%; bottom: 10.5%; }
-  .crowd-ask { left: 50%; top: auto; bottom: 3.6%; translate: -50% 0; z-index: 5; }
-  .crowd-ask:hover { translate: -50% -2px; }
+  .fin[data-open] { z-index: 130; } /* over the strip and the nav while the chat is up */
+  .fin[data-open] .fin-dim { position: fixed; z-index: 60; }
+  .fin-panel { position: fixed; inset: 18svh 12px 12px 12px; width: auto; z-index: 61; }
 }
 
 @media (prefers-reduced-motion: reduce) {
   .raya-panel { animation: none; }
-  .ask-ring, .pitch-ring, .crowd-breathe, .crowd-hero-body, .crowd-wall-ring { animation: none !important; }
-  .crowd-take { animation: none !important; }
-  .crowd-take:first-child { visibility: visible; }
+  .ask-ring, .pitch-ring, .fin-body, .fin-card-in { animation: none !important; }
+  .fin-take { animation: none !important; }
+  .fin-take:first-child { visibility: visible; }
   .ask-voice[data-speaking] .ask-core { animation: none; }
 }
 
