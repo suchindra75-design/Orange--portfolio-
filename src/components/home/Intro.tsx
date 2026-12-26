@@ -1,39 +1,80 @@
+import Image from "next/image";
 import { site } from "@/content/site";
-import { PageLink } from "@/components/chrome/Links";
+import { projects } from "@/content/projects";
+import { PageLink, ProjectLink } from "@/components/chrome/Links";
+import { TiltCard } from "@/components/motion/tilt-card";
 import { Reveal } from "@/components/ui/Reveal";
+import { RayaTile } from "./hello/RayaTile";
 
-/** Hello: a paper band, one paragraph with the human words highlighted, and the facts a reader scans for first. */
+/** Hello: who he is in one line, then four tiles you can use: the build on the desk now, RAYA, his jobs, his eight builds. */
 export function Intro() {
-  const facts = [
-    { k: "Now", v: site.now.doing },
-    { k: "Before", v: `${site.previous[0].role}, ${site.previous[0].company} · ${site.previous[0].period}` },
-    { k: "Studying", v: `${site.education.short}, ${site.education.schoolShort} · ${site.education.years}` },
-    { k: "Builds", v: "AI assistants · full-stack apps · hardware-connected software" },
+  const ev = projects.find((p) => p.slug === "ev-charging-stations")!;
+  const path = [
+    ...site.previous.map((p) => ({ k: p.company, v: p.role, t: p.period })),
+    { k: site.education.schoolShort, v: site.education.short, t: site.education.years },
   ];
   return (
     <section id="intro" data-ground="dark" aria-labelledby="intro-title" className="curtain sheet-m relative bg-ink text-cream">
-      <div className="section grid gap-12 py-[clamp(6rem,16svh,10rem)] lg:grid-cols-12">
-        <div className="lg:col-span-8">
-          <p className="t-label text-cream/60">Hello, I’m {site.name.split(" ")[0]}</p>
-          <Reveal as="h2" id="intro-title" className="t-name mt-6 max-w-[18ch] text-[clamp(2.4rem,5vw,4.6rem)] leading-[0.98] tracking-[-0.04em]">
+      <div className="section py-[clamp(5rem,13svh,8.5rem)]">
+        <div className="grid items-end gap-x-12 gap-y-7 lg:grid-cols-12">
+          <Reveal as="h2" id="intro-title" className="t-name max-w-[17ch] text-[clamp(2.4rem,5vw,4.6rem)] leading-[0.98] tracking-[-0.04em] lg:col-span-7">
             I build what goes between an idea and a product that works.
           </Reveal>
-          <p className="mt-8 max-w-[38rem] text-[1.1rem] leading-[1.6] text-cream/80">
-            I think in whole systems: the <span className="hl">interface</span> someone touches, the <span className="hl">server and data</span> behind it, and sometimes the{" "}
-            <span className="hl">circuit</span> under it. AI tools are part of how I build. I direct them, review every change, and own the result.
-          </p>
-          <PageLink href="/about" className="sticker t-label mt-8 !text-ink">
-            More about me →
-          </PageLink>
+          <div className="lg:col-span-5">
+            <p className="max-w-[34rem] text-[1.1rem] leading-[1.55] text-cream/80">
+              The <span className="hl">interface</span> someone touches, the <span className="hl">server and data</span> behind it, and sometimes the <span className="hl">circuit</span> under it. I direct AI tools, review every
+              change, and own the result.
+            </p>
+            <PageLink href="/about" className="pill-cream mt-6">
+              More about me
+            </PageLink>
+          </div>
         </div>
-        <dl className="grid content-end gap-0 border-t border-cream/15 lg:col-span-4 lg:border-t-0">
-          {facts.map((f) => (
-            <div key={f.k} className="land grid grid-cols-[6rem_1fr] gap-3 border-b border-cream/12 py-3.5">
-              <dt className="t-label pt-0.5 text-cream/50">{f.k}</dt>
-              <dd className="text-[0.98rem] leading-snug">{f.v}</dd>
+
+        <div className="hello-grid mt-[clamp(2.5rem,6svh,4.5rem)] grid gap-4 lg:grid-cols-12 lg:gap-5">
+          <TiltCard max={5} glare={false} className="overflow-visible rounded-[28px] lg:col-span-5">
+            <ProjectLink href={`/projects/${ev.slug}`} className="hello-tile hello-now group h-full bg-pop text-ink">
+              <Image src="/bench/ev-charging-stations.webp" alt="" width={1000} height={761} sizes="(min-width: 1024px) 38vw, 92vw" className="hello-now-img" />
+              <span className="hello-title mt-auto">On my desk now</span>
+              <span className="mt-1.5 max-w-[26ch] text-[1.05rem] font-medium leading-snug">{site.now.doing}</span>
+            </ProjectLink>
+          </TiltCard>
+          <RayaTile />
+
+          <div className="hello-tile bg-cream text-ink lg:col-span-5">
+            <h3 className="hello-title">Where I’ve been</h3>
+            <ul className="mt-auto pt-8">
+              {path.map((p) => (
+                <li key={p.k} className="flex items-baseline justify-between gap-4 border-t border-ink/15 py-3 last:pb-0">
+                  <span>
+                    <span className="block font-bold tracking-[-0.01em]">{p.k}</span>
+                    <span className="text-[0.95rem] text-ink/75">{p.v}</span>
+                  </span>
+                  <span className="shrink-0 text-[0.95rem] text-ink/75">{p.t}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
+
+          <div className="hello-tile bg-graphite text-cream lg:col-span-7">
+            <div className="flex items-baseline justify-between gap-4">
+              <h3 className="hello-title">Eight builds</h3>
+              <PageLink href="/projects" className="-my-2 inline-flex min-h-11 items-center text-[1rem] font-semibold underline decoration-cream/30 underline-offset-4 hover:decoration-cream">
+                See them all
+              </PageLink>
             </div>
-          ))}
-        </dl>
+            <ul className="hello-shelf mt-auto">
+              {projects.map((p) => (
+                <li key={p.slug}>
+                  <ProjectLink href={`/projects/${p.slug}`} className="hello-shelf-link">
+                    <Image src={`/bench/${p.slug}.webp`} alt="" width={1000} height={760} sizes="(min-width: 1024px) 14vw, 40vw" />
+                    <span>{p.title}</span>
+                  </ProjectLink>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </div>
       </div>
     </section>
   );

@@ -2023,3 +2023,207 @@ html[data-nogl] .spiral-alt {
     transform: scale(1.14);
   }
 }
+
+/* ---------------------------------------------------------------------------------------------
+   THE MIDDLE, UPGRADED (26 Dec 2026): one nav bar, the hello tiles, the opening panels.
+   Same orange, cream and ink; buttons speak in the site's own typeface, not small capitals.
+   --------------------------------------------------------------------------------------------- */
+.pill-ink.t-label,
+.pill-cream {
+  gap: 0.45em;
+  font-family: var(--font-sans);
+  font-size: 1rem;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  text-transform: none;
+}
+.pill-cream {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+  padding: 0 1.2rem;
+  border-radius: 999px;
+  background: var(--color-cream);
+  color: var(--color-ink);
+  transition: scale 0.16s var(--ease-out-expo), background-color 0.2s var(--ease-out-expo);
+}
+.pill-cream:active { scale: 0.97; }
+
+.nav-bar {
+  align-items: center;
+  height: 3rem;
+  padding: 0.25rem;
+  border-radius: 999px;
+  background: var(--color-ink);
+  color: var(--color-cream);
+  transition: background-color 0.3s var(--ease-out-expo), color 0.3s var(--ease-out-expo);
+}
+.nav[data-ground="dark"] .nav-bar {
+  background: var(--color-cream);
+  color: var(--color-ink);
+}
+.nav-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  height: 2.5rem;
+  padding: 0 1.05rem;
+  border-radius: 999px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+  transition: color 0.2s var(--ease-out-expo), scale 0.16s var(--ease-out-expo);
+}
+.nav-link:active { scale: 0.97; }
+.nav-link:focus-visible { outline-color: var(--color-pop); outline-offset: -3px; }
+.nav-link[aria-current="page"] {
+  background: var(--color-pop);
+  color: var(--color-ink);
+}
+.nav-glide {
+  border-radius: 999px;
+  background: color-mix(in oklab, currentColor 20%, transparent);
+}
+.nav-key { font-family: var(--font-sans); font-size: 0.85em; opacity: 0.65; }
+
+.hello-tile {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-height: 21rem;
+  padding: clamp(1.4rem, 2.2vw, 2.1rem);
+  border-radius: 28px;
+}
+.hello-title {
+  font-size: clamp(1.5rem, 2.1vw, 2rem);
+  font-weight: 750;
+  line-height: 1.05;
+  letter-spacing: -0.035em;
+}
+/* The build on the desk stands up out of its tile. */
+.hello-now { min-height: 25rem; }
+.hello-now-img {
+  width: 108%;
+  max-width: none;
+  height: auto;
+  margin: -4.5rem 0 0.5rem -4%;
+  transition: translate 0.5s var(--ease-out-expo), scale 0.5s var(--ease-out-expo);
+}
+.hello-raya {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 0.6rem 1.25rem;
+}
+.hello-orb {
+  width: 5.5rem;
+  aspect-ratio: 1;
+}
+.hello-raya .hello-title { align-self: center; }
+.hello-says {
+  grid-column: 1 / -1;
+  min-height: 11.6em;
+  font-size: 1.1rem;
+  line-height: 1.45;
+}
+@media (min-width: 640px) {
+  .hello-raya {
+    grid-template-rows: auto 1fr;
+    column-gap: clamp(1.5rem, 2.6vw, 2.6rem);
+  }
+  .hello-orb {
+    grid-row: 1 / 3;
+    width: clamp(10rem, 18vw, 17rem);
+  }
+  .hello-raya .hello-title { align-self: end; padding-top: 1.5rem; }
+  .hello-says { grid-column: 2; min-height: 9em; font-size: clamp(1.1rem, 1.35vw, 1.3rem); }
+}
+/* Eight objects on a shelf: the one you point at steps forward and says its name. */
+.hello-shelf {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.75rem;
+  padding-top: 1.75rem;
+}
+.hello-shelf-link {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  border-radius: 16px;
+}
+.hello-shelf-link img {
+  width: 100%;
+  aspect-ratio: 5 / 4;
+  object-fit: contain;
+  transition: translate 0.35s var(--ease-out-expo), scale 0.35s var(--ease-out-expo);
+}
+.hello-shelf-link span {
+  margin-top: 0.4rem;
+  font-size: 0.95rem;
+  line-height: 1.2;
+  text-align: center;
+  text-wrap: balance;
+  color: color-mix(in oklab, var(--color-cream) 78%, transparent);
+}
+@media (hover: hover) and (pointer: fine) {
+  .hello-now:hover .hello-now-img { translate: 0 -8px; scale: 1.02; }
+  .hello-shelf-link:hover img { translate: 0 -6px; scale: 1.1; }
+  .hello-shelf-link:hover span { color: var(--color-cream); }
+  .pill-cream:hover { background: var(--color-gold); }
+}
+@media (max-width: 1023px) {
+  .hello-now { min-height: 0; }
+  .hello-grid { padding-top: 2.5rem; }
+}
+@media (max-width: 640px) {
+  .hello-shelf { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+/* How I build, wide: six panels, one open. The open one shows its object and its sentence. */
+@media (min-width: 768px) {
+  .how-steps { display: flex; }
+  .how-step {
+    position: relative;
+    flex: 1 1 0;
+    min-width: 0;
+    height: clamp(24rem, 58svh, 32rem);
+    overflow: hidden;
+    border-radius: 28px;
+    background: var(--color-ink);
+    color: var(--color-cream);
+    cursor: pointer;
+    transition: flex-grow 0.7s var(--ease-out-expo), background-color 0.16s var(--ease-out-expo), color 0.16s var(--ease-out-expo);
+  }
+  .how-step[data-open],
+  html:not(.js) .how-step {
+    flex-grow: 6;
+    background: var(--color-cream);
+    color: var(--color-ink);
+    cursor: default;
+  }
+  .how-pic {
+    position: absolute;
+    right: 1.5rem;
+    top: 1.25rem;
+    width: min(27rem, 34vw);
+    max-width: none;
+    height: auto;
+    opacity: 0;
+    translate: 3rem 0;
+    transition: opacity 0.25s var(--ease-out-expo), translate 0.7s var(--ease-out-expo);
+  }
+  .how-step[data-open] .how-pic { opacity: 1; translate: 0 0; transition-delay: 0.12s; }
+  .how-words { position: absolute; inset: auto auto 1.6rem 1.75rem; width: 24rem; }
+  .how-step h3 {
+    margin: 0;
+    font-size: clamp(1.6rem, 2.4vw, 2.2rem);
+    transform-origin: 0 100%;
+    transition: transform 0.7s var(--ease-out-expo);
+  }
+  .js .how-step:not([data-open]) h3 { transform: translate(1.6rem, 3.4rem) rotate(-90deg); }
+  .how-step p { max-width: 21rem; min-height: 3.3em; font-size: 1.05rem; transition: opacity 0.2s var(--ease-out-expo); }
+  .js .how-step:not([data-open]) p { opacity: 0; }
+  .how-step[data-open] p { transition-delay: 0.22s; }
+}
+@media (max-width: 767px) {
+  .how-pic { width: 62vw; height: auto; margin-bottom: 0.5rem; }
+}

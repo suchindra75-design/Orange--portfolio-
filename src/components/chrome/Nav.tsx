@@ -7,6 +7,7 @@ import { getLenis } from "@/lib/scroll";
 import { prefersReducedMotion } from "@/lib/hooks";
 import { site } from "@/content/site";
 import { mainProjects } from "@/content/projects";
+import { SharedLayoutBg } from "@/components/motion/shared-layout-bg";
 import { PageLink, ProjectLink } from "./Links";
 
 type Ground = "dark" | "light";
@@ -67,8 +68,8 @@ function useJumpKey() {
 export const openJump = () => window.dispatchEvent(new CustomEvent("jump:open"));
 
 /**
- * The navigation: a row of chunky pills. A name pill home, three destinations, a "Jump to" pill
- * (⌘K / Ctrl K / "/"), and a full-screen menu on phones. Pills are ink on light and orange grounds
+ * The navigation: a name pill home, then one bar holding the destinations and "Jump to"
+ * (⌘K / Ctrl K / "/") with a highlight that glides to what you point at, and a full-screen menu on phones. Pills are ink on light and orange grounds
  * and flip to cream over dark sections, so the bar never needs a background.
  */
 export function Nav() {
@@ -116,15 +117,23 @@ export function Nav() {
           <span aria-hidden="true" className="nav-pill__dot" />
         </PageLink>
 
-        <nav aria-label="Primary" className="hidden items-center gap-2.5 md:flex">
-          {site.nav.map((n) => (
-            <PageLink key={n.href} href={n.href} className="nav-pill" aria-current={current(n.href) ? "page" : undefined}>
-              {n.label}
-            </PageLink>
-          ))}
-          <button type="button" onClick={openJump} className="nav-pill nav-pill--ghost" aria-keyshortcuts="Meta+K Control+K /">
-            Jump to {jumpKey && <kbd className="font-mono text-[0.78em] opacity-60">{jumpKey}</kbd>}
-          </button>
+        <nav aria-label="Primary" className="nav-bar hidden md:flex">
+          <SharedLayoutBg inset={0} className="w-auto flex-row items-center" pillClassName="nav-glide">
+            {[
+              ...site.nav.map((n) => (
+                <div key={n.href}>
+                  <PageLink href={n.href} className="nav-link" aria-current={current(n.href) ? "page" : undefined}>
+                    {n.label}
+                  </PageLink>
+                </div>
+              )),
+              <div key="jump">
+                <button type="button" onClick={openJump} className="nav-link" aria-keyshortcuts="Meta+K Control+K /">
+                  Jump to {jumpKey && <kbd className="nav-key">{jumpKey}</kbd>}
+                </button>
+              </div>,
+            ]}
+          </SharedLayoutBg>
         </nav>
 
         <div className="flex items-center gap-2 md:hidden">
