@@ -10,7 +10,7 @@
 - **Marker:** `.hl`, an orange marker behind one word.
 - **Photo cut-out:** `.sticker-cut` (cream outline drawn around a transparent PNG).
 - **Hero card:** `.hero-card` (cream edge, 2px ink line, hard ink shadow), tilted -2°, sitting on the hero's bottom edge. It holds the character (below).
-- **JetBrains Mono:** small uppercase labels (`.t-label`).
+- **JetBrains Mono:** code and drawn device screens only. Small labels (`.t-label`), buttons (`.btn`) and `.sim` tags use the site's own typeface in sentence case, 13 px (never under 11.5 px), no wide spacing (26 Dec 2026).
 
 **Palette, Bold Colour:**
 
@@ -134,7 +134,7 @@ The project worlds keep their own tints inside their pages (`project.world`); on
 ## 3. Type
 
 - **Bricolage Grotesque:** display and body (variable, with the optical-size axis). Display 800, body 400–600. No italics.
-- **JetBrains Mono:** small uppercase labels (`.t-label`).
+- **JetBrains Mono:** code and drawn device screens only. Small labels (`.t-label`), buttons (`.btn`) and `.sim` tags use the site's own typeface in sentence case, 13 px (never under 11.5 px), no wide spacing (26 Dec 2026).
 - **Only these two fonts load** (both SIL Open Font License 1.1, via `next/font/google`). Don't add a font without checking its licence; never ship a trial or demo font. Canvas and 3D text uses the same two (read from `--font-bricolage` / `--font-jetbrains`).
 - **Utilities:** `t-mega`, `t-hero`, `t-display`, `t-h2`, `t-h3`, `t-lead`, `t-body`, `t-italic`, `t-label`, `btn`, `btn-ghost`, `pill`, `sim`, `sim-light`, `link-u`.
 - **Section headings in worlds:** reuse `Label` from `project/ProjectPage.tsx` (`<Label n="04">The demo</Label>`).
@@ -276,8 +276,8 @@ The owner said the footer felt static and asked for different styles. He was sho
 
 The home page between the bench and the footer. Same orange, cream and ink; each act is something only his site would do.
 
-1. **An idea becomes a product** (`home/hello/IdeaStage.tsx`, `particles.ts`): coloured dots in one WebGL draw call gather into a light bulb, then rebuild as his projects (sampled from `public/bench/*.webp`). Dots part around the pointer.
+1. **An idea becomes a product** (`home/hello/IdeaStage.tsx`, `particles.ts`): coloured dots in one WebGL draw call gather into a light bulb, then rebuild as his projects (sampled from `public/bench/*.webp`). Dots part around the pointer and never cross the headline. The section has its full height from the first paint (`data-tall`): growing it mid-scroll rewound the bench tour.
 2. **The board** (`home/hello/Board.tsx`, `flaps.ts`, one canvas): his jobs and studies on split flaps; the last row takes the visitor's name (kept in the browser, only used to fill an email subject).
-3. **The plug** (`home/HowIBuild.tsx`, `hello/cable.ts`): the section is dark until its circuit is closed by dragging, clicking or pressing Enter on the plug; it plugs itself in after a few untouched seconds. All text is readable with the power off.
+3. **The plug** (`home/HowIBuild.tsx`, `hello/cable.ts`): the section is dark until its circuit is closed by dragging, clicking or pressing Enter on the plug; it plugs itself in after 2.2 untouched seconds, or as soon as it is scrolled past. All text is readable with the power off, and each piece turns dark as the orange edge reaches it.
 
 The nav is one bar with a gliding highlight. New dependency: `motion` (with `clsx`, `tailwind-merge`), used by two beUI pieces (the nav highlight and the voice orb) in `components/motion/` (MIT; keep the notices). Buttons use the site's typeface, not small capitals.

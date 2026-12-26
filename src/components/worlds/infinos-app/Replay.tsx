@@ -180,7 +180,7 @@ export function Replay({ project, n }: WorldProps) {
           Six days in one bag, <span className="t-italic text-[var(--w-accent)]">replayed</span> the way the app drew them.
         </h2>
         <div className="md:col-span-4 md:col-start-9">
-          <span className="sim max-w-full text-[0.55rem] tracking-[0.07em] sm:text-[0.62rem] sm:tracking-[0.12em]">Recorded data · 17 Sep 2026 · replayed — not live</span>
+          <span className="sim max-w-full max-sm:text-[0.72rem]">Recorded data · 17 Sep 2026 · replayed — not live</span>
           <p className="t-body mt-4 opacity-80">
             All {N} readings from the PDF audit report the app generated on 17 September 2026, for one bag, 11–17 September. The channel never named its fields, so the app shows them as recorded: {FIELDS[0]} and {FIELDS[1]}.
           </p>
@@ -237,16 +237,16 @@ export function Replay({ project, n }: WorldProps) {
           >
             <Grid cols={32} />
             {DAY_LABELS.map((l) => (
-              <span key={l.text} className={`t-label absolute -top-8 whitespace-nowrap text-[0.6rem] text-[var(--w-muted)] ${l.center ? "-translate-x-1/2" : ""}`} style={{ left: `${l.x * 100}%` }}>
+              <span key={l.text} className={`t-label absolute -top-8 whitespace-nowrap text-[0.74rem] text-[var(--w-muted)] ${l.center ? "-translate-x-1/2" : ""}`} style={{ left: `${l.x * 100}%` }}>
                 {l.text}
               </span>
             ))}
             {Y_TICKS.map((t) => (
-              <span key={t} className="t-label absolute -right-1 -translate-y-1/2 translate-x-full pl-2 text-[0.58rem] tabular-nums text-[var(--w-muted)]" style={{ top: `${yAt(t) * 100}%` }}>
+              <span key={t} className="t-label absolute -right-1 -translate-y-1/2 translate-x-full pl-2 text-[0.74rem] tabular-nums text-[var(--w-muted)]" style={{ top: `${yAt(t) * 100}%` }}>
                 {t}
               </span>
             ))}
-            <span className="t-label absolute left-2 -translate-y-[135%] text-[0.58rem] text-apricot" style={{ top: `${ty}%` }}>
+            <span className="t-label absolute left-2 -translate-y-[135%] text-[0.74rem] text-apricot" style={{ top: `${ty}%` }}>
               {COLD_MAX.toFixed(1)} · cold max (app default)
             </span>
 
@@ -264,7 +264,7 @@ export function Replay({ project, n }: WorldProps) {
             {alertOn && (
               <>
                 <span className="absolute -top-[0.7rem] h-[3px] rounded-full" style={{ left: `${xAt(ALERT_INDEX) * 100}%`, width: `${Math.max(0.6, x - xAt(ALERT_INDEX) * 100)}%`, background: C.hot }} />
-                <span className="t-label absolute top-[0.45rem] whitespace-nowrap pl-2 text-[0.55rem] text-apricot" style={{ left: `${xAt(ALERT_INDEX) * 100}%` }}>
+                <span className="t-label absolute top-[0.45rem] whitespace-nowrap pl-2 text-[0.74rem] text-apricot" style={{ left: `${xAt(ALERT_INDEX) * 100}%` }}>
                   {ALERT.severity} alert · {ALERT.status.toLowerCase()}
                 </span>
                 <span className="absolute top-0 h-full w-px" style={{ left: `${xAt(ALERT_INDEX) * 100}%`, background: `linear-gradient(${C.hot}, transparent)` }} />
@@ -275,7 +275,7 @@ export function Replay({ project, n }: WorldProps) {
             {dipShown && (
               <div className="absolute" style={{ left: `${xAt(F2_DIP.i) * 100}%`, top: `${yAt(F2_DIP.f2) * 100}%` }}>
                 <span className="absolute -left-[5px] -top-[5px] size-[10px] rounded-full border" style={{ borderColor: C.two }} />
-                <span className="t-label absolute right-3 top-3 w-max max-w-[13rem] text-right text-[0.58rem] leading-relaxed text-[var(--w-muted)]">
+                <span className="t-label absolute right-3 top-3 w-max max-w-[13rem] text-right text-[0.74rem] leading-relaxed text-[var(--w-muted)]">
                   <span style={{ color: C.two }}>{FIELDS[1]} · {f1d(F2_DIP.f2)}</span> · {fmtDay(F2_DIP.ts)} {fmtClock(F2_DIP.ts)}
                   <br />
                   no alert: not mapped
@@ -290,7 +290,7 @@ export function Replay({ project, n }: WorldProps) {
               <span className="absolute -left-[4.5px] -mt-[4.5px] size-[9px] rounded-full border-2" style={{ top: `${yAt(r.f2) * 100}%`, borderColor: C.two, background: surface }} />
             </div>
           </div>
-          <p className="t-label mt-3 flex flex-wrap justify-between gap-2 text-[0.6rem] text-[var(--w-muted)]">
+          <p className="t-label mt-3 flex flex-wrap justify-between gap-2 text-[0.74rem] text-[var(--w-muted)]">
             <span>x · reading order · dashed breaks are gaps between recording sessions</span>
             <span>y · value as recorded</span>
           </p>

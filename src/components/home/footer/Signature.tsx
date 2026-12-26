@@ -31,7 +31,7 @@ export function Signature({ time }: { time: string | null }) {
                 </span>
               </a>
           )}
-          <ul className="flex flex-wrap items-center gap-2 md:gap-2.5">
+          <ul className="flex flex-wrap items-center gap-2 max-sm:[&_.pill-ink]:!px-3 max-sm:[&_button]:!px-3 md:gap-2.5">
             {email?.display && (
               <li className="[&_button]:!bg-cream [&_button]:!text-ink">
                 <CopyEmail address={email.display} />

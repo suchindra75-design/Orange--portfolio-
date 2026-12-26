@@ -31,11 +31,11 @@ export function Mini({ project }: WorldProps) {
         <div className="inf-mini-head pointer-events-none absolute inset-0">
           <div className="absolute inset-y-[-6%] right-0 w-px" style={{ background: C.grid, opacity: 0.55 }} />
         </div>
-        <span className="t-label absolute right-0 -translate-y-[130%] text-[0.55rem] text-apricot/80 @max-[15rem]:hidden" style={{ top: `${yAt(COLD_MAX, MINI_RANGE.lo, MINI_RANGE.hi) * 100}%` }}>
+        <span className="t-label absolute right-0 -translate-y-[130%] text-[0.74rem] text-apricot/80 @max-[15rem]:hidden" style={{ top: `${yAt(COLD_MAX, MINI_RANGE.lo, MINI_RANGE.hi) * 100}%` }}>
           {COLD_MAX.toFixed(1)}
         </span>
       </div>
-      <div className="t-label absolute left-[7%] right-[7%] top-[8%] flex items-center justify-between gap-3 text-[0.58rem] text-[var(--w-muted,#A8968C)] @max-[15rem]:hidden">
+      <div className="t-label absolute left-[7%] right-[7%] top-[8%] flex items-center justify-between gap-3 text-[0.74rem] text-[var(--w-muted,#A8968C)] @max-[15rem]:hidden">
         <span className="flex items-center gap-2">
           <span className="inline-block size-1.5 rounded-full" style={{ background: C.two }} />
           Recorded data · replayed

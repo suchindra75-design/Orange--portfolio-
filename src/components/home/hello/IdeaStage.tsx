@@ -1,7 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { projects } from "@/content/projects";
 import { ProjectLink } from "@/components/chrome/Links";
 import { webglCapable } from "@/lib/capable";
@@ -12,6 +12,8 @@ import { bulb, createDots, pictureOf, type Dots, type Picture } from "./particle
 /** The order ideas turn into things: what he's building now comes first. */
 const ORDER = ["ev-charging-stations", "raya-assistant", "infinos-website", "brain-matrix", "esp32-home-automation", "simplein-school", "ai-3d-studio", "infinos-app"].map((s) => projects.find((p) => p.slug === s)!);
 const clamp = (v: number) => Math.min(1, Math.max(0, v));
+const noSubscribe = () => () => {};
+const canPlay = () => !prefersReducedMotion() && webglCapable().ok;
 const FLIGHT = 1.9; // seconds from one picture to the next
 
 /**
@@ -25,13 +27,16 @@ export function IdeaStage() {
   const track = useRef<HTMLDivElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
   const slot = useRef<HTMLDivElement>(null);
+  const words = useRef<HTMLHeadingElement>(null);
+  // The room for the scene is there from the start, so the page never grows under a reader.
+  const tall = useSyncExternalStore(noSubscribe, canPlay, () => false);
   const [live, setLive] = useState(false);
   const [at, setAt] = useState(0); // which project
   const [made, setMade] = useState(false); // is it an object yet, or still an idea
   const next = useRef<(() => void) | null>(null);
 
   useEffect(() => {
-    if (prefersReducedMotion() || !webglCapable().ok) return;
+    if (!canPlay()) return;
     const el = track.current!;
     const cv = canvas.current!;
     const n = window.innerWidth < 768 ? 18000 : 38000;
@@ -54,6 +59,18 @@ export function IdeaStage() {
       return cache.get(i)!;
     };
 
+    // Where the picture and the headline are on the canvas: they only move when something resizes.
+    let box: [number, number, number] = [0, 0, 1];
+    let text: [number, number, number, number] = [0, 0, 0, 0];
+    const measure = () => {
+      const c = cv.getBoundingClientRect();
+      const s = slot.current!.getBoundingClientRect();
+      const h = words.current!.getBoundingClientRect();
+      box = [s.left - c.left + s.width / 2, s.top - c.top + s.height / 2, Math.min(s.width, s.height / 0.86)];
+      text = [h.left - c.left, h.top - c.top, h.right - c.left, h.bottom - c.top];
+      dots?.resize();
+    };
+
     const frame = (ms: number) => {
       raf = near ? requestAnimationFrame(frame) : 0;
       if (!dots) return;
@@ -67,9 +84,7 @@ export function IdeaStage() {
       if (nowMade !== isMade) setMade((isMade = nowMade));
       if (choosing && goal === 1) busy = false;
       mouse.push += (mouse.want - mouse.push) * 0.1;
-      const c = cv.getBoundingClientRect();
-      const s = slot.current!.getBoundingClientRect();
-      dots.draw({ time: ms / 1000, t, loose, mx: mouse.x, my: mouse.y, push: mouse.push, box: [s.left - c.left + s.width / 2, s.top - c.top + s.height / 2, Math.min(s.width, s.height / 0.86)] });
+      dots.draw({ time: ms / 1000, t, loose, mx: mouse.x, my: mouse.y, push: mouse.push, box, words: text });
     };
 
     const boot = async () => {
@@ -79,9 +94,9 @@ export function IdeaStage() {
       if (!first || gone) return d.dispose();
       from = bulb(n);
       to = first;
-      d.resize();
       d.setPair(from, to);
       dots = d;
+      measure();
       setLive(true);
       next.current = async () => {
         if (busy) return;
@@ -115,8 +130,8 @@ export function IdeaStage() {
       { rootMargin: "60% 0px" },
     );
     io.observe(el);
-    const ro = new ResizeObserver(() => dots?.resize());
-    ro.observe(cv);
+    const ro = new ResizeObserver(measure);
+    for (const x of [cv, slot.current!, words.current!]) ro.observe(x);
     const move = (e: PointerEvent) => {
       const c = cv.getBoundingClientRect();
       mouse.x = e.clientX - c.left;
@@ -143,10 +158,10 @@ export function IdeaStage() {
   const project = ORDER[at];
   const showing = made || !live;
   return (
-    <div ref={track} className="idea" data-live={live || undefined}>
+    <div ref={track} className="idea" data-tall={tall || undefined}>
       <div className="idea-stage">
         <canvas ref={canvas} aria-hidden="true" className="idea-canvas" />
-        <h2 id="intro-title" className="t-name idea-words" data-made={showing || undefined}>
+        <h2 ref={words} id="intro-title" className="t-name idea-words" data-made={showing || undefined}>
           I build what goes between <span className="idea-a">an idea</span> and <span className="idea-b">a product that works.</span>
         </h2>
         <div ref={slot} className="idea-slot">{!live && <Image src={`/bench/${project.slug}.webp`} alt="" width={1000} height={760} sizes="(min-width: 768px) 46vw, 90vw" />}</div>

@@ -59,6 +59,14 @@ export function HowIBuild() {
       wires.forEach((w) => w.setAttribute("d", d));
       el.style.setProperty("--sx", `${s.x + s.w / 2}px`);
       el.style.setProperty("--sy", `${y0}px`);
+      // The orange spreads at one speed, and every piece of text turns dark as the edge reaches it.
+      const sx = s.x + s.w / 2;
+      const far = Math.hypot(Math.max(sx, o.width - sx), Math.max(y0, o.height - y0));
+      el.style.setProperty("--far", `${Math.ceil(far)}px`);
+      el.querySelectorAll<HTMLElement>("[data-ink]").forEach((t) => {
+        const r = at(t);
+        t.style.setProperty("--at", Math.min(1, Math.hypot(r.x + Math.min(r.w, 260) / 2 - sx, r.y + r.h / 2 - y0) / far).toFixed(3));
+      });
     };
     lay();
     const ro = new ResizeObserver(lay);
@@ -84,10 +92,14 @@ export function HowIBuild() {
     const steps = new IntersectionObserver(
       ([e]) => {
         window.clearTimeout(wait);
-        if (e.isIntersecting && !touched) wait = window.setTimeout(() => {
-            alone.current = performance.now();
-            c.plug(true);
-          }, 3200);
+        if (touched) return;
+        const self = () => {
+          alone.current = performance.now();
+          c.plug(true);
+        };
+        if (e.isIntersecting) wait = window.setTimeout(self, 2200);
+        // Scrolled past without a touch: the steps below still light up as they are read.
+        else if (e.boundingClientRect.top < 0) self();
       },
       { rootMargin: "0px 0px -35% 0px" },
     );
@@ -162,7 +174,7 @@ export function HowIBuild() {
         <path data-wire className="power-pulse" />
       </svg>
       <div className="section relative">
-        <h2 id="how-title" className="t-name max-w-[18ch] text-[clamp(2.4rem,5vw,4.6rem)] leading-[0.98] tracking-[-0.04em]">
+        <h2 data-ink id="how-title" className="t-name max-w-[18ch] text-[clamp(2.4rem,5vw,4.6rem)] leading-[0.98] tracking-[-0.04em]">
           I direct the process. AI is a powerful partner in it.
         </h2>
         <div className="power-rig" data-rig>
@@ -170,14 +182,14 @@ export function HowIBuild() {
             <i />
             <i />
           </span>
-          <p className="power-hint">{on ? "Pull it out to switch off" : "Plug it in"}</p>
+          <p data-ink className="power-hint">{on ? "Pull it out to switch off" : "Plug it in"}</p>
         </div>
         <ol className="power-steps">
           {STEPS.map((s) => (
             <li key={s.k} data-step className="power-step">
               <span data-node aria-hidden="true" className="power-node" />
               <Image src={`/bench/${s.pic}.webp`} alt="" width={1000} height={760} sizes="(min-width: 768px) 17vw, 42vw" />
-              <div>
+              <div data-ink>
                 <h3>{s.k}</h3>
                 <p>{s.t}</p>
               </div>
@@ -185,7 +197,7 @@ export function HowIBuild() {
           ))}
         </ol>
         <div className="mt-14 flex flex-wrap items-center gap-x-6 gap-y-3">
-          <span className="text-[1.05rem] font-semibold">Tools I direct</span>
+          <span data-ink className="text-[1.05rem] font-semibold">Tools I direct</span>
           {site.aiTools.map((t, i) => (
             <span key={t} className="land-sticker sticker text-[clamp(1rem,1.4vw,1.2rem)]" style={{ rotate: `${[-3, 2, -2, 3][i % 4]}deg` }}>
               {t}

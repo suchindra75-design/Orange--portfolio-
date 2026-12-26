@@ -372,7 +372,7 @@ function OpenScrub({ n }: { n?: string[] }) {
                   </li>
                 ))}
               </ol>
-              <p className="t-label mt-3 flex flex-wrap items-center gap-x-3 gap-y-1 text-[0.6rem] text-[var(--w-muted)]">
+              <p className="t-label mt-3 flex flex-wrap items-center gap-x-3 gap-y-1 text-[0.74rem] text-[var(--w-muted)]">
                 <span className="sim sim-light landscape:hidden">{BADGE}</span>
                 <span>{loaded < total ? `Frames ${loaded}/${total} · ` : `${total} frames · `}© INFINOS Tech</span>
               </p>

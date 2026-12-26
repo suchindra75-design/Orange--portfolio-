@@ -140,17 +140,17 @@ export function HeroVisual({ project }: WorldProps) {
           <Grid cols={28} />
           {/* recording days along the top */}
           {DAY_LABELS.map((l) => (
-            <span key={l.text} className={`t-label absolute -top-7 whitespace-nowrap text-[0.6rem] text-[var(--w-muted)] ${l.center ? "-translate-x-1/2" : ""}`} style={{ left: `${l.x * 100}%` }}>
+            <span key={l.text} className={`t-label absolute -top-7 whitespace-nowrap text-[0.74rem] text-[var(--w-muted)] ${l.center ? "-translate-x-1/2" : ""}`} style={{ left: `${l.x * 100}%` }}>
               {l.text}
             </span>
           ))}
           {/* y ticks, right edge */}
           {Y_TICKS.map((t) => (
-            <span key={t} className="t-label absolute -right-7 -translate-y-1/2 text-[0.58rem] tabular-nums text-[var(--w-muted)] opacity-70" style={{ top: `${yAt(t) * 100}%` }}>
+            <span key={t} className="t-label absolute -right-7 -translate-y-1/2 text-[0.74rem] tabular-nums text-[var(--w-muted)] opacity-70" style={{ top: `${yAt(t) * 100}%` }}>
               {t}
             </span>
           ))}
-          <span className="t-label absolute left-0 -translate-y-[135%] text-[0.58rem] text-apricot/85" style={{ top: `${ty}%` }}>
+          <span className="t-label absolute left-0 -translate-y-[135%] text-[0.74rem] text-apricot/85" style={{ top: `${ty}%` }}>
             {COLD_MAX.toFixed(1)} · cold max (app default)
           </span>
           {/* the alert opened on the very first reading */}

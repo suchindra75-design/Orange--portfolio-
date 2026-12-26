@@ -128,11 +128,11 @@ export function HeroVisual() {
               className="flex flex-col justify-start pl-2 pt-1 md:justify-center md:pl-0 md:pt-0 md:text-right"
               style={{ animation: reduced ? undefined : `fade-in 0.5s ease-out ${0.15 + i * 0.09}s both` }}
             >
-              <span className="t-label w-fit rounded-[2px] md:self-end bg-[#F5EEE3]/85 px-1 text-[0.56rem] leading-tight md:bg-transparent md:px-0 md:text-[0.64rem]" style={{ color: i === 0 ? PAPER.ink : ln.color === PAPER.muted ? PAPER.ink : (LABEL_INK[ln.color] ?? ln.color) }}>
+              <span className="t-label w-fit rounded-[2px] md:self-end bg-[#F5EEE3]/85 px-1 text-[0.74rem] leading-tight md:bg-transparent md:px-0" style={{ color: i === 0 ? PAPER.ink : ln.color === PAPER.muted ? PAPER.ink : (LABEL_INK[ln.color] ?? ln.color) }}>
                 <span className="mr-2">{String(i + 1).padStart(2, "0")}</span>
                 {ln.name}
               </span>
-              <span className="t-label hidden text-[0.56rem] leading-tight md:block" style={{ color: PAPER.muted }}>
+              <span className="t-label hidden text-[0.74rem] leading-tight md:block" style={{ color: PAPER.muted }}>
                 {ln.sub.replace(" · µV", "")}
                 {ln.sub.endsWith("µV") && <span className="normal-case"> · µV</span>}
               </span>
@@ -140,7 +140,7 @@ export function HeroVisual() {
           ))}
         </ol>
         <div className="absolute left-0 right-[var(--gutter)] top-full mt-3 flex items-center justify-between gap-3">
-          <span className="t-label hidden text-[0.6rem] sm:inline" style={{ color: PAPER.muted }}>
+          <span className="t-label hidden text-[0.74rem] sm:inline" style={{ color: PAPER.muted }}>
             Live EEG · montage stack · six channels
           </span>
           <span className="sim sim-light ml-auto">Synthetic signal · illustration</span>

@@ -2,6 +2,7 @@
 
 import dynamic from "next/dynamic";
 import { useEffect, useRef, useState } from "react";
+import { ScrollTrigger } from "@/lib/gsap";
 import { prefersReducedMotion } from "@/lib/hooks";
 import { webglCapable } from "@/lib/capable";
 import { CHIP_ORDER, GREETING, INTENTS } from "../footer/answers";
@@ -38,6 +39,7 @@ export function RayaTile() {
     setAsked(id);
     setText(reply);
     setTyped(prefersReducedMotion() ? reply.length : 0);
+    window.setTimeout(() => ScrollTrigger.refresh(), 80);
   };
 
   return (
@@ -47,11 +49,12 @@ export function RayaTile() {
           {near && <VoiceOrb colors={ORB} activity={speaking ? 0.35 + 0.4 * Math.abs(Math.sin(typed * 0.21)) : 0.06} className="w-full" />}
         </div>
         <h3 className="hello-title self-end sm:self-auto">RAYA, my voice assistant</h3>
-          {/* Room for the longest reply, so the tile never changes height as it types. */}
+          {/* The whole reply is laid out from the start (unseen), so the tile changes height once, on the tap. */}
           <p className="hello-says relative text-cream/85">
             <span aria-hidden="true">
               {text.slice(0, typed)}
               {speaking && <span className="ask-caret" />}
+              <span className="opacity-0">{text.slice(typed)}</span>
             </span>
             <span className="sr-only" aria-live="polite">
               {asked ? text : ""}

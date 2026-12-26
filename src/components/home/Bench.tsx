@@ -145,6 +145,7 @@ export function Bench({ hero, card, fig }: { hero: RefObject<HTMLElement | null>
         hitsRef.current?.toggleAttribute("data-on", overview);
         hero.current?.toggleAttribute("data-bench-on", s.crane > 0.82);
         hero.current?.toggleAttribute("data-touring", t.w > 0.35);
+        hero.current?.toggleAttribute("data-toured", s.step >= N);
         hero.current?.toggleAttribute("data-flying", !!s.focus);
         // No visible load: until the 3D bench has drawn, its still stands in, arriving as the crane does.
         if (s.crane > 0.02) setPoster(true);
@@ -172,14 +173,16 @@ export function Bench({ hero, card, fig }: { hero: RefObject<HTMLElement | null>
       const proxy = { p: 0 };
       const from = { immediateRender: false };
       const craneLen = () => window.innerHeight * 1.3;
+      // Reduced motion: the crane is a cut, half way through its scroll.
+      const setCrane = (p: number) => bench.set({ crane: reduced ? (p > 0.5 ? 1 : 0) : p });
+      // (A re-measure rewinds the timeline and restores it silently, so onRefresh says where it is.)
       const tl = gsap.timeline({
         // scrub: true, because Lenis already smooths the scroll: smoothing it again made the crane trail the page.
-        scrollTrigger: { id: "crane", trigger: stage, start: "top top", end: () => `+=${craneLen()}`, scrub: true, invalidateOnRefresh: true },
+        scrollTrigger: { id: "crane", trigger: stage, start: "top top", end: () => `+=${craneLen()}`, scrub: true, invalidateOnRefresh: true, onRefresh: (self) => setCrane(self.progress) },
       });
       const onCrane = () => {
         if (proxy.p > 0 && heroIntro.tl && heroIntro.tl.progress() < 1) heroIntro.tl.progress(1);
-        // Reduced motion: the crane is a cut, half way through its scroll.
-        bench.set({ crane: reduced ? (proxy.p > 0.5 ? 1 : 0) : proxy.p });
+        setCrane(proxy.p);
       };
       tl.to(proxy, { p: 1, duration: 1, ease: "none", onUpdate: onCrane }, 0)
         .fromTo(root.querySelector("h1"), { yPercent: 0, autoAlpha: 1 }, { yPercent: -45, autoAlpha: 0, duration: 0.42, ease: "power1.in", ...from }, 0.04)
@@ -337,7 +340,7 @@ export function Bench({ hero, card, fig }: { hero: RefObject<HTMLElement | null>
                   <span className="t-label w-5 shrink-0 text-ink/70">{p.index}</span>
                   <span className="min-w-0">
                     <span className={`block text-[1.02rem] font-bold leading-tight tracking-[-0.01em] ${hover === p.slug ? "hl" : ""}`}>{p.title}</span>
-                    <span className="t-label block text-[0.66rem] leading-snug text-ink/70">{p.status.label}</span>
+                    <span className="t-label block leading-snug text-ink/70">{p.status.label}</span>
                   </span>
                 </ProjectLink>
               </li>
@@ -367,7 +370,7 @@ export function Bench({ hero, card, fig }: { hero: RefObject<HTMLElement | null>
             <p className="mt-3 text-[1rem] leading-snug text-ink/85 max-sm:line-clamp-2 max-sm:text-[0.92rem]">{cur.oneLine}</p>
             <ul className="mt-4 flex flex-wrap gap-1.5 max-sm:hidden" aria-label="Built with">
               {cur.stack.slice(0, 5).map((s) => (
-                <li key={s} className="t-label rounded-full border-2 border-ink/80 px-2 py-0.5 text-[0.62rem]">
+                <li key={s} className="t-label rounded-full border-2 border-ink/80 px-2.5 py-0.5">
                   {s}
                 </li>
               ))}

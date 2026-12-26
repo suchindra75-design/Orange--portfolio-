@@ -8,13 +8,13 @@ export type Dots = {
   setPair(a: Picture, b: Picture): void;
   resize(): void;
   /** t: a → b, 0…1. loose: 1 = adrift all over the stage, 0 = gathered. push: the cursor's strength. */
-  draw(s: { time: number; t: number; loose: number; mx: number; my: number; push: number; box: [number, number, number] }): void;
+  draw(s: { time: number; t: number; loose: number; mx: number; my: number; push: number; box: [number, number, number]; words: [number, number, number, number] }): void;
   dispose(): void;
 };
 
 const VERT = `
 attribute vec2 a; attribute vec2 b; attribute vec3 ca; attribute vec3 cb; attribute vec4 r;
-uniform vec2 res; uniform vec3 box; uniform vec3 mouse; uniform float time, t, loose, size;
+uniform vec2 res; uniform vec4 words; uniform vec3 box; uniform vec3 mouse; uniform float time, t, loose, size;
 varying vec3 col; varying float soft;
 void main() {
   float k = clamp(t * 1.55 - r.x * .55, 0., 1.);
@@ -33,11 +33,15 @@ void main() {
   float reach = 92.;
   float f = exp(-dot(d, d) / (reach * reach)) * mouse.z;
   p += normalize(d + .001) * f * (46. + 50. * r.x);
-  gl_Position = vec4(p.x / res.x * 2. - 1., 1. - p.y / res.y * 2., 0., 1.);
   float away = max(l, fly);
+  gl_Position = vec4(p.x / res.x * 2. - 1., 1. - p.y / res.y * 2., 0., 1.);
   gl_PointSize = size * mix(1., .55 + r.x * .9, away) * (1. + f * .5);
   col = mix(mix(ca, cb, k), mix(vec3(.93, .33, .09), vec3(1., .85, .63), r.x), max(l * .9, fly * .55));
-  soft = mix(1., .35 + .6 * r.x, l);
+  // Adrift, two dots in three are out; and none crosses the headline.
+  soft = mix(1., step(.64, r.z) * (.45 + .5 * r.x), l);
+  vec2 q = abs(p - (words.xy + words.zw) * .5) - (words.zw - words.xy) * .5;
+  float clear = length(max(q, 0.));
+  soft *= mix(1., smoothstep(0., 210., clear + 40. * r.y), away);
 }`;
 const FRAG = `
 precision mediump float; varying vec3 col; varying float soft;
@@ -72,7 +76,7 @@ export function createDots(canvas: HTMLCanvasElement, n: number, dpr: (w: number
   for (let i = 0; i < rnd.length; i++) rnd[i] = Math.random();
   put("r", rnd, 4);
   const u = (name: string) => gl.getUniformLocation(prog, name);
-  const U = { res: u("res"), box: u("box"), mouse: u("mouse"), time: u("time"), t: u("t"), loose: u("loose"), size: u("size") };
+  const U = { res: u("res"), box: u("box"), words: u("words"), mouse: u("mouse"), time: u("time"), t: u("t"), loose: u("loose"), size: u("size") };
   let w = 1;
   let h = 1;
   let ratio = 1;
@@ -96,6 +100,7 @@ export function createDots(canvas: HTMLCanvasElement, n: number, dpr: (w: number
       gl.clear(gl.COLOR_BUFFER_BIT);
       gl.uniform2f(U.res, w, h);
       gl.uniform3f(U.box, s.box[0], s.box[1], s.box[2]);
+      gl.uniform4f(U.words, s.words[0], s.words[1], s.words[2], s.words[3]);
       gl.uniform3f(U.mouse, s.mx, s.my, s.push);
       gl.uniform1f(U.time, s.time);
       gl.uniform1f(U.t, s.t);

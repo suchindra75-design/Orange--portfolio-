@@ -74,11 +74,11 @@ function ColdRule() {
       <div className="relative mt-8 pt-20 md:mt-10" aria-hidden="true">
         {/* the first reading in the replay below */}
         <div className="absolute top-2 -translate-x-full pr-2 text-right" style={{ left: `${pct(FIRST.f1)}%` }}>
-          <p className="t-label whitespace-nowrap text-[0.6rem] text-apricot">first reading · {f1d(FIRST.f1)}</p>
-          <p className="t-label whitespace-nowrap text-[0.6rem] text-[var(--w-muted)]">→ critical</p>
+          <p className="t-label whitespace-nowrap text-[0.74rem] text-apricot">first reading · {f1d(FIRST.f1)}</p>
+          <p className="t-label whitespace-nowrap text-[0.74rem] text-[var(--w-muted)]">→ critical</p>
         </div>
         <span className="absolute top-2 h-[calc(100%-1.6rem)] w-px bg-apricot" style={{ left: `${pct(FIRST.f1)}%` }} />
-        <div className="t-label relative mb-2 h-4 text-[0.58rem]">
+        <div className="t-label relative mb-2 h-4 text-[0.74rem]">
           <span className="absolute -translate-x-1/2" style={{ left: `${pct(COLD_MAX / 2)}%`, color: C.two }}>
             in range
           </span>
@@ -94,7 +94,7 @@ function ColdRule() {
             <span key={k} style={{ width: `${pct(z.b) - pct(z.a)}%`, background: z.c, opacity: z.o }} />
           ))}
         </div>
-        <div className="t-label relative mt-2 h-4 text-[0.58rem] tabular-nums text-[var(--w-muted)]">
+        <div className="t-label relative mt-2 h-4 text-[0.74rem] tabular-nums text-[var(--w-muted)]">
           {[-COLD_MARGIN, 0, COLD_MAX, COLD_MAX + COLD_MARGIN].map((v) => (
             <span key={v} className="absolute -translate-x-1/2" style={{ left: `${pct(v)}%` }}>
               {v}
@@ -102,7 +102,7 @@ function ColdRule() {
           ))}
         </div>
       </div>
-      <p className="t-label mt-8 border-t border-current/10 pt-4 text-[0.6rem] leading-relaxed text-[var(--w-muted)] md:mt-auto">Hot compartment 50–70 °C (margin 5) · humidity 20–85 % (margin 10) · per-bag thresholds override these</p>
+      <p className="t-label mt-8 border-t border-current/10 pt-4 text-[0.74rem] leading-relaxed text-[var(--w-muted)] md:mt-auto">Hot compartment 50–70 °C (margin 5) · humidity 20–85 % (margin 10) · per-bag thresholds override these</p>
     </figure>
   );
 }
@@ -177,7 +177,7 @@ export function Pipeline({ project, n }: WorldProps) {
               </p>
               <p className="mt-2 text-[0.88rem] leading-relaxed opacity-75">{s.body}</p>
               {s.hot && (
-                <p className="t-label mt-3 flex flex-wrap gap-1.5 text-[0.58rem]">
+                <p className="t-label mt-3 flex flex-wrap gap-1.5 text-[0.74rem]">
                   <span className="rounded-full border px-2 py-0.5" style={{ borderColor: `${C.hot}99`, color: C.hot }}>
                     warning
                   </span>

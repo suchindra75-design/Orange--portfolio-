@@ -110,7 +110,7 @@ export function IdBadge() {
               <Slot />
               <div className="flex items-baseline justify-between">
                 <span className="t-name text-[1.35rem] tracking-[-0.04em]">{site.initials}</span>
-                <span className="t-label rounded-full border-2 border-ink px-2 py-px text-[0.6rem] font-bold">{site.now.badge}</span>
+                <span className="t-label rounded-full border-2 border-ink px-2 py-px text-[0.74rem] font-bold">{site.now.badge}</span>
               </div>
               <div className="relative mt-3 aspect-[4/4.3] overflow-hidden rounded-[12px] border-2 border-ink bg-pop">
                 <Image src="/me/badge.webp" alt={`${site.name}: his photograph, toned ink and cream on orange`} fill sizes="(max-width: 1023px) 18.25rem, 19.5rem" className="object-cover object-top" />

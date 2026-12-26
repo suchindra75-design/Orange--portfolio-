@@ -69,7 +69,7 @@ export function RayaChat({ time, onClose }: { time: string | null; onClose: () =
           <p id="raya-title" className="font-bold leading-tight">
             RAYA
           </p>
-          <p className="t-label text-[0.62rem] text-cream/55">Suchindra’s assistant</p>
+          <p className="t-label text-[0.74rem] text-cream/55">Suchindra’s assistant</p>
         </div>
         <button type="button" onClick={onClose} aria-label="Close RAYA" className="grid size-9 place-items-center rounded-full border border-cream/20 text-lg leading-none hover:bg-cream hover:text-ink">
           ×
@@ -140,7 +140,7 @@ export function RayaChat({ time, onClose }: { time: string | null; onClose: () =
               ↑
             </button>
           </form>
-          <p className="t-label mt-2.5 text-[0.58rem] text-cream/45">Scripted replies in RAYA’s voice · the real RAYA runs on my Mac</p>
+          <p className="t-label mt-2.5 text-[0.74rem] text-cream/45">Scripted replies in RAYA’s voice · the real RAYA runs on my Mac</p>
         </div>
     </div>
   );
