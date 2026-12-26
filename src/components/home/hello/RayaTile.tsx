@@ -41,7 +41,7 @@ export function RayaTile() {
   };
 
   return (
-    <div ref={root} className="hello-tile bg-graphite text-cream lg:col-span-7">
+    <div ref={root} className="hello-tile bg-graphite text-cream lg:col-span-8">
       <div className="hello-raya">
         <div className="hello-orb" aria-hidden="true">
           {near && <VoiceOrb colors={ORB} activity={speaking ? 0.35 + 0.4 * Math.abs(Math.sin(typed * 0.21)) : 0.06} className="w-full" />}

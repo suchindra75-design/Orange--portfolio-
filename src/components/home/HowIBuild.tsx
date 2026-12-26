@@ -1,12 +1,14 @@
 "use client";
 
 import Image from "next/image";
-import { useRef, type CSSProperties } from "react";
-import { gsap, MOTION, ScrollTrigger, useGSAP } from "@/lib/gsap";
+import { useEffect, useRef, useState } from "react";
+import { gsap, useGSAP } from "@/lib/gsap";
+import { prefersReducedMotion } from "@/lib/hooks";
 import { site } from "@/content/site";
 import type { ProjectSlug } from "@/content/projects";
+import { hangCable, type Cable } from "./hello/cable";
 
-/** Each step borrows one of his own objects off the bench as its picture. */
+/** Each step borrows one of his own objects off the bench as the thing the current switches on. */
 const STEPS: { k: string; t: string; pic: ProjectSlug }[] = [
   { k: "Idea", t: "Start from a problem worth solving, and who it’s for.", pic: "ev-charging-stations" },
   { k: "Think", t: "Decide what must work, and what must never break.", pic: "infinos-website" },
@@ -17,106 +19,188 @@ const STEPS: { k: string; t: string; pic: ProjectSlug }[] = [
 ];
 
 /**
- * Six steps, each with one of his objects.
- *   wide     six panels side by side, one open at a time: scrolling walks through them, and
- *            pointing at or clicking one opens it and keeps it open.
- *   phones   the screen holds (CSS sticky, .how-pin in globals.css) while the six words glide past
- *            sideways in giant type, pausing on each; the word you're on fills in cream.
- *   reduced motion, no JS: the plain list.
+ * HOW I BUILD: A CIRCUIT YOU CLOSE. The section arrives with the power off: six dark objects on a
+ * dead wire, and a plug swinging on its cable. Drag the plug into the socket (or click it, or press
+ * Enter on it) and the room floods orange, current runs down the wire and each step lights in turn.
+ * Pull it out and the lights go off. If nobody touches it for a few seconds it plugs itself in, so
+ * no one leaves without seeing it. Everything is readable with the power off.
  */
 export function HowIBuild() {
   const root = useRef<HTMLElement>(null);
+  const cable = useRef<Cable | null>(null);
+  const alone = useRef(-9999); // when it last plugged itself in
+  const [on, setOn] = useState(false);
+
+  // The wire from the socket to the six steps, drawn from where things really are.
+  useEffect(() => {
+    const el = root.current!;
+    const $ = <T extends Element>(q: string) => el.querySelector<T>(q)!;
+    const wires = Array.from(el.querySelectorAll<SVGPathElement>("[data-wire]"));
+    const lay = () => {
+      const o = el.getBoundingClientRect();
+      const at = (q: Element) => {
+        const r = q.getBoundingClientRect();
+        return { x: r.left - o.left, y: r.top - o.top, w: r.width, h: r.height };
+      };
+      const s = at($("[data-socket]"));
+      const nodes = Array.from(el.querySelectorAll("[data-node]")).map(at);
+      const first = nodes[0];
+      const last = nodes[nodes.length - 1];
+      const c = (n: typeof first) => ({ x: n.x + n.w / 2, y: n.y + n.h / 2 });
+      const y0 = s.y + s.h / 2;
+      const a = c(first);
+      const z = c(last);
+      const across = Math.abs(z.y - a.y) < 4;
+      const x1 = across ? s.x - 34 : a.x;
+      const r = 22;
+      const d = across
+        ? `M${s.x + 6} ${y0}H${x1 + r}Q${x1} ${y0} ${x1} ${y0 + r}V${a.y - r}Q${x1} ${a.y} ${x1 + r} ${a.y}H${z.x}`
+        : `M${s.x + 6} ${y0}H${x1 + r}Q${x1} ${y0} ${x1} ${y0 + r}V${z.y}`;
+      wires.forEach((w) => w.setAttribute("d", d));
+      el.style.setProperty("--sx", `${s.x + s.w / 2}px`);
+      el.style.setProperty("--sy", `${y0}px`);
+    };
+    lay();
+    const ro = new ResizeObserver(lay);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
+
+  useEffect(() => {
+    const el = root.current!;
+    let wait = 0;
+    let touched = false;
+    const c = hangCable(el, {
+      still: prefersReducedMotion(),
+      onPlug: setOn,
+      onTouch: () => {
+        touched = true;
+        window.clearTimeout(wait);
+      },
+    });
+    cable.current = c;
+    const seen = new IntersectionObserver(([e]) => c.run(e.isIntersecting));
+    seen.observe(el);
+    const steps = new IntersectionObserver(
+      ([e]) => {
+        window.clearTimeout(wait);
+        if (e.isIntersecting && !touched) wait = window.setTimeout(() => {
+            alone.current = performance.now();
+            c.plug(true);
+          }, 3200);
+      },
+      { rootMargin: "0px 0px -35% 0px" },
+    );
+    steps.observe(el.querySelector("[data-socket]")!);
+    return () => {
+      window.clearTimeout(wait);
+      seen.disconnect();
+      steps.disconnect();
+      c.dispose();
+    };
+  }, []);
+
+  // The nav bar re-reads the ground under it when the lights change.
+  useEffect(() => void window.dispatchEvent(new Event("nav:ground")), [on]);
+
+  // Power: the current runs down the wire, and each step lights as it passes.
   useGSAP(
     () => {
-      const $ = <T extends HTMLElement>(q: string) => root.current!.querySelector<T>(q)!;
-      const track = $("[data-track]");
-      const mm = gsap.matchMedia();
-      mm.add("(min-width: 768px)", () => {
-        const items = gsap.utils.toArray<HTMLElement>("[data-step]", root.current);
-        let mine = false; // once the visitor picks a panel, scrolling stops choosing for them
-        const open = (i: number) => items.forEach((el, n) => el.toggleAttribute("data-open", n === i));
-        open(0);
-        const pick = (e: Event) => {
-          const i = items.indexOf((e.target as HTMLElement).closest<HTMLElement>("[data-step]")!);
-          if (i < 0) return;
-          mine = true;
-          open(i);
-        };
-        const list = $("[data-steps]");
-        const evs = ["pointerover", "click"] as const;
-        evs.forEach((n) => list.addEventListener(n, pick));
-        const st = ScrollTrigger.create({
-          trigger: list,
-          start: "center 78%",
-          end: "center 30%",
-          onUpdate: (self) => !mine && open(Math.min(items.length - 1, Math.floor(self.progress * items.length))),
-          onLeaveBack: () => (mine = false),
-        });
-        return () => {
-          st.kill();
-          evs.forEach((n) => list.removeEventListener(n, pick));
-          items.forEach((el) => el.removeAttribute("data-open"));
-        };
-      });
-      mm.add("(max-width: 767px) and (min-height: 560px) and (orientation: portrait) and (prefers-reduced-motion: no-preference)", () => {
-        const list = $("[data-steps]");
-        const items = gsap.utils.toArray<HTMLElement>("[data-step]", root.current);
-        const last = items.length - 1;
-        let on = -1;
-        const light = (i: number) => {
-          if (i === on) return;
-          items[on]?.removeAttribute("data-on");
-          items[i].setAttribute("data-on", "");
-          on = i;
-        };
+      const steps = gsap.utils.toArray<HTMLElement>("[data-step]", root.current);
+      const live = root.current!.querySelector<SVGPathElement>("[data-live-wire]")!;
+      const light = (n: number) => steps.forEach((s, i) => s.toggleAttribute("data-lit", i < n));
+      if (!on) {
         light(0);
-        const tl = gsap.timeline({
-          defaults: { duration: 1, ease: "power2.inOut" }, // eased per step, so each word gets a pause
-          scrollTrigger: { trigger: $("[data-pin]"), start: "top top", end: "bottom bottom", scrub: MOTION.scrub, invalidateOnRefresh: true },
-          onUpdate: () => light(Math.round(tl.progress() * last)),
-        });
-        for (let i = 1; i <= last; i++) {
-          tl.to(list, { x: () => -items[i].offsetLeft + items[0].offsetLeft }, i - 1)
-            .to("[data-spark]", { x: () => (track.offsetWidth * i) / last }, i - 1)
-            .fromTo("[data-line]", { scaleX: (i - 1) / last }, { scaleX: i / last, immediateRender: i === 1 }, i - 1);
+        gsap.set(live, { strokeDashoffset: 1 });
+        return;
+      }
+      if (prefersReducedMotion()) {
+        light(steps.length);
+        gsap.set(live, { strokeDashoffset: 0 });
+        return;
+      }
+      const run = { k: 0 };
+      const total = live.getTotalLength();
+      const box = root.current!.getBoundingClientRect();
+      // How far along the wire each step's node is, measured once per run.
+      const marks = steps.map((s) => {
+        const r = s.querySelector("[data-node]")!.getBoundingClientRect();
+        const x = r.left - box.left + r.width / 2;
+        const y = r.top - box.top + r.height / 2;
+        let best = 1;
+        let near = Infinity;
+        for (let i = 0; i <= 160; i++) {
+          const q = live.getPointAtLength((total * i) / 160);
+          const d = Math.hypot(q.x - x, q.y - y);
+          if (d < near) {
+            near = d;
+            best = i / 160;
+          }
         }
-        return () => items.forEach((el) => el.removeAttribute("data-on"));
+        return best;
+      });
+      gsap.to(run, {
+        k: 1,
+        duration: 2.4,
+        delay: 0.15,
+        ease: "power1.inOut",
+        onUpdate: () => {
+          live.style.strokeDashoffset = String(1 - run.k);
+          light(marks.filter((m) => m <= run.k + 0.004).length);
+        },
       });
     },
-    { scope: root },
+    { scope: root, dependencies: [on], revertOnUpdate: true },
   );
+
   return (
-    <section ref={root} data-ground="light" aria-labelledby="how-title" className="curtain sheet-m section bg-pop py-[clamp(6rem,16svh,10rem)] text-ink">
-      <div data-pin className="how-pin">
-        <div className="how-stage">
-          <h2 id="how-title" className="t-name max-w-[18ch] text-[clamp(2.4rem,5vw,4.6rem)] leading-[0.98] tracking-[-0.04em]">
-            I direct the process. AI is a <span className="text-cream">powerful partner</span> in it.
-          </h2>
-          <div data-track className="how-line relative hidden md:!hidden" aria-hidden="true">
-            <div data-line className="h-px origin-left bg-gradient-to-r from-ink/40 via-ink/70 to-ink max-md:h-[3px] max-md:rounded-full max-md:bg-ink" />
-            <span data-spark className="absolute left-0 top-1/2 size-2.5 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-ink bg-cream max-md:size-4" />
-          </div>
-          <ol data-steps className="how-steps mt-8 grid gap-8 md:mt-14 md:gap-3">
-            {STEPS.map((s) => (
-              <li key={s.k} data-step style={{ "--len": s.k.length } as CSSProperties} className="how-step border-t border-ink/20 pt-5 md:border-0 md:pt-0">
-                <Image src={`/bench/${s.pic}.webp`} alt="" width={1000} height={760} sizes="(min-width: 768px) 34vw, 74vw" className="how-pic" />
-                <div className="how-words">
-                  <h3 className="mt-2 text-[1.6rem] font-bold tracking-[-0.03em]">{s.k}</h3>
-                  <p className="t-body mt-2 text-[0.95rem] text-ink/80">{s.t}</p>
-                </div>
-              </li>
-            ))}
-          </ol>
+    <section ref={root} data-ground={on ? "light" : "dark"} data-on={on || undefined} aria-labelledby="how-title" className="sheet-m power">
+      <div aria-hidden="true" className="power-flood" />
+      <svg aria-hidden="true" className="power-wires">
+        <path data-wire className="power-dead" />
+        <path data-wire data-live-wire pathLength={1} className="power-live" />
+        <path data-wire className="power-pulse" />
+      </svg>
+      <div className="section relative">
+        <h2 id="how-title" className="t-name max-w-[18ch] text-[clamp(2.4rem,5vw,4.6rem)] leading-[0.98] tracking-[-0.04em]">
+          I direct the process. AI is a powerful partner in it.
+        </h2>
+        <div className="power-rig" data-rig>
+          <span data-socket aria-hidden="true" className="power-socket">
+            <i />
+            <i />
+          </span>
+          <p className="power-hint">{on ? "Pull it out to switch off" : "Plug it in"}</p>
+        </div>
+        <ol className="power-steps">
+          {STEPS.map((s) => (
+            <li key={s.k} data-step className="power-step">
+              <span data-node aria-hidden="true" className="power-node" />
+              <Image src={`/bench/${s.pic}.webp`} alt="" width={1000} height={760} sizes="(min-width: 768px) 17vw, 42vw" />
+              <div>
+                <h3>{s.k}</h3>
+                <p>{s.t}</p>
+              </div>
+            </li>
+          ))}
+        </ol>
+        <div className="mt-14 flex flex-wrap items-center gap-x-6 gap-y-3">
+          <span className="text-[1.05rem] font-semibold">Tools I direct</span>
+          {site.aiTools.map((t, i) => (
+            <span key={t} className="land-sticker sticker text-[clamp(1rem,1.4vw,1.2rem)]" style={{ rotate: `${[-3, 2, -2, 3][i % 4]}deg` }}>
+              {t}
+            </span>
+          ))}
         </div>
       </div>
-      <div className="mt-16 flex flex-wrap items-baseline gap-x-8 gap-y-3">
-        <span className="text-[1.05rem] font-semibold">Tools I direct</span>
-        {site.aiTools.map((t, i) => (
-          <span key={t} className="land-sticker sticker text-[clamp(1rem,1.4vw,1.2rem)]" style={{ rotate: `${[-3, 2, -2, 3][i % 4]}deg` }}>
-            {t}
-          </span>
-        ))}
-      </div>
+      <svg aria-hidden="true" className="power-cable">
+        <path data-cable className="power-cable-edge" />
+        <path data-cable className="power-cable-core" />
+      </svg>
+      <button type="button" data-plug aria-pressed={on} aria-label="Power for the six steps" className="power-plug" onClick={() => (performance.now() - alone.current < 1400 ? cable.current?.plug(true) : cable.current?.toggle())}>
+        <i />
+        <i />
+      </button>
     </section>
   );
 }

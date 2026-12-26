@@ -22,6 +22,14 @@ function useGroundUnderNav(pathname: string) {
       const g = (el as HTMLElement).dataset.ground ?? (el as HTMLElement).dataset.theme;
       return g === "light" || g === "paper" ? "light" : "dark";
     };
+    const pick = () => {
+      // The innermost / last-in-document element under the line wins (sections nest inside pages).
+      let last: Element | undefined;
+      for (const [el, on] of hits) {
+        if (on && (!last || last.compareDocumentPosition(el) & Node.DOCUMENT_POSITION_FOLLOWING)) last = el;
+      }
+      setGround(last ? read(last) : "dark");
+    };
     const setup = () => {
       io?.disconnect();
       hits.clear();
@@ -30,12 +38,7 @@ function useGroundUnderNav(pathname: string) {
       io = new IntersectionObserver(
         (entries) => {
           entries.forEach((e) => hits.set(e.target, e.isIntersecting));
-          // The innermost / last-in-document element under the line wins (sections nest inside pages).
-          let last: Element | undefined;
-          for (const [el, on] of hits) {
-            if (on && (!last || last.compareDocumentPosition(el) & Node.DOCUMENT_POSITION_FOLLOWING)) last = el;
-          }
-          setGround(last ? read(last) : "dark");
+          pick();
         },
         { rootMargin: `-${y}px 0px -${Math.max(0, window.innerHeight - y - 2)}px 0px` },
       );
@@ -50,10 +53,12 @@ function useGroundUnderNav(pathname: string) {
       rt = window.setTimeout(setup, 150);
     };
     window.addEventListener("resize", onResize);
+    window.addEventListener("nav:ground", pick); // a section whose ground changed in place (the plug)
     return () => {
       window.clearTimeout(t);
       window.clearTimeout(rt);
       window.removeEventListener("resize", onResize);
+      window.removeEventListener("nav:ground", pick);
       io?.disconnect();
     };
   }, [pathname]);

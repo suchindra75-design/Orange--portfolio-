@@ -270,3 +270,14 @@ The owner said the footer felt static and asked for different styles. He was sho
 - **The strip** (ink, below): address, Copy, GitHub, LinkedIn, Top, every page and project as plain links (on phones the project links are for keyboards and screen readers: the orbit is the way in), what he's doing now, and the time in Hyderabad. RAYA's chat opens from "Ask RAYA".
 - **Cost:** one loop, only on screen; letters on a canvas (crisp when stretched), projects as transformed images, physics only during a drop, resting once the heap settles. Measured at 4x CPU throttle, 390 x 844 at 3x: p95 16.7 ms and no frame over 34 ms in all three acts; laptop at 2x the same.
 - **Reduced motion:** one still composition.
+
+
+## The middle: three acts (26 Dec 2026)
+
+The home page between the bench and the footer. Same orange, cream and ink; each act is something only his site would do.
+
+1. **An idea becomes a product** (`home/hello/IdeaStage.tsx`, `particles.ts`): coloured dots in one WebGL draw call gather into a light bulb, then rebuild as his projects (sampled from `public/bench/*.webp`). Dots part around the pointer.
+2. **The board** (`home/hello/Board.tsx`, `flaps.ts`, one canvas): his jobs and studies on split flaps; the last row takes the visitor's name (kept in the browser, only used to fill an email subject).
+3. **The plug** (`home/HowIBuild.tsx`, `hello/cable.ts`): the section is dark until its circuit is closed by dragging, clicking or pressing Enter on the plug; it plugs itself in after a few untouched seconds. All text is readable with the power off.
+
+The nav is one bar with a gliding highlight. New dependency: `motion` (with `clsx`, `tailwind-merge`), used by two beUI pieces (the nav highlight and the voice orb) in `components/motion/` (MIT; keep the notices). Buttons use the site's typeface, not small capitals.
