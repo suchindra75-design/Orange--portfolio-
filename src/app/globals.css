@@ -1633,6 +1633,11 @@ dd {
 .spiral {
   display: none;
 }
+/* Cards still waiting below the fold are tilted further (project/Settle.tsx), so their corners reach past
+   a phone's edges and widened the page until they landed. Clip, not hidden: the pile's sticky cards still work. */
+.spiral-alt {
+  overflow-x: clip;
+}
 @media (min-width: 1024px) and (min-height: 640px) and (prefers-reduced-motion: no-preference) {
   .spiral {
     display: block;
