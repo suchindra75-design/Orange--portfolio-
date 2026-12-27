@@ -22,7 +22,7 @@ export function CardGrid({ projects }: { projects: Project[] }) {
           <li key={p.slug} style={{ ["--tilt" as string]: `${TILT[i % TILT.length]}deg`, ["--i" as string]: i }} className="card-tilt">
             <ProjectLink href={`/projects/${p.slug}`} className="chunky group block overflow-hidden">
               <ViewTransition name={`visual-${p.slug}`} share="morph" default="none">
-                <div className="relative aspect-[16/10] overflow-hidden border-b-2 border-ink" style={{ background: p.world.bg }}>
+                <div className="deck-pic relative aspect-[16/10] overflow-hidden border-b-2 border-ink" style={{ background: p.world.bg }}>
                   <w.Mini project={p} />
                 </div>
               </ViewTransition>

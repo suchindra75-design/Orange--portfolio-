@@ -147,8 +147,13 @@ function OpenScrub({ n }: { n?: string[] }) {
     // size they're drawn at and kept as bitmaps (as Mini does). Drawing a plain image made the
     // browser re-decode it on every draw: ~13 ms of main-thread decode per scrubbed frame on a
     // phone. Frames outside the window are released, so memory stays small (21 bitmaps, ~45 MB).
-    // The images are already in the HTTP cache, so re-fetching them as blobs is instant.
+    // The files are kept packed until then (FrameSet `packed`): loaded as ordinary images, all 61
+    // were decoded in full on the way here, and scrolling up to this section stuttered for it.
     const WIN = 10;
+    // Every eighth frame, once ready, stays for good: a fast flick outruns the window, and this way
+    // there is always a frame close by to show. (Falling back to the plain image instead made the
+    // browser decode a full picture mid-scroll: a freeze of 100 ms and more, over and over.)
+    const key = (j: number) => j % 8 === 0;
     const bitmaps = new Map<number, ImageBitmap>();
     const pending = new Set<number>();
     let bw = 0;
@@ -160,28 +165,27 @@ function OpenScrub({ n }: { n?: string[] }) {
     const ensure = (c: number) => {
       if (!canBitmap || !bw || c < 0) return;
       for (const [j, bm] of bitmaps) {
-        if (Math.abs(j - c) > WIN + 2) {
+        if (Math.abs(j - c) > WIN + 2 && !key(j)) {
           bm.close();
           bitmaps.delete(j);
         }
       }
-      for (let d = 0; d <= WIN && pending.size < 3; d++) {
+      for (let d = 0; d < OPEN_COUNT && pending.size < 3; d++) {
         for (const j of d ? [c + d, c - d] : [c]) {
           if (pending.size >= 3) break;
+          if (d > WIN && !key(j)) continue;
           if (j < 0 || j >= OPEN_COUNT || bitmaps.has(j) || pending.has(j) || !frames.has(j)) continue;
           pending.add(j);
           const w0 = bw;
           const h0 = bh;
-          fetch(openSrc(j, size))
-            .then((r) => r.blob())
-            .then((blob) => createImageBitmap(blob, { resizeWidth: w0, resizeHeight: h0, resizeQuality: "medium" }))
+          createImageBitmap(frames.blob(j)!, { resizeWidth: w0, resizeHeight: h0, resizeQuality: "medium" })
             .then(
               (bm) => {
                 pending.delete(j);
-                if (dead || w0 !== bw || h0 !== bh || Math.abs(j - want) > WIN + 2) bm.close();
+                if (dead || w0 !== bw || h0 !== bh || (Math.abs(j - want) > WIN + 2 && !key(j))) bm.close();
                 else {
                   bitmaps.set(j, bm);
-                  if (j === frames.nearestIndex(want) && shown !== j) request();
+                  if (shown < 0 || Math.abs(j - want) < Math.abs(shown - want)) request();
                 }
                 if (!dead) ensure(frames.nearestIndex(want));
               },
@@ -195,26 +199,8 @@ function OpenScrub({ n }: { n?: string[] }) {
       raf = 0;
       const i = frames.nearestIndex(want);
       if (i < 0) return;
-      // The wanted frame's bitmap, else the nearest bitmap within 3 frames, else the image itself.
-      let used = i;
-      let src: CanvasImageSource | null = bitmaps.get(i) ?? null;
-      if (!src) {
-        let best = -1;
-        for (const j of bitmaps.keys()) if (Math.abs(j - want) <= 3 && (best < 0 || Math.abs(j - want) < Math.abs(best - want))) best = j;
-        if (best >= 0) {
-          used = best;
-          src = bitmaps.get(best)!;
-        } else src = frames.get(i);
-      }
-      if (!src) return;
       const resized = fitCanvas(canvas);
-      if (used === shown && !resized && !force) {
-        ensure(i);
-        return;
-      }
       if (resized || force || !band) band = null;
-      force = false;
-      shown = used;
       const W = canvas.width;
       const H = canvas.height;
       let fh: number, x: number, y: number;
@@ -240,6 +226,25 @@ function OpenScrub({ n }: { n?: string[] }) {
         bw = nw;
         bh = nh;
       }
+      if (resized) force = true; // the canvas was wiped: draw as soon as there is something to draw
+      // The wanted frame's bitmap, else the nearest one there is; the image itself only before any exist.
+      let used = i;
+      let src: CanvasImageSource | null = bitmaps.get(i) ?? null;
+      if (!src) {
+        let best = -1;
+        for (const j of bitmaps.keys()) if (best < 0 || Math.abs(j - want) < Math.abs(best - want)) best = j;
+        if (best >= 0) {
+          used = best;
+          src = bitmaps.get(best)!;
+        } else src = frames.get(i);
+      }
+      if (!src || (used === shown && !force)) {
+        if (!src) shown = -1;
+        ensure(i);
+        return;
+      }
+      force = false;
+      shown = used;
       ctx.clearRect(0, 0, W, H);
       ctx.drawImage(src, x, y, fh * 1.6, fh);
       ensure(i);
@@ -260,7 +265,7 @@ function OpenScrub({ n }: { n?: string[] }) {
         lastCount = frames.loaded;
         setLoaded(frames.loaded);
       }
-    });
+    }, canBitmap);
 
     const io = new IntersectionObserver(
       ([e]) => {

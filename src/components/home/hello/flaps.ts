@@ -1,3 +1,5 @@
+import { breathe } from "@/lib/idle";
+
 /**
  * THE FLAPS (Board.tsx): a split-flap display drawn on one canvas. Each letter is painted once and
  * then only copied, and only tiles that are turning are redrawn. (A version with one element per
@@ -21,6 +23,7 @@ export function createFlaps(canvas: HTMLCanvasElement, still: boolean, dpr: (w: 
   let raf = 0;
   let font = "sans-serif";
   let lit = false;
+  let loaded = false;
 
   /** A whole tile with its letter, painted once per letter, colour and size. */
   const face = (t: Tile, ch: string) => {
@@ -72,7 +75,26 @@ export function createFlaps(canvas: HTMLCanvasElement, still: boolean, dpr: (w: 
     g.fillStyle = "rgba(0,0,0,.5)";
     g.fillRect(t.x, t.y + t.h / 2 - 0.5, t.w, 1);
   };
+  /** Paint the letters the first rattle will need, a few at a time, before the board is reached. */
+  const ahead = async () => {
+    const id = ++batch;
+    const kinds = new Map(tiles.map((t) => [`${t.tone}|${t.w}`, t]));
+    for (const t of kinds.values())
+      for (let i = 0; i < DRUM.length; i += 6) {
+        await breathe();
+        if (id !== batch) return;
+        for (const ch of DRUM.slice(i, i + 6)) face(t, ch);
+      }
+  };
+  let batch = 0;
+  let odd = false;
   const frame = (now: number) => {
+    // Thirty flips a second look the same as sixty on a flap this small, for half the work.
+    odd = !odd;
+    if (odd) {
+      raf = requestAnimationFrame(frame);
+      return;
+    }
     let busy = false;
     for (const t of tiles) {
       if (!t.left) continue;
@@ -122,6 +144,7 @@ export function createFlaps(canvas: HTMLCanvasElement, still: boolean, dpr: (w: 
     // A resize keeps the letters where they were heading.
     tiles.forEach((t, i) => (t.at = t.to = t.from = t.next = old[i]?.to ?? " "));
     tiles.forEach((t) => paint(t, 0));
+    if (!still) void ahead();
   };
 
   return {
@@ -165,11 +188,16 @@ export function createFlaps(canvas: HTMLCanvasElement, still: boolean, dpr: (w: 
     },
     /** The site's own typeface, once it has loaded. */
     setFont(f: string) {
+      const same = f === font && loaded;
       font = f;
+      loaded = document.fonts.check(`700 20px ${f}`);
+      if (same) return;
       faces.clear();
       tiles.forEach((t) => paint(t, performance.now()));
+      if (!still) void ahead();
     },
     dispose() {
+      batch++;
       cancelAnimationFrame(raf);
     },
   };

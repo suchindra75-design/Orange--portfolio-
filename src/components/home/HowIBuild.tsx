@@ -30,6 +30,7 @@ export function HowIBuild() {
   const cable = useRef<Cable | null>(null);
   const alone = useRef(-9999); // when it last plugged itself in
   const [on, setOn] = useState(false);
+  const marks = useRef<number[]>([]); // how far along the wire each step sits, 0 to 1 (set by lay)
 
   // The wire from the socket to the six steps, drawn from where things really are.
   useEffect(() => {
@@ -57,6 +58,13 @@ export function HowIBuild() {
         ? `M${s.x + 6} ${y0}H${x1 + r}Q${x1} ${y0} ${x1} ${y0 + r}V${a.y - r}Q${x1} ${a.y} ${x1 + r} ${a.y}H${z.x}`
         : `M${s.x + 6} ${y0}H${x1 + r}Q${x1} ${y0} ${x1} ${y0 + r}V${z.y}`;
       wires.forEach((w) => w.setAttribute("d", d));
+      // Worked out from the wire's own shape. (Asking the browser for points along it, hundreds of
+      // times, froze the page as the power came on.) A corner of radius r is 1.6232 r long.
+      const lead = Math.abs(s.x + 6 - x1 - r) + r * 1.6232;
+      const run = across ? lead + Math.abs(a.y - y0 - r * 2) + r * 1.6232 : lead;
+      const to = (n: typeof first) => (across ? run + c(n).x - x1 - r : run + c(n).y - y0 - r);
+      const whole = across ? run + z.x - x1 - r : to(last);
+      marks.current = nodes.map((n) => Math.min(1, Math.max(0, to(n) / whole)));
       el.style.setProperty("--sx", `${s.x + s.w / 2}px`);
       el.style.setProperty("--sy", `${y0}px`);
       // The orange spreads at one speed, and every piece of text turns dark as the edge reaches it.
@@ -132,25 +140,6 @@ export function HowIBuild() {
         return;
       }
       const run = { k: 0 };
-      const total = live.getTotalLength();
-      const box = root.current!.getBoundingClientRect();
-      // How far along the wire each step's node is, measured once per run.
-      const marks = steps.map((s) => {
-        const r = s.querySelector("[data-node]")!.getBoundingClientRect();
-        const x = r.left - box.left + r.width / 2;
-        const y = r.top - box.top + r.height / 2;
-        let best = 1;
-        let near = Infinity;
-        for (let i = 0; i <= 160; i++) {
-          const q = live.getPointAtLength((total * i) / 160);
-          const d = Math.hypot(q.x - x, q.y - y);
-          if (d < near) {
-            near = d;
-            best = i / 160;
-          }
-        }
-        return best;
-      });
       gsap.to(run, {
         k: 1,
         duration: 2.4,
@@ -158,7 +147,7 @@ export function HowIBuild() {
         ease: "power1.inOut",
         onUpdate: () => {
           live.style.strokeDashoffset = String(1 - run.k);
-          light(marks.filter((m) => m <= run.k + 0.004).length);
+          light(marks.current.filter((m) => m <= run.k + 0.004).length);
         },
       });
     },

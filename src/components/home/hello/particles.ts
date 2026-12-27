@@ -1,3 +1,6 @@
+import { chip } from "@/lib/chip";
+import { breathe } from "@/lib/idle";
+
 /**
  * THE DOTS (IdeaStage.tsx): one draw call of coloured points that gather into a picture, fly from
  * one picture to the next, and part around the cursor. Every position is worked out on the
@@ -47,8 +50,8 @@ const FRAG = `
 precision mediump float; varying vec3 col; varying float soft;
 void main() { float d = length(gl_PointCoord - .5); float a = smoothstep(.5, .36, d) * soft; gl_FragColor = vec4(col * a, a); }`;
 
-export function createDots(canvas: HTMLCanvasElement, n: number, dpr: (w: number, h: number) => number): Dots | null {
-  const gl = canvas.getContext("webgl", { alpha: true, antialias: false, depth: false, powerPreference: "high-performance" });
+export async function createDots(canvas: HTMLCanvasElement, n: number, dpr: (w: number, h: number) => number): Promise<Dots | null> {
+  const gl = canvas.getContext("webgl", { alpha: true, antialias: false, depth: false, powerPreference: chip() });
   if (!gl) return null;
   const prog = gl.createProgram()!;
   for (const [type, src] of [[gl.VERTEX_SHADER, VERT], [gl.FRAGMENT_SHADER, FRAG]] as const) {
@@ -58,6 +61,10 @@ export function createDots(canvas: HTMLCanvasElement, n: number, dpr: (w: number
     gl.attachShader(prog, s);
   }
   gl.linkProgram(prog);
+  // Asking for the result makes the page wait for the compiler: let it finish in its own time first.
+  const done = gl.getExtension("KHR_parallel_shader_compile")?.COMPLETION_STATUS_KHR;
+  await breathe();
+  for (let i = 0; done && i < 60 && !gl.getProgramParameter(prog, done); i++) await new Promise((r) => setTimeout(r, 16));
   if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) return null;
   gl.useProgram(prog);
   gl.enable(gl.BLEND);
@@ -117,16 +124,22 @@ export function createDots(canvas: HTMLCanvasElement, n: number, dpr: (w: number
 }
 
 /** Spread n dots over whatever is drawn on a canvas. Positions are centred, in units of its width. */
-function sample(c: HTMLCanvasElement, n: number): Picture {
+async function sample(c: HTMLCanvasElement, n: number): Promise<Picture> {
   const { width: w, height: h } = c;
   const d = c.getContext("2d")!.getImageData(0, 0, w, h).data;
-  const ink: number[] = [];
-  for (let i = 0; i < w * h; i++) if (d[i * 4 + 3] > 150) ink.push(i);
+  await breathe();
+  const all = new Uint32Array(w * h);
+  let count = 0;
+  for (let i = 0; i < w * h; i++) if (d[i * 4 + 3] > 150) all[count++] = i;
+  const ink = all.subarray(0, count);
   // Shuffled, so which dot goes where has no pattern, then dealt evenly over the picture.
   for (let i = ink.length - 1; i > 0; i--) {
     const j = (Math.random() * (i + 1)) | 0;
-    [ink[i], ink[j]] = [ink[j], ink[i]];
+    const k = ink[i];
+    ink[i] = ink[j];
+    ink[j] = k;
   }
+  await breathe();
   const xy = new Float32Array(n * 2);
   const rgb = new Float32Array(n * 3);
   for (let i = 0; i < n; i++) {
@@ -144,6 +157,7 @@ export async function pictureOf(src: string, n: number): Promise<Picture> {
   const img = new Image();
   img.src = src;
   await img.decode();
+  await breathe();
   const c = document.createElement("canvas");
   c.width = Math.round(Math.sqrt(n / 0.62 / (img.naturalHeight / img.naturalWidth)));
   c.height = Math.round((c.width * img.naturalHeight) / img.naturalWidth);
@@ -154,7 +168,7 @@ export async function pictureOf(src: string, n: number): Promise<Picture> {
 }
 
 /** The idea: a light bulb, drawn here, lit from its filament. */
-export function bulb(n: number): Picture {
+export async function bulb(n: number): Promise<Picture> {
   const s = Math.round(Math.sqrt(n / 0.24));
   const c = document.createElement("canvas");
   c.width = s;

@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useId, useRef, useState } from "react";
 import { gsap, ScrollTrigger, useGSAP } from "@/lib/gsap";
 import { prefersReducedMotion } from "@/lib/hooks";
+import { breathe } from "@/lib/idle";
 import { useWorld, world, type Devices } from "@/lib/store";
 import { RayaStage } from "@/components/world/stages";
 import { Label } from "@/components/project/ProjectPage";
@@ -58,7 +59,8 @@ export function Demo({ n }: WorldProps) {
     return resetStore;
   }, []);
 
-  // The 3D stage (three.js) loads only as the demo approaches.
+  // The 3D stage is built in a quiet moment soon after the page opens: built as the demo came near,
+  // it cost a quarter of a second in the middle of the scroll. With Save-Data, only when it's near.
   useEffect(() => {
     const el = wrap.current;
     if (!el) return;
@@ -71,7 +73,14 @@ export function Demo({ n }: WorldProps) {
       { rootMargin: "150% 0px" },
     );
     io.observe(el);
-    return () => io.disconnect();
+    let gone = false;
+    const saving = !!(navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData;
+    const early = saving ? 0 : window.setTimeout(() => void breathe(1500).then(() => !gone && setArmed(true)), 1200);
+    return () => {
+      gone = true;
+      window.clearTimeout(early);
+      io.disconnect();
+    };
   }, []);
 
   const clear = useCallback(() => {

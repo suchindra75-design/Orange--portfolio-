@@ -51,12 +51,15 @@ export class FrameSet {
   private ready: boolean[];
   private dead = false;
   private started = false;
+  private blobs = new Map<number, Blob>();
   loaded = 0;
 
   constructor(
     readonly count: number,
     private readonly src: (i: number) => string,
     private readonly onFrame?: (i: number) => void,
+    /** Keep the files as they arrive, undecoded; the caller decodes the few it needs (`blob`). */
+    private readonly packed = false,
   ) {
     this.imgs = new Array(count).fill(null);
     this.ready = new Array(count).fill(false);
@@ -69,6 +72,22 @@ export class FrameSet {
     const pump = () => {
       if (this.dead || next >= order.length) return;
       const i = order[next++];
+      if (this.packed) {
+        fetch(this.src(i))
+          .then((r) => (r.ok ? r.blob() : Promise.reject(r.status)))
+          .then(
+            (b) => {
+              if (this.dead) return;
+              this.blobs.set(i, b);
+              this.ready[i] = true;
+              this.loaded++;
+              this.onFrame?.(i);
+              pump();
+            },
+            () => pump(),
+          );
+        return;
+      }
       const img = new Image();
       img.decoding = "async";
       this.imgs[i] = img;
@@ -110,6 +129,10 @@ export class FrameSet {
     return this.ready[i] ? this.imgs[i] : null;
   }
 
+  blob(i: number): Blob | null {
+    return this.blobs.get(i) ?? null;
+  }
+
   dispose() {
     this.dead = true;
     for (const img of this.imgs) {
@@ -120,6 +143,7 @@ export class FrameSet {
     }
     this.imgs = [];
     this.ready = [];
+    this.blobs.clear();
   }
 }
 

@@ -7,9 +7,11 @@ import { gsap } from "@/lib/gsap";
 import { bench, tourFrame } from "@/lib/bench";
 import { projects, type ProjectSlug } from "@/content/projects";
 import { crispDpr } from "@/lib/crisp";
+import { chip, STEADY } from "@/lib/chip";
+import { breathe } from "@/lib/idle";
 import { BENCH } from "@/content/bench";
 import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeometry.js";
-import { buildObject, disposeObject } from "./build";
+import { buildObject, disposeObject, type BuiltObject } from "./build";
 import { ObjectMeshes } from "./ObjectMeshes";
 import { StudioLights } from "./StudioLights";
 import { STUDIO_COASTER, releaseStudio, softShadow, studio, studioCoaster } from "./studio";
@@ -91,14 +93,39 @@ const BENCH_AREA = [6.6, 2.4, 4.1] as const;
 /** Coasters never dim: only the objects on them step back while touring. */
 const COASTER_DIM = { value: 0 };
 
+/**
+ * The eight models, made one per quiet moment before the canvas exists. Made together as it
+ * mounted, they froze a phone for more than a second right after the page opened.
+ */
+function useModels() {
+  const [models, setModels] = useState<Map<ProjectSlug, BuiltObject> | null>(null);
+  useEffect(() => {
+    let gone = false;
+    const made = new Map<ProjectSlug, BuiltObject>();
+    void (async () => {
+      studioCoaster();
+      for (const slug of SLUGS) {
+        await breathe();
+        if (gone) return;
+        made.set(slug, buildObject(slug, bench.requestRender));
+      }
+      await breathe();
+      if (!gone) setModels(made);
+    })();
+    return () => {
+      gone = true;
+      made.forEach(disposeObject);
+    };
+  }, []);
+  return models;
+}
+
 /** One object on its coaster: parts merged by colour, flat screens, a soft contact shadow. */
-function BenchObject({ slug, onLive }: { slug: ProjectSlug; onLive: (o: Live) => void }) {
+function BenchObject({ slug, built, onLive }: { slug: ProjectSlug; built: BuiltObject; onLive: (o: Live) => void }) {
   const group = useRef<THREE.Group>(null);
   const lift = useRef<THREE.Group>(null);
   const shadow = useRef<THREE.Mesh>(null);
-  const built = useMemo(() => buildObject(slug, bench.requestRender), [slug]);
   const c = useMemo(() => studioCoaster(), []);
-  useEffect(() => () => disposeObject(built), [built]);
 
   useEffect(() => {
     onLive({ slug, group: group.current!, lift: lift.current!, shadow: shadow.current!, dim: built.dim, screens: built.screens.map((x) => x.mat), box: built.box, perform: built.perform, s: { lift: 0, liftV: 0, back: 0, dim: 0, play: 0 } });
@@ -392,7 +419,7 @@ function Rig({ targets, objects, cardRef }: { targets: BenchTargets; objects: Li
   return null;
 }
 
-function Objects({ targets, cardRef }: { targets: BenchTargets; cardRef: RefObject<CardPoint> }) {
+function Objects({ models, targets, cardRef }: { models: Map<ProjectSlug, BuiltObject>; targets: BenchTargets; cardRef: RefObject<CardPoint> }) {
   const reg = useRef(new Map<ProjectSlug, Live>());
   const [live, setLive] = useState<Live[]>([]);
   const onLive = useCallback((o: Live) => {
@@ -405,7 +432,7 @@ function Objects({ targets, cardRef }: { targets: BenchTargets; cardRef: RefObje
   return (
     <>
       {SLUGS.map((s) => (
-        <BenchObject key={s} slug={s} onLive={onLive} />
+        <BenchObject key={s} slug={s} built={models.get(s)!} onLive={onLive} />
       ))}
       {live.length > 0 && <Rig targets={targets} objects={live} cardRef={cardRef} />}
     </>
@@ -485,12 +512,14 @@ export default function BenchCanvas({ hero, targets, onReady, onLost }: { hero: 
   const motions = useStickerMotions(specs);
   const canvasRect = useRef<DOMRect | null>(null);
   const [shown, setShown] = useState(false);
+  const models = useModels();
   const [dpr, setDpr] = useState(() => crispDpr(window.innerWidth, window.innerHeight));
   useStickerHandover(hero, shown);
 
   // The shared materials go with this canvas (they would otherwise keep the old page alive).
   useEffect(
     () => () => {
+      state.current = null; // stops a warm-up still in progress
       releaseMaterials();
       releaseStudio();
     },
@@ -554,12 +583,13 @@ export default function BenchCanvas({ hero, targets, onReady, onLost }: { hero: 
 
   return (
     <div aria-hidden="true" className="bench-canvas pointer-events-none absolute inset-0 z-[2]" data-shown={shown ? "" : undefined}>
-      <Canvas
+      {models && <Canvas
+        resize={STEADY}
         shadows="percentage"
         frameloop="never"
         dpr={dpr}
         camera={{ fov: 30, near: 0.5, far: 80, position: [0, 1, 16] }}
-        gl={{ alpha: true, antialias: true, powerPreference: "high-performance" }}
+        gl={{ alpha: true, antialias: true, powerPreference: chip() }}
         style={{ pointerEvents: "none" }}
         onCreated={(s) => {
           state.current = s;
@@ -594,17 +624,50 @@ export default function BenchCanvas({ hero, targets, onReady, onLost }: { hero: 
             for (const n of hidden) n.visible = false;
             // Sharp by default; a GPU that can't keep up is found out here, before anything shows,
             // by timing three real frames of the whole bench (reading a pixel back waits for the GPU).
-            const probe = () => {
-              for (const n of hidden) n.visible = true;
+            // One piece per quiet moment: in one go this froze the page just as people start to scroll.
+            const probe = async () => {
               const ctx = s.gl.getContext();
               const px = new Uint8Array(4);
-              const times = [0, 1, 2].map(() => {
+              const solid = s.scene.children.filter((o) => {
+                let light = false;
+                o.traverse((n) => (light ||= (n as THREE.Light).isLight === true));
+                return !light; // lights stay on: a different set of lights would compile every shader again
+              });
+              /** Renders with only these showing (nothing culled, so all of it reaches the GPU), then puts everything back. */
+              const pass = (show: THREE.Object3D[], timed = false) => {
+                const was = new Map<THREE.Object3D, boolean>();
+                const cull: THREE.Object3D[] = [];
+                for (const o of solid) {
+                  was.set(o, o.visible);
+                  o.visible = show.includes(o);
+                }
+                for (const o of show)
+                  o.traverse((n) => {
+                    if (!was.has(n)) was.set(n, n.visible);
+                    n.visible = true;
+                    if (!n.frustumCulled) return;
+                    cull.push(n);
+                    n.frustumCulled = false;
+                  });
                 const t0 = performance.now();
                 s.gl.render(s.scene, s.camera);
-                ctx.readPixels(0, 0, 1, 1, ctx.RGBA, ctx.UNSIGNED_BYTE, px);
-                return performance.now() - t0;
-              });
-              for (const n of hidden) n.visible = false;
+                if (timed) ctx.readPixels(0, 0, 1, 1, ctx.RGBA, ctx.UNSIGNED_BYTE, px); // waits for the GPU
+                const ms = performance.now() - t0;
+                was.forEach((v, o) => (o.visible = v));
+                cull.forEach((n) => (n.frustumCulled = true));
+                return ms;
+              };
+              for (const o of solid) {
+                await breathe();
+                if (state.current !== s) return;
+                pass([o]);
+              }
+              const times: number[] = [];
+              for (let i = 0; i < 3; i++) {
+                await breathe();
+                if (state.current !== s) return;
+                times.push(pass(solid, true));
+              }
               // Far too slow to be worth watching (a very old phone): the poster and the list instead.
               if (Math.min(...times) > 120) return onLost?.();
               if (Math.min(...times) > 15) setDpr((d) => Math.max(1.5, d * 0.65)); // never below the old cap
@@ -621,18 +684,25 @@ export default function BenchCanvas({ hero, targets, onReady, onLost }: { hero: 
                 const t = m && !Array.isArray(m) ? m.map : null;
                 if (t && t.image && !done.has(t)) {
                   done.add(t);
-                  s.gl.initTexture(t);
+                  queue.push(t);
                 }
               });
-            const idle = (fn: () => void, ms: number) => window.setTimeout(() => ("requestIdleCallback" in window ? requestIdleCallback(fn, { timeout: 800 }) : fn()), ms);
-            idle(upload, 300);
-            idle(upload, 2000);
+            const queue: THREE.Texture[] = [];
+            const drain = async () => {
+              upload();
+              for (let t = queue.shift(); t; t = queue.shift()) {
+                await breathe();
+                if (state.current === s) s.gl.initTexture(t);
+              }
+            };
+            window.setTimeout(drain, 300);
+            window.setTimeout(drain, 2000);
           });
         }}
       >
         <StudioLights area={BENCH_AREA} mapSize={window.innerWidth < 768 ? 3072 : 4096} />
         <Table />
-        <Objects targets={targets} cardRef={cardRef} />
+        <Objects models={models} targets={targets} cardRef={cardRef} />
         <Layers stickerScene={stickerScene} stickerCam={stickerCam} cardRef={cardRef} targets={targets} restRef={restRef} />
         {specs &&
           hero.current &&
@@ -643,7 +713,7 @@ export default function BenchCanvas({ hero, targets, onReady, onLost }: { hero: 
             stickerScene,
             { camera: stickerCam },
           )}
-      </Canvas>
+      </Canvas>}
     </div>
   );
 }

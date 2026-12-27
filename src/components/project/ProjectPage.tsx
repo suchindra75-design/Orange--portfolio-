@@ -273,8 +273,11 @@ export function ProjectPage({ project }: { project: Project }) {
       <section className="relative" style={{ ...nextVars, background: next.world.bg, color: next.world.ink }} data-ground={next.world.ground} aria-label="Next project">
         <ProjectLink href={`/projects/${next.slug}`} className="group relative block min-h-[70svh] overflow-hidden">
           <ViewTransition name={`visual-${next.slug}`} share="morph" default="none">
-            <div className="absolute inset-0 opacity-70 transition-opacity duration-700 group-hover:opacity-100">
+            <div className="absolute inset-0">
               <nextW.Mini project={next} />
+              {/* Dimmed with a veil of the ground colour. Looks the same as opacity on the scene, but
+                  fading a box with something moving inside stalled the graphics chip for a third of a second. */}
+              <div aria-hidden="true" className="absolute inset-0 opacity-30 transition-opacity duration-700 group-hover:opacity-0" style={{ background: next.world.bg }} />
             </div>
           </ViewTransition>
           <div aria-hidden="true" className="absolute inset-0" style={{ background: `linear-gradient(to top, ${next.world.bg} 10%, transparent 75%)` }} />

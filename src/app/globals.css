@@ -1842,6 +1842,9 @@ html[data-nogl] .spiral-alt {
     margin-top: auto;
     padding-top: 1rem;
   }
+  .deck > li[data-under] .deck-pic {
+    content-visibility: hidden; /* its animations and canvas stop; the sliver still showing keeps its colour */
+  }
   .deck > li > a:active,
   .tray-card:active {
     scale: 0.985;

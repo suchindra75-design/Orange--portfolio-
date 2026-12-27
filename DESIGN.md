@@ -281,3 +281,26 @@ The home page between the bench and the footer. Same orange, cream and ink; each
 3. **The plug** (`home/HowIBuild.tsx`, `hello/cable.ts`): the section is dark until its circuit is closed by dragging, clicking or pressing Enter on the plug; it plugs itself in after 2.2 untouched seconds, or as soon as it is scrolled past. All text is readable with the power off, and each piece turns dark as the orange edge reaches it.
 
 The nav is one bar with a gliding highlight. New dependency: `motion` (with `clsx`, `tailwind-merge`), used by two beUI pieces (the nav highlight and the voice orb) in `components/motion/` (MIT; keep the notices). Buttons use the site's typeface, not small capitals.
+
+## The hangs (27 Dec 2026)
+
+The owner still felt freezes. Each was found by scrolling whole pages at a steady speed and by acting
+like a real visitor (open, read for 9 s, scroll, pause, scroll). Rules that came out of it:
+
+1. **The fast graphics chip.** On a laptop with two chips, waking the fast one freezes the whole browser for about a
+   second, and it sleeps again after a few idle seconds. R3F asks for it by default. `src/lib/chip.ts`: phones never ask;
+   laptops wake it right after first paint and keep it awake only on `/`, ESP32 and SIMPLEIN, only while the tab shows.
+   Every `<Canvas>` states its `powerPreference`.
+2. **`resize={STEADY}` on every `<Canvas>`.** R3F's own measuring restarts on each scroll event, so the 3D never opened
+   for anyone who scrolled straight away.
+3. **No scene draws cold.** Bench: models built one at a time, first uploads one object at a time. Every other scene goes
+   through `world/Warm.tsx` behind its still picture. Stages time a real frame and lower their sharpness if it costs
+   the chip over 9 ms.
+4. **Set-up in slices** with `breathe()` (`src/lib/idle.ts`): the dots, the flip board's letters, the orb.
+5. **No opacity on a box with something moving inside.** Lay a veil of the ground colour over it (next-project card).
+6. **No `getPointAtLength` in a loop.** The plug's wire is measured by arithmetic.
+7. **Phone frame sequences stay packed** until drawn (INFINOS): only nearby frames are decoded, plus every eighth.
+8. **Measure fairly.** A phone emulated on this Mac may run on its slow chip. Compare two builds on the same chip.
+
+Known leftovers: the INFINOS bag still drops some frames on a 4x slowed phone (none at normal speed) and has small
+50 ms hitches on a laptop. SIMPLEIN can stall once near the footer when emulated on this Mac's slow chip.

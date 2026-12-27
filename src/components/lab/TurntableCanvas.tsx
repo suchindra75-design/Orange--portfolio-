@@ -1,5 +1,6 @@
 "use client";
 
+import { STEADY } from "@/lib/chip";
 import { crispDpr } from "@/lib/crisp";
 import { useEffect, useMemo, useRef } from "react";
 import * as THREE from "three";
@@ -65,11 +66,12 @@ export default function TurntableCanvas({ slug, outline, soft }: { slug: Project
 
   return (
     <Canvas
+      resize={STEADY}
       flat
       frameloop="demand"
       dpr={crispDpr(420, 420)}
       camera={{ fov: 30, near: 0.1, far: 60 }}
-      gl={{ alpha: true, antialias: true }}
+      gl={{ alpha: true, antialias: true, powerPreference: "default" }}
       onCreated={(s) => (inv.current = s.invalidate)}
       onPointerDown={(e) => {
         drag.current = { x: e.clientX, y: e.clientY };

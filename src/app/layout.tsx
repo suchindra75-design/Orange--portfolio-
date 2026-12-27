@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Bricolage_Grotesque, JetBrains_Mono } from "next/font/google";
 import { site } from "@/content/site";
+import { wakeScript } from "@/lib/chip";
 import { SmoothScroll } from "@/components/chrome/SmoothScroll";
 import { ScrollMotion } from "@/components/chrome/ScrollMotion";
 import { Nav } from "@/components/chrome/Nav";
@@ -41,7 +42,7 @@ export const viewport: Viewport = {
 };
 
 /** Runs before first paint: marks JS as available. No loading screen: the wall is the entrance. */
-const bootScript = `(function(){document.documentElement.classList.add('js')})();`;
+const bootScript = `(function(){document.documentElement.classList.add('js')})();${wakeScript}`;
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (

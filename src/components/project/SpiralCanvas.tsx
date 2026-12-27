@@ -1,7 +1,9 @@
 "use client";
 
+import { Warm } from "@/components/world/Warm";
+import { STEADY } from "@/lib/chip";
 import { crispDpr } from "@/lib/crisp";
-import { useEffect, useMemo, useRef } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import * as THREE from "three";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
@@ -236,10 +238,12 @@ export default function SpiralCanvas({
     },
     [],
   );
+  const [warm, setWarm] = useState(false);
   return (
     <Canvas
+      resize={STEADY}
       shadows="percentage"
-      frameloop="demand"
+      frameloop={warm ? "demand" : "never"}
       dpr={crispDpr(window.innerWidth, window.innerHeight)}
       camera={{ fov: 30, near: 0.1, far: 120 }}
       gl={{ alpha: true, antialias: true, powerPreference: "default" }}
@@ -248,6 +252,7 @@ export default function SpiralCanvas({
       <StudioLights reach={5} followY={() => -at.f * SPIRAL.dy} />
       <Coil projects={projects} at={at} hover={hover} />
       <Picker hover={hover} onPick={pick} />
+      <Warm onWarm={() => setWarm(true)} />
     </Canvas>
   );
 }

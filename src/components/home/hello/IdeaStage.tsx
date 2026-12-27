@@ -6,6 +6,7 @@ import { projects } from "@/content/projects";
 import { ProjectLink } from "@/components/chrome/Links";
 import { webglCapable } from "@/lib/capable";
 import { crispDpr } from "@/lib/crisp";
+import { breathe } from "@/lib/idle";
 import { prefersReducedMotion } from "@/lib/hooks";
 import { bulb, createDots, pictureOf, type Dots, type Picture } from "./particles";
 
@@ -88,15 +89,24 @@ export function IdeaStage() {
     };
 
     const boot = async () => {
-      const d = createDots(cv, n, (w, h) => crispDpr(w, h, 2_600_000));
+      // Well before it's seen, and a piece at a time: all at once this froze the page three times over.
+      const d = await createDots(cv, n, (w, h) => crispDpr(w, h, 2_600_000));
       if (!d) return;
       const first = await load(0).catch(() => null);
       if (!first || gone) return d.dispose();
-      from = bulb(n);
+      await breathe();
+      from = await bulb(n);
       to = first;
+      await breathe();
+      if (gone) return d.dispose();
       d.setPair(from, to);
+      await breathe();
       dots = d;
       measure();
+      // One frame now, unseen, so the graphics chip has everything before it matters.
+      dots.draw({ time: 0, t: 0, loose: 1, mx: -999, my: -999, push: 0, box, words: text });
+      await breathe();
+      if (gone) return;
       setLive(true);
       next.current = async () => {
         if (busy) return;
@@ -116,18 +126,24 @@ export function IdeaStage() {
         load((i + 1) % ORDER.length).catch(() => {});
       };
     };
-    // Fetch and set up when the section is about a screen away; draw only while it can be seen.
+    // Set up while it's still two and a half screens away; draw only while it can be seen.
     let booted = false;
+    const early = new IntersectionObserver(
+      ([e]) => {
+        if (!e.isIntersecting || booted) return;
+        booted = true;
+        early.disconnect();
+        void boot();
+      },
+      { rootMargin: "250% 0px" },
+    );
+    early.observe(el);
     const io = new IntersectionObserver(
       ([e]) => {
         near = e.isIntersecting;
-        if (near && !booted) {
-          booted = true;
-          void boot();
-        }
         if (near && !raf) raf = requestAnimationFrame(frame);
       },
-      { rootMargin: "60% 0px" },
+      { rootMargin: "12% 0px" },
     );
     io.observe(el);
     const ro = new ResizeObserver(measure);
@@ -146,6 +162,7 @@ export function IdeaStage() {
       gone = true;
       near = false;
       cancelAnimationFrame(raf);
+      early.disconnect();
       io.disconnect();
       ro.disconnect();
       el.removeEventListener("pointermove", move);

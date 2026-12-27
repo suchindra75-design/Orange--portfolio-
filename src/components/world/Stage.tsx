@@ -7,6 +7,8 @@ import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import { Environment, Lightformer } from "@react-three/drei";
 import type { ActCtx, ActDef, CamOut } from "./acts/types";
 import { director, measure, update } from "./director";
+import { chip, STEADY } from "@/lib/chip";
+import { Warm } from "./Warm";
 import { QualityContext, type Quality } from "./system/quality";
 import { P } from "./system/palette";
 import { world } from "@/lib/store";
@@ -130,6 +132,17 @@ function Director({ def, mobile, reduced, live }: { def: ActDef; mobile: boolean
   return null;
 }
 
+/** Tells the stage once a real frame has been drawn, so the poster never gives way to an empty canvas. */
+function FirstFrame({ onDrawn }: { onDrawn: () => void }) {
+  const told = useRef(false);
+  useFrame(() => {
+    if (told.current) return;
+    told.current = true;
+    requestAnimationFrame(() => requestAnimationFrame(onDrawn));
+  });
+  return null;
+}
+
 function detectWebGL() {
   try {
     const c = document.createElement("canvas");
@@ -170,6 +183,12 @@ export function Stage({ def, Scene, poster }: { def: ActDef; Scene: ComponentTyp
   const [live, setLive] = useState(false);
   // The canvas fades in over the poster once its first frames are on screen.
   const [drawn, setDrawn] = useState(false);
+  const [warm, setWarm] = useState(false);
+  const [cost, setCost] = useState<number | null>(null);
+  // As sharp as the screen, unless a frame takes this graphics chip more than about half the time it
+  // has (9 ms): then only as sharp as it can keep up with. Decided behind the poster, once.
+  const full = quality === "low" ? crispDpr(window.innerWidth, window.innerHeight, 1_300_000) : Math.min(1.5, window.devicePixelRatio || 1);
+  const dpr = cost !== null && cost > 9 ? Math.max(1, (full * 9) / cost) : full;
 
   useEffect(() => {
     world.set({ webgl: supported });
@@ -187,20 +206,17 @@ export function Stage({ def, Scene, poster }: { def: ActDef; Scene: ComponentTyp
   if (!supported) return null;
 
   return (
-    <div ref={host} className="stage" aria-hidden="true">
+    <div ref={host} className="stage" aria-hidden="true" data-frame-ms={cost ?? undefined}>
       <div className="stage__view" data-drawn={drawn || !poster ? "" : undefined} style={{ background: def.atmosphere.background }}>
         {poster && <PosterImage poster={poster} />}
         <Canvas
-          frameloop={live ? "demand" : "never"}
-          dpr={quality === "low" ? crispDpr(window.innerWidth, window.innerHeight, 1_300_000) : [1, 1.5]}
+          resize={STEADY}
+          frameloop={live && warm ? "demand" : "never"}
+          dpr={dpr}
           camera={{ fov: 40, near: 0.1, far: 260, position: [0, 2, 40] }}
-          gl={{ antialias: quality === "high", powerPreference: "high-performance", alpha: false }}
+          gl={{ antialias: quality === "high", powerPreference: chip(), alpha: false }}
           style={{ pointerEvents: "none" }}
-          onCreated={() => {
-            world.set({ worldReady: true });
-            // Two frames after creation the environment and first render are done.
-            requestAnimationFrame(() => requestAnimationFrame(() => setDrawn(true)));
-          }}
+          onCreated={() => world.set({ worldReady: true })}
         >
           <QualityContext.Provider value={quality}>
             <Environment frames={1} resolution={128}>
@@ -214,6 +230,13 @@ export function Stage({ def, Scene, poster }: { def: ActDef; Scene: ComponentTyp
               </SceneBoundary>
             </group>
             <Director def={def} mobile={mobile} reduced={reduced} live={live} />
+            <FirstFrame onDrawn={() => setDrawn(true)} />
+            <Warm
+              onWarm={(ms) => {
+                setCost(Math.round(ms));
+                setWarm(true);
+              }}
+            />
           </QualityContext.Provider>
         </Canvas>
       </div>

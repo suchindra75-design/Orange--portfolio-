@@ -1,10 +1,12 @@
 "use client";
 
+import { STEADY } from "@/lib/chip";
 import { crispDpr } from "@/lib/crisp";
-import { useEffect, useMemo, useRef } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import * as THREE from "three";
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import type { ProjectSlug } from "@/content/projects";
+import { Warm } from "@/components/world/Warm";
 import { buildObject, disposeObject } from "@/components/bench/build";
 import { ObjectMeshes } from "@/components/bench/ObjectMeshes";
 import { StudioLights } from "@/components/bench/StudioLights";
@@ -112,10 +114,12 @@ export default function SpinCanvas({
   // The canvas is a square 1.48 times the object (.spin-canvas): sharp enough for the screen it is on.
   const side = 1.48 * Math.min(window.innerWidth * (window.innerWidth < 1024 ? 0.84 : 0.4), window.innerHeight * 0.62);
   const dpr = crispDpr(side, side);
+  const [warm, setWarm] = useState(false);
   return (
     <Canvas
+      resize={STEADY}
       shadows="percentage"
-      frameloop="demand"
+      frameloop={warm ? "demand" : "never"}
       dpr={dpr}
       camera={{ fov: 26, near: 0.1, far: 80 }}
       gl={{ alpha: true, antialias: true, powerPreference: "default" }}
@@ -123,6 +127,7 @@ export default function SpinCanvas({
       style={{ pointerEvents: "none" }}
     >
       <Scene slug={slug} turn={turn} onFirstFrame={onReady} />
+      <Warm onWarm={() => setWarm(true)} />
     </Canvas>
   );
 }

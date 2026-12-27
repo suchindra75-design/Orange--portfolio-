@@ -1,5 +1,6 @@
 "use client";
 
+import { STEADY } from "@/lib/chip";
 import { createContext, useContext, useEffect, useMemo, useRef, useState, type RefObject } from "react";
 import * as THREE from "three";
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
@@ -393,6 +394,7 @@ export function HeroStickers({ hero }: { hero: RefObject<HTMLElement | null> }) 
   return (
     <div aria-hidden="true" className="hero-stickers-3d pointer-events-none absolute inset-0 z-[4]" data-shown={shown ? "" : undefined}>
       <Canvas
+        resize={STEADY}
         flat
         frameloop={frameloop}
         dpr={[1, 1.5]}

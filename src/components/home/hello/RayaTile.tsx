@@ -5,6 +5,7 @@ import { useEffect, useRef, useState } from "react";
 import { ScrollTrigger } from "@/lib/gsap";
 import { prefersReducedMotion } from "@/lib/hooks";
 import { webglCapable } from "@/lib/capable";
+import { breathe } from "@/lib/idle";
 import { CHIP_ORDER, GREETING, INTENTS } from "../footer/answers";
 
 const VoiceOrb = dynamic(() => import("@/components/motion/voice-orb").then((m) => m.VoiceOrb), { ssr: false });
@@ -24,7 +25,13 @@ export function RayaTile() {
   const speaking = typed < text.length;
 
   useEffect(() => {
-    const io = new IntersectionObserver(([e]) => setNear(e.isIntersecting && webglCapable().ok), { rootMargin: "20%" });
+    // Set up in a quiet moment, never while the board above is rattling into place.
+    let here = false;
+    const io = new IntersectionObserver(([e]) => {
+      here = e.isIntersecting;
+      if (!here) setNear(false);
+      else void breathe(1500).then(() => here && webglCapable().ok && setNear(true));
+    }, { rootMargin: "60% 0px" });
     io.observe(root.current!);
     return () => io.disconnect();
   }, []);

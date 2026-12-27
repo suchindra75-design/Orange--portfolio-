@@ -37,6 +37,24 @@ export function Settle({ children, className, style }: { children: ReactNode; cl
     { scope: ref },
   );
 
+  // In the phone's pile a buried card's live preview still counts as "on screen", so every one of
+  // them went on drawing. Once the next card has landed on it, its preview sleeps (globals.css).
+  useGSAP(
+    () => {
+      const list = ref.current;
+      if (!list?.classList.contains("deck")) return;
+      const mm = gsap.matchMedia();
+      mm.add("(max-width: 767px) and (min-height: 560px) and (orientation: portrait) and (prefers-reduced-motion: no-preference)", () => {
+        const cards = Array.from(list.children) as HTMLElement[];
+        cards.slice(0, -1).forEach((card, i) => {
+          ScrollTrigger.create({ trigger: cards[i + 1], start: "top 34px", endTrigger: "body", end: "bottom top", onToggle: (t) => card.toggleAttribute("data-under", t.isActive) });
+        });
+        return () => cards.forEach((c) => c.removeAttribute("data-under"));
+      });
+    },
+    { scope: ref },
+  );
+
   return (
     <ul ref={ref} className={className} style={style}>
       {children}
