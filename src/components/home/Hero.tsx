@@ -150,7 +150,7 @@ export function Hero() {
       </h1>
 
       {/* His character, on a photo-sticker card: it turns to look at your cursor (HeroCharacter).
-          On the bench, the wrapper is moved by the crane so the card stands on the bench's front edge. */}
+          On the bench, the wrapper is moved by the scroll to the bottom-right corner (placeCard, Bench.tsx). */}
       <div ref={card} className="pointer-events-none absolute inset-0 z-[3]">
       <div ref={fig} data-sense="off" className="pointer-events-auto absolute bottom-[-5%] left-1/2 aspect-[3/4] h-[min(60svh,118vw)] -translate-x-1/2 rotate-[-2deg] md:aspect-[4/5] md:h-[min(68svh,52vw)] md:portrait:aspect-[3/4] md:portrait:h-[min(60svh,70vw)]">
         {/* The card is a little shorter than he is: he's cut out, so his hair breaks its top edge. */}

@@ -39,7 +39,7 @@ export default function LabPage() {
           How the character turns without ever faking a frame.
         </h2>
         <p className="mt-5 max-w-[44rem] text-[1.05rem] leading-relaxed text-ink/80">
-          Every dot is a real frame from the video, placed where he looks in it: the angle around the ring, and how far he has turned out from the middle. Point anywhere. He takes the cheapest route there through frames that actually exist, one per screen refresh. The faint spokes are the direct turns from looking at you; the ring is the video&rsquo;s own order.
+          Every dot is a real frame from the video, placed where he looks in it: the angle around the ring, and how far he has turned out from the middle. Point anywhere. He takes the cheapest route there through frames that actually exist, one per screen refresh. The line is the video&rsquo;s own order. The gap at the top left is real: the video never looks there in one move, so he crosses it by way of you.
         </p>
         <div className="mt-12">
           <PoseGraph />

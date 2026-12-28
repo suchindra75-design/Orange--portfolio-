@@ -125,15 +125,14 @@ export function PoseGraph() {
       >
         <circle r={R * 0.85} fill="none" stroke="var(--color-ink)" strokeOpacity=".12" strokeDasharray="1 1.5" strokeWidth=".4" />
         <circle r={R * 0.22} fill="none" stroke="var(--color-ink)" strokeOpacity=".12" strokeWidth=".4" />
-        {/* Edges: the video's order and the closed ring (ink); the straight turns from the middle (faint) */}
+        {/* Edges: the video's order, and full turns next to each other on the ring */}
         {EDGES.flatMap((es, a) =>
           es
             .filter(([b]) => b > a)
-            .map(([b, w]) => {
+            .map(([b]) => {
               const p = pos(a);
               const q = pos(b);
-              const cut = a === 0 || b === 0 ? w > 1 : false;
-              return <line key={`${a}-${b}`} x1={p.x} y1={p.y} x2={q.x} y2={q.y} stroke="var(--color-ink)" strokeOpacity={cut ? 0.05 : 0.35} strokeWidth={cut ? 0.25 : 0.45} />;
+              return <line key={`${a}-${b}`} x1={p.x} y1={p.y} x2={q.x} y2={q.y} stroke="var(--color-ink)" strokeOpacity={0.35} strokeWidth={0.45} />;
             }),
         )}
         {Array.from({ length: N }, (_, i) => {

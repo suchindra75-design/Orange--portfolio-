@@ -30,7 +30,7 @@ import { StickerContent, StickerInvalidate, useStickerHandover, useStickerSpecs,
  * still moving) and never while the hero is off screen.
  *
  * The DOM owns every word and every click: the canvas projects each object's box onto its DOM hit
- * area and label (`targets`), and stands his card on the bench's front edge (`card`).
+ * area and label (`targets`).
  */
 
 export type BenchTargets = {
@@ -38,8 +38,6 @@ export type BenchTargets = {
   /** The small name tag under each object (index and name), placed every frame. */
   tags: Partial<Record<ProjectSlug, HTMLElement | null>>;
   label: HTMLElement | null;
-  card: HTMLElement | null;
-  fig: HTMLElement | null;
 };
 
 const SLUGS = projects.map((p) => p.slug);
@@ -235,7 +233,6 @@ const tpos = new THREE.Vector3();
 const tat = new THREE.Vector3();
 const fpos = new THREE.Vector3();
 const fat = new THREE.Vector3();
-type CardPoint = { x: number; y: number; ok: boolean; tour: number };
 type Focus = { v: number; slug: ProjectSlug | null; par: { x: number; y: number; vx: number; vy: number } };
 
 /**
@@ -264,7 +261,7 @@ function frameObject(i: number, outPos: THREE.Vector3, outAt: THREE.Vector3, bac
 }
 
 /** One frame of the bench: camera (crane, tour, focus), every object, and their DOM boxes. */
-function stepRig(camera: THREE.PerspectiveCamera, w: number, h: number, objects: Live[], targets: BenchTargets, card: CardPoint, f: Focus, delta: number) {
+function stepRig(camera: THREE.PerspectiveCamera, w: number, h: number, objects: Live[], targets: BenchTargets, f: Focus, delta: number) {
   const dt = Math.min(delta, 1 / 30);
   const st = bench.get();
   const p = STILL ? 1 : st.crane;
@@ -401,25 +398,18 @@ function stepRig(camera: THREE.PerspectiveCamera, w: number, h: number, objects:
     if (hot && st.hover && targets.label) placeLabel(targets.label, r, w);
   });
 
-  // His card stands on the bench's front edge, wherever the crane has put it.
-  v.set(0, 0, 3.05).project(camera);
-  card.x = (v.x * 0.5 + 0.5) * w;
-  card.y = (-v.y * 0.5 + 0.5) * h;
-  card.tour = tour.w;
-  card.ok = true;
-
   if (moving) bench.requestRender();
 }
 
-function Rig({ targets, objects, cardRef }: { targets: BenchTargets; objects: Live[]; cardRef: RefObject<CardPoint> }) {
+function Rig({ targets, objects }: { targets: BenchTargets; objects: Live[] }) {
   const camera = useThree((s) => s.camera) as THREE.PerspectiveCamera;
   const size = useThree((s) => s.size);
   const focusRef = useRef<Focus>({ v: 0, slug: null, par: { x: 0, y: 0, vx: 0, vy: 0 } });
-  useFrame((_, delta) => stepRig(camera, size.width, size.height, objects, targets, cardRef.current, focusRef.current, delta));
+  useFrame((_, delta) => stepRig(camera, size.width, size.height, objects, targets, focusRef.current, delta));
   return null;
 }
 
-function Objects({ models, targets, cardRef }: { models: Map<ProjectSlug, BuiltObject>; targets: BenchTargets; cardRef: RefObject<CardPoint> }) {
+function Objects({ models, targets }: { models: Map<ProjectSlug, BuiltObject>; targets: BenchTargets }) {
   const reg = useRef(new Map<ProjectSlug, Live>());
   const [live, setLive] = useState<Live[]>([]);
   const onLive = useCallback((o: Live) => {
@@ -434,15 +424,13 @@ function Objects({ models, targets, cardRef }: { models: Map<ProjectSlug, BuiltO
       {SLUGS.map((s) => (
         <BenchObject key={s} slug={s} built={models.get(s)!} onLive={onLive} />
       ))}
-      {live.length > 0 && <Rig targets={targets} objects={live} cardRef={cardRef} />}
+      {live.length > 0 && <Rig targets={targets} objects={live} />}
     </>
   );
 }
 
-type Rest = { cx: number; bottom: number };
-
-/** Draws the bench, then the stickers on top with their own camera, and stands his card on the bench. */
-function drawLayers(gl: THREE.WebGLRenderer, scene: THREE.Scene, camera: THREE.Camera, stickerScene: THREE.Scene, stickerCam: THREE.Camera, targets: BenchTargets, card: CardPoint, rest: Rest | null, w: number, h: number) {
+/** Draws the bench, then the stickers on top with their own camera. (His card is placed by Bench.tsx, not here.) */
+function drawLayers(gl: THREE.WebGLRenderer, scene: THREE.Scene, camera: THREE.Camera, stickerScene: THREE.Scene, stickerCam: THREE.Camera) {
   const p = STILL ? 1 : bench.get().crane;
   stickerScene.visible = !STILL && p < 0.32;
   gl.autoClear = false;
@@ -452,26 +440,6 @@ function drawLayers(gl: THREE.WebGLRenderer, scene: THREE.Scene, camera: THREE.C
     gl.clearDepth();
     gl.render(stickerScene, stickerCam);
   }
-  // The card (a DOM element) stands on the projected front edge, shrinking as the crane rises.
-  const c = targets.card;
-  if (!c || !rest || !card.ok) return;
-  // It shrinks early in the crane, so it never stands in front of the projects as they arrive.
-  const s = THREE.MathUtils.lerp(1, 0.26, smooth(0, 0.55, p));
-  const blend = smooth(0, 0.22, p);
-  // He rides the bench's front edge up, then steps off to the bottom-right corner, where he
-  // watches the bench (and, on the tour, the project in focus) without covering any of it.
-  // (the card layer is inset-0 in the hero, the canvas's own box: its size, without reading layout)
-  const corner = Math.max(card.tour, smooth(0.55, 0.95, p));
-  // Phones have no free corner: he steps out once the crane is up, and the bench has the screen.
-  const gone = w / h < 0.75 ? smooth(0.3, 0.55, p) : 0;
-  const op = gone > 0 ? (1 - gone).toFixed(3) : "";
-  if (c.style.opacity !== op) c.style.opacity = op;
-  const tx = THREE.MathUtils.lerp(card.x, w - 96, corner);
-  const ty = THREE.MathUtils.lerp(card.y, h - 14, corner);
-  const dx = (tx - rest.cx) * blend;
-  const dy = (ty - rest.bottom) * blend;
-  c.style.transformOrigin = `${rest.cx.toFixed(1)}px ${rest.bottom.toFixed(1)}px`;
-  c.style.transform = p <= 0.0005 ? "" : `translate3d(${dx.toFixed(1)}px, ${dy.toFixed(1)}px, 0) scale(${s.toFixed(4)})`;
 }
 
 function fitCamera(cam: THREE.PerspectiveCamera, w: number, h: number) {
@@ -479,23 +447,10 @@ function fitCamera(cam: THREE.PerspectiveCamera, w: number, h: number) {
   cam.updateProjectionMatrix();
 }
 
-/** Where his card stands at rest (its bottom centre, in the hero's pixels), measured untransformed. */
-function measureRest(targets: BenchTargets, hero: HTMLElement | null): Rest | null {
-  const c = targets.card;
-  const f = targets.fig;
-  if (!c || !f || !hero) return null;
-  const prev = c.style.transform;
-  c.style.transform = "";
-  const r = f.getBoundingClientRect();
-  const hr = hero.getBoundingClientRect();
-  c.style.transform = prev;
-  return { cx: r.left + r.width / 2 - hr.left, bottom: r.bottom - hr.top - r.height * 0.02 };
-}
-
-function Layers({ stickerScene, stickerCam, cardRef, targets, restRef }: { stickerScene: THREE.Scene; stickerCam: THREE.PerspectiveCamera; cardRef: RefObject<CardPoint>; targets: BenchTargets; restRef: RefObject<Rest | null> }) {
+function Layers({ stickerScene, stickerCam }: { stickerScene: THREE.Scene; stickerCam: THREE.PerspectiveCamera }) {
   const size = useThree((s) => s.size);
   useEffect(() => fitCamera(stickerCam, size.width, size.height), [size, stickerCam]);
-  useFrame(({ gl, scene, camera }) => drawLayers(gl, scene, camera, stickerScene, stickerCam, targets, cardRef.current, restRef.current, size.width, size.height), 1);
+  useFrame(({ gl, scene, camera }) => drawLayers(gl, scene, camera, stickerScene, stickerCam), 1);
   return null;
 }
 
@@ -504,8 +459,6 @@ export default function BenchCanvas({ hero, targets, onReady, onLost }: { hero: 
   const live = useRef(true);
   const dirty = useRef(true);
   const compiled = useRef(false);
-  const cardRef = useRef<CardPoint>({ x: 0, y: 0, ok: false, tour: 0 });
-  const restRef = useRef<Rest | null>(null);
   const stickerScene = useMemo(() => new THREE.Scene(), []);
   const stickerCam = useMemo(() => new THREE.PerspectiveCamera(30, 1, 1, 10000), []);
   const specs = useStickerSpecs(hero, true);
@@ -568,18 +521,6 @@ export default function BenchCanvas({ hero, targets, onReady, onLost }: { hero: 
     io.observe(el);
     return () => io.disconnect();
   }, [hero]);
-
-  // Where his card stands at rest, re-measured when the hero's size changes.
-  useEffect(() => {
-    const measure = () => {
-      restRef.current = measureRest(targets, hero.current);
-      dirty.current = true;
-    };
-    measure();
-    const ro = new ResizeObserver(measure);
-    if (hero.current) ro.observe(hero.current);
-    return () => ro.disconnect();
-  }, [hero, targets]);
 
   return (
     <div aria-hidden="true" className="bench-canvas pointer-events-none absolute inset-0 z-[2]" data-shown={shown ? "" : undefined}>
@@ -702,8 +643,8 @@ export default function BenchCanvas({ hero, targets, onReady, onLost }: { hero: 
       >
         <StudioLights area={BENCH_AREA} mapSize={window.innerWidth < 768 ? 3072 : 4096} />
         <Table />
-        <Objects models={models} targets={targets} cardRef={cardRef} />
-        <Layers stickerScene={stickerScene} stickerCam={stickerCam} cardRef={cardRef} targets={targets} restRef={restRef} />
+        <Objects models={models} targets={targets} />
+        <Layers stickerScene={stickerScene} stickerCam={stickerCam} />
         {specs &&
           hero.current &&
           createPortal(

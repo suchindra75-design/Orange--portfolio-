@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore, type MouseEvent, type RefObject } from "react";
 import dynamic from "next/dynamic";
 import { gsap, ScrollTrigger, useGSAP } from "@/lib/gsap";
-import { bench, heroIntro, tourFrame } from "@/lib/bench";
+import { bench, heroIntro, tourFrame, CARD_SMALL, CARD_THERE } from "@/lib/bench";
 import { scrollToTarget } from "@/lib/scroll";
 import { webglCapable } from "@/lib/capable";
 import { projects, type ProjectSlug } from "@/content/projects";
@@ -103,7 +103,7 @@ function useLoadCanvas() {
 }
 
 /** The canvas reads these every frame; they are written outside render (effects and ref callbacks). */
-function bindTargets(t: BenchTargets, els: Pick<BenchTargets, "label" | "card" | "fig">) {
+function bindTargets(t: BenchTargets, els: Pick<BenchTargets, "label">) {
   Object.assign(t, els);
 }
 function bindHit(t: BenchTargets, slug: ProjectSlug, el: HTMLElement | null) {
@@ -118,11 +118,41 @@ export const craneEnd = () => ScrollTrigger.getById("crane")?.end ?? null;
 const tourEnd = () => ScrollTrigger.getById("bench-tour")?.end ?? null;
 const reducedMotion = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
+const clamp01 = (v: number) => Math.min(1, Math.max(0, v));
+const smooth = (a: number, b: number, v: number) => {
+  const t = clamp01((v - a) / (b - a));
+  return t * t * (3 - 2 * t);
+};
+
+type Stand = { cx: number; bottom: number; w: number; h: number };
+
+/**
+ * His card's own path, worked out from the scroll alone: one arc from the middle of the hero down
+ * to the bottom-right corner, where he watches the bench. (It used to be placed by the 3D canvas,
+ * riding the bench's edge: it dipped and wobbled on the way, and stood still whenever the canvas
+ * hadn't loaded or missed a frame.) On phones there is no free corner, so he steps back and away.
+ */
+function placeCard(c: HTMLElement, r: Stand, p: number) {
+  if (p <= 0.0005) {
+    c.style.transform = "";
+    c.style.opacity = "";
+    return;
+  }
+  const phone = r.w / r.h < 0.75;
+  const s = 1 + (CARD_SMALL - 1) * smooth(0, CARD_THERE, p);
+  const u = phone ? 0 : smooth(0.03, 0.72, p);
+  const dx = (r.w - 96 - r.cx) * u;
+  const dy = (r.h - 14 - r.bottom) * smooth(0, 0.4, p) - Math.sin(Math.PI * u) * r.h * 0.05;
+  c.style.opacity = phone ? (1 - smooth(0.3, CARD_THERE, p)).toFixed(3) : "";
+  c.style.transformOrigin = `${r.cx.toFixed(1)}px ${r.bottom.toFixed(1)}px`;
+  c.style.transform = `translate3d(${dx.toFixed(2)}px, ${dy.toFixed(2)}px, 0) scale(${s.toFixed(4)})`;
+}
+
 export function Bench({ hero, card, fig }: { hero: RefObject<HTMLElement | null>; card: RefObject<HTMLDivElement | null>; fig: RefObject<HTMLDivElement | null> }) {
   const load = useLoadCanvas();
   const labelRef = useRef<HTMLDivElement>(null);
   const hitsRef = useRef<HTMLDivElement>(null);
-  const [targets] = useState<BenchTargets>(() => ({ hits: {}, tags: {}, label: null, card: null, fig: null }));
+  const [targets] = useState<BenchTargets>(() => ({ hits: {}, tags: {}, label: null }));
   const [hover, setHover] = useState<ProjectSlug | null>(null);
   const [current, setCurrent] = useState(-1);
   const [ready, setReady] = useState(false);
@@ -132,7 +162,7 @@ export function Bench({ hero, card, fig }: { hero: RefObject<HTMLElement | null>
   const bypass = useRef(false);
 
   // Hand the canvas its DOM targets.
-  useEffect(() => bindTargets(targets, { label: labelRef.current, card: card.current, fig: fig.current }), [targets, card, fig]);
+  useEffect(() => bindTargets(targets, { label: labelRef.current }), [targets]);
 
   // Mirror the shared state into the few bits of DOM that show it.
   useEffect(
@@ -154,13 +184,43 @@ export function Bench({ hero, card, fig }: { hero: RefObject<HTMLElement | null>
     [hero],
   );
 
-  // On the tour he looks at the project in focus.
+  // His card follows the scroll itself, in the same tick (see placeCard).
+  useEffect(() => {
+    const root = hero.current;
+    const c = card.current;
+    const f = fig.current;
+    if (!root || !c || !f) return;
+    let stand: Stand;
+    let shown = -1;
+    const place = () => {
+      const p = bench.get().crane;
+      if (p === shown) return;
+      shown = p;
+      placeCard(c, stand, p);
+    };
+    // offset sizes ignore transforms, so this is right in the middle of the intro or the crane too.
+    const measure = () => {
+      stand = { cx: root.offsetWidth / 2, bottom: f.offsetTop + f.offsetHeight * 0.99, w: root.offsetWidth, h: root.offsetHeight };
+      shown = -1;
+      place();
+    };
+    measure();
+    const ro = new ResizeObserver(measure);
+    ro.observe(root);
+    ro.observe(f);
+    const off = bench.subscribe(place);
+    return () => {
+      ro.disconnect();
+      off();
+      placeCard(c, stand, 0);
+    };
+  }, [hero, card, fig]);
+
+  // On the tour he looks at the project in focus, and keeps looking as the camera moves it.
   useEffect(() => {
     if (current < 0) return;
-    const el = targets.hits[projects[current].slug];
-    const r = el?.getBoundingClientRect();
-    if (r) bench.set({ look: { x: r.left + r.width / 2, y: r.top + r.height * 0.4 } });
-    return () => bench.set({ look: null });
+    bench.set({ lookAt: targets.hits[projects[current].slug] ?? null });
+    return () => bench.set({ lookAt: null });
   }, [current, targets]);
 
   // The crane, then the tour: the hero sticks and scrolling moves the camera (1:1, never hijacked).
@@ -217,7 +277,7 @@ export function Bench({ hero, card, fig }: { hero: RefObject<HTMLElement | null>
         ro.disconnect();
         window.clearTimeout(t);
         tour.kill();
-        bench.set({ crane: 0, step: -1, hover: null, focus: null, look: null });
+        bench.set({ crane: 0, step: -1, hover: null, focus: null, look: null, lookAt: null });
       };
     },
     { scope: hero, dependencies: [] },

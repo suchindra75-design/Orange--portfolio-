@@ -4,7 +4,7 @@ import { crispDpr } from "@/lib/crisp";
 import { useEffect, useRef } from "react";
 import NextImage from "next/image";
 import { character } from "@/content/character";
-import { bench } from "@/lib/bench";
+import { bench, CARD_SMALL, CARD_THERE } from "@/lib/bench";
 import { prefersReducedMotion } from "@/lib/hooks";
 import { ANG, MAG, N, RING, RING_NODES, angDiff, route } from "./poseGraph";
 
@@ -19,11 +19,13 @@ import { ANG, MAG, N, RING, RING_NODES, angDiff, route } from "./poseGraph";
  * - So there are two kinds of pose to aim for: looking at you (the cursor is on his face) or
  *   turned toward the cursor (the full-turn frame nearest its direction). That is what makes him
  *   respond the moment the cursor leaves his face, instead of waiting for it to travel far away.
- * - He never jumps across the circle. The frames form a graph: neighbours in the video, the
- *   circle closed on itself, and a direct turn from looking at you to each full turn. The shown
- *   frame walks the shortest route to the aimed pose, one real frame per step (two when far
- *   behind), the way the video itself plays. Frames are never blended, and the picture never
- *   moves (no CSS 3D).
+ * - He never jumps. The frames form a graph: neighbours in the video and on the circle. The shown frame travels the shortest route to the aimed pose through every real frame
+ *   on the way, picking up speed and easing into the pose. Frames are never blended, and the
+ *   picture never moves (no CSS 3D).
+ * - He keeps his eyes on things while the page scrolls: his own card and the object he watches
+ *   both move, so the aim is worked out again on every scrolled frame.
+ * - Two sizes of each turn: a light one for moving, held ready, and a fine one fetched when he
+ *   stops there, so what you actually look at is sharp.
  * - Idle: the video's own blink, and now and then a small glance up and away (the gentle
  *   in-between frames, there and back).
  * - Phones: a touch on the hero turns him toward your finger, then he looks back at you.
@@ -36,8 +38,12 @@ const FACE = { x: 0.5, y: 0.34 }; // where his face sits in the frame (centre fr
 const EYE_IN = 0.14; // cursor closer than this many card-heights to his face: look at you
 const EYE_OUT = 0.18; // ...and further than this to turn away again (hysteresis, no flicker)
 const AIM_HOLD = (4 * Math.PI) / 180; // a new full turn must be this much closer in angle
-const STEP = 1000 / 60; // one real frame per display frame...
-const STEP_FAST = 1000 / 120; // ...two when the shown frame is far behind the aim
+const GAP_HOLD = (16 * Math.PI) / 180; // ...and this much closer when it lies across the circle's gap (a long way round)
+const GAP_WAIT = 260; // ...for this long, so something gliding past doesn't send him there and back (ms)
+const FACE_HOLD = 140; // while the page scrolls past the cursor, it must rest on his face this long to count (ms)
+const PACE = { from: 24, per: 9, max: 125, ease: 70 }; // frames a second: slow near the pose, faster the further away it is
+const FINE_REST = 90; // he has to stop this long before the fine picture is fetched (ms)
+const FINE_KEEP = 5; // fine pictures held at once
 
 /** A frame, decoded off the main thread into a GPU-ready bitmap (drawing it never decodes). */
 type Frame = { bmp: ImageBitmap; name: string };
@@ -73,6 +79,7 @@ export function HeroCharacter({ alt }: { alt: string }) {
     let aim = 0;
     let path: number[] = [];
     let stepAcc = 0;
+    let pace = 0; // frames a second, right now
     let looking = true; // the cursor is on his face (with hysteresis)
 
     let pointer: { x: number; y: number } | null = null;
@@ -82,16 +89,30 @@ export function HeroCharacter({ alt }: { alt: string }) {
     let glanceUntil = 0;
     let glanceNext = performance.now() + 7000;
     let release = 0;
+    let faceSince = 0; // when the cursor came onto his face
+    let acrossSince = 0; // when what he watches crossed the circle's gap
+    let scrolledAt = 0; // when the page last moved him
+    let small = bench.get().crane >= CARD_THERE; // he's the little card on the bench
+    let ready = false; // every turn has arrived (he doesn't start turning through gaps)
 
     const fine = window.matchMedia("(hover: hover) and (pointer: fine)").matches;
     const has = (i: number) => img[i] !== null;
 
+    /** On phones he has stepped out of the picture by the time the bench is up: nothing to draw. */
+    const away = () => small && window.innerWidth / window.innerHeight < 0.75;
+
     // --- canvas size and drawing -------------------------------------------------------------
     const size = () => {
-      const r = el.getBoundingClientRect();
-      const s = crispDpr(r.width, r.height, 1_100_000);
-      cv.width = Math.max(1, Math.round(r.width * s));
-      cv.height = Math.max(1, Math.round(r.height * s));
+      // offset sizes: the card is tilted, and scaled down by the crane, and neither is his real size.
+      const w = el.offsetWidth;
+      const h = el.offsetHeight;
+      // On the bench he's drawn small: a big canvas squeezed to a quarter comes out rough.
+      const s = crispDpr(w, h, 1_600_000) * (small ? CARD_SMALL * 1.5 : 1);
+      const W = Math.max(1, Math.round(w * s));
+      const H = Math.max(1, Math.round(h * s));
+      if (cv.width === W && cv.height === H) return;
+      cv.width = W;
+      cv.height = H;
       if (drawn) paint(drawn, true);
     };
     const paint = (f: Frame, force = false) => {
@@ -106,7 +127,32 @@ export function HeroCharacter({ alt }: { alt: string }) {
       ctx.clearRect(0, 0, cv.width, cv.height); // the frames are cut out: nothing may show from the last one
       ctx.drawImage(f.bmp, (cv.width - w) / 2, cv.height - h, w, h);
       el.dataset.live = "";
-      el.dataset.frame = f.name; // which frame is up (tests, devtools)
+      el.dataset.frame = f.name; // which frame is up, and how many pixels tall (tests, devtools)
+      el.dataset.px = String(f.bmp.height);
+    };
+
+    // --- the fine pictures (fetched only for a pose he rests in) ------------------------------
+    const fineOnes = new Map<number, Frame>();
+    let fineTimer = 0;
+    const settle = (n: number) => {
+      window.clearTimeout(fineTimer);
+      const have = fineOnes.get(n);
+      if (n === 0 || small || cv.height < 760) return;
+      if (have) return paint(have);
+      fineTimer = window.setTimeout(() => {
+        load(character.frames[n - 1].src.replace("/look-", "/fine/look-")).then((fr) => {
+          if (!fr) return;
+          if (!alive || fineOnes.has(n)) return fr.bmp.close();
+          fineOnes.set(n, fr);
+          for (const [k, old] of fineOnes) {
+            if (fineOnes.size <= FINE_KEEP) break;
+            if (old === drawn || k === n) continue;
+            old.bmp.close();
+            fineOnes.delete(k);
+          }
+          if (at === n && !path.length && !small) paint(fr);
+        });
+      }, FINE_REST);
     };
 
     // --- choosing what to aim at -------------------------------------------------------------
@@ -130,6 +176,8 @@ export function HeroCharacter({ alt }: { alt: string }) {
       }
       return best;
     };
+    /** Whether turning from one full turn to another goes by way of looking at you. */
+    const crosses = (from: number, to: number) => route(from, to, has).includes(0);
     const setAim = (n: number) => {
       if (n < 0 || n === aim) return;
       aim = n;
@@ -137,33 +185,51 @@ export function HeroCharacter({ alt }: { alt: string }) {
     };
 
     // --- the loop (runs only while something is moving and the hero is on screen) -----------
+    let settled = -1; // the pose he has stopped in
     let raf = 0;
     let last = 0;
     let visible = false;
     const tick = (t: number) => {
       raf = 0;
-      if (!alive || !visible || !img[0]) return;
-      const dt = Math.min(100, last ? t - last : STEP);
+      if (!alive || !visible || away() || !img[0]) return;
+      const dt = Math.min(34, last ? t - last : 1000 / 60);
       last = t;
       const now = performance.now();
 
       // On the home bench he looks at the object you point at; otherwise at your cursor.
-      const target = bench.get().look ?? pointer;
+      const st = bench.get();
+      let target = st.look ?? pointer;
+      if (!st.look && st.lookAt) {
+        const o = st.lookAt.getBoundingClientRect();
+        target = { x: o.left + o.width / 2, y: o.top + o.height * 0.4 };
+      }
+      if (!ready) target = null;
       if (target) {
         const r = el.getBoundingClientRect();
         const dx = target.x - (r.left + r.width * FACE.x);
         const dy = target.y - (r.top + r.height * FACE.y);
         const d = Math.hypot(dx, dy) / r.height;
-        looking = looking ? d < EYE_OUT : d < EYE_IN;
-        if (looking) setAim(0);
-        else {
+        if (d >= EYE_IN) faceSince = 0;
+        else if (!faceSince) faceSince = now;
+        const passing = now - scrolledAt < 200 && now - faceSince < FACE_HOLD;
+        looking = looking ? d < EYE_OUT : d < EYE_IN && !passing;
+        if (looking) {
+          acrossSince = 0;
+          setAim(0);
+        } else {
           const a = Math.atan2(dy, dx);
           // Hold the current full turn unless another is clearly nearer (no back-and-forth).
           const n = nearestTurn(a);
-          if (n >= 0 && !(MAG[aim] >= RING && has(aim) && angDiff(ANG[aim], a) <= angDiff(ANG[n], a) + AIM_HOLD)) setAim(n);
+          const turned = MAG[aim] >= RING && has(aim);
+          const across = turned && n >= 0 && crosses(aim, n);
+          if (!across) acrossSince = 0;
+          else if (!acrossSince) acrossSince = now;
+          const held = turned && (angDiff(ANG[aim], a) <= angDiff(ANG[n], a) + (across ? GAP_HOLD : AIM_HOLD) || (across && now - acrossSince < GAP_WAIT));
+          if (n >= 0 && !held) setAim(n);
         }
       } else if (now >= glanceUntil) {
         looking = true;
+        acrossSince = faceSince = 0;
         setAim(0);
         if (now > glanceNext && now - lastInput > 6000) {
           // A small real glance: up, or up and to his side (the in-between frames the video has).
@@ -173,19 +239,20 @@ export function HeroCharacter({ alt }: { alt: string }) {
         }
       }
 
-      // Walk the route: one real frame per step, faster when far behind.
+      // Travel the route: gather speed, then ease into the pose. A new aim on the way keeps the speed.
       if (path.length) {
-        stepAcc += dt;
-        const interval = path.length > 8 ? STEP_FAST : STEP;
-        while (path.length && stepAcc >= interval - 2) {
-          stepAcc = Math.max(0, stepAcc - interval);
+        const want = Math.min(PACE.max, PACE.from + path.length * PACE.per);
+        pace += (want - pace) * (1 - Math.exp(-dt / PACE.ease));
+        stepAcc += (Math.max(PACE.from, pace) * dt) / 1000;
+        while (path.length && stepAcc >= 1) {
+          stepAcc -= 1;
           // Skip frames that haven't arrived yet; stop on the next one that has.
           let n = path.shift()!;
           while (!has(n) && path.length) n = path.shift()!;
           if (has(n)) at = n;
         }
-        if (!path.length) stepAcc = 0;
-      } else stepAcc = 0;
+      }
+      if (!path.length) stepAcc = pace = 0;
 
       // Blink only while looking at you; otherwise try again a little later.
       if (blinkStart < 0 && now > blinkAt) {
@@ -203,9 +270,13 @@ export function HeroCharacter({ alt }: { alt: string }) {
           blinkAt = now + 2600 + Math.random() * 3400;
         }
       } else if (at !== 0) blinkStart = -1;
-      if (f) paint(f);
+      const fine = at !== 0 && !path.length && !small ? fineOnes.get(at) : undefined;
+      if (fine) paint(fine);
+      else if (f) paint(f);
+      if (!path.length && settled !== at) settle((settled = at));
+      if (path.length) settled = -1;
 
-      if (path.length || blinkStart >= 0 || now < glanceUntil) kick();
+      if (path.length || (acrossSince && now - acrossSince < GAP_WAIT + 50) || (faceSince && !looking) || blinkStart >= 0 || now < glanceUntil) kick();
       else wake(); // sleep until the next blink or glance (or the next pointer move)
     };
     let sleeper = 0;
@@ -217,7 +288,7 @@ export function HeroCharacter({ alt }: { alt: string }) {
       window.clearTimeout(sleeper);
       last = 0;
       const now = performance.now();
-      const next = Math.min(blinkAt, !pointer && !bench.get().look ? Math.max(glanceNext, lastInput + 6000) : Infinity, glanceUntil > now ? glanceUntil : Infinity);
+      const next = Math.min(blinkAt, !pointer && !bench.get().look && !bench.get().lookAt ? Math.max(glanceNext, lastInput + 6000) : Infinity, glanceUntil > now ? glanceUntil : Infinity);
       sleeper = window.setTimeout(kick, Math.max(16, next - now));
     };
 
@@ -251,27 +322,27 @@ export function HeroCharacter({ alt }: { alt: string }) {
     };
 
     // --- loading -----------------------------------------------------------------------------
-    // All direction frames at once (about 10 KB each), as soon as a mouse moves or the page has
-    // settled. They decode off the main thread and join the choice as they arrive; until a
-    // direction has arrived he turns to the nearest one that has.
+    // All direction frames at once (the light ones), as soon as a mouse moves or the page has
+    // settled. They decode off the main thread, and he starts turning when they are all in:
+    // turning through a half-loaded set skipped the missing frames, which looked like a snap.
     let requested = false;
     let startTimer = 0;
     const loadFrames = () => {
       if (requested) return;
       requested = true;
       window.clearTimeout(startTimer);
-      character.frames.forEach((f, i) =>
-        load(f.src).then((fr) => {
-          if (!fr) return;
-          if (!alive) return fr.bmp.close();
-          img[i + 1] = fr;
-          if (pointer) {
-            // A better match may just have arrived: re-aim.
-            aim = -1;
-            kick();
-          }
-        }),
-      );
+      Promise.all(
+        character.frames.map((f, i) =>
+          load(f.src).then((fr) => {
+            if (!fr) return;
+            if (!alive) return fr.bmp.close();
+            img[i + 1] = fr;
+          }),
+        ),
+      ).then(() => {
+        ready = true;
+        if (alive) kick();
+      });
     };
 
     load(character.center).then((fr) => {
@@ -304,11 +375,22 @@ export function HeroCharacter({ alt }: { alt: string }) {
     document.documentElement.addEventListener("pointerleave", onLeave);
     window.addEventListener("blur", onLeave);
     let lastLook = bench.get().look;
+    let lastAt = bench.get().lookAt;
     const offBench = bench.subscribe((s) => {
-      if (s.look === lastLook) return;
-      lastLook = s.look;
-      lastInput = performance.now();
-      loadFrames();
+      const tiny = s.crane >= CARD_THERE;
+      if (tiny !== small) {
+        small = tiny;
+        settled = -1;
+        size();
+      }
+      if (s.look !== lastLook || s.lookAt !== lastAt) {
+        lastLook = s.look;
+        lastAt = s.lookAt;
+        lastInput = performance.now();
+        if (!away()) loadFrames();
+      }
+      // The page moved him, or what he's watching: look again.
+      scrolledAt = performance.now();
       kick();
     });
     hero.addEventListener("pointerdown", onTouch, { passive: true });
@@ -318,7 +400,8 @@ export function HeroCharacter({ alt }: { alt: string }) {
 
     return () => {
       alive = false;
-      [...img, ...blink].forEach((f) => f?.bmp.close());
+      window.clearTimeout(fineTimer);
+      [...img, ...blink, ...fineOnes.values()].forEach((f) => f?.bmp.close());
       cancelAnimationFrame(raf);
       window.clearTimeout(sleeper);
       window.clearTimeout(release);

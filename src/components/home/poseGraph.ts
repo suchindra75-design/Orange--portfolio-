@@ -6,14 +6,17 @@ import { character } from "@/content/character";
  */
 
 export const RING = 0.85; // frames turned at least this far count as full turns
-export const CUT = 10; // cost of turning straight from "looking at you" to a full turn, in frames (near "up" the video's own in-between frames win)
+
+const GAP = (20 * Math.PI) / 180; // full turns further apart than this have no frames between them
 
 export const angDiff = (a: number, b: number) => Math.abs(Math.atan2(Math.sin(a - b), Math.cos(a - b)));
 
 /**
  * The pose graph. Node 0 is the centre frame (looking at you); node i + 1 is character.frames[i].
- * Edges: neighbours in the video (it starts and ends looking at you), the circle closed across
- * its one gap, and a direct turn from the centre to every full turn.
+ * Edges: neighbours in the video (it starts and ends looking at you), and full turns next to each
+ * other on the circle. The circle has one gap, between up and up-left, and it stays open: he crosses
+ * it by way of looking at you, because hopping it jerked his head. Nothing else either: a direct cut from looking at you to a full turn used to be allowed,
+ * and it read as his neck snapping. Now every turn passes through the frames in between.
  */
 export const N = character.frames.length + 1;
 export const ANG = [0, ...character.frames.map((f) => (f.angle * Math.PI) / 180)];
@@ -32,10 +35,10 @@ link(N - 1, 0, 1);
   const step = (2 * Math.PI) / byAngle.length;
   byAngle.forEach((a, k) => {
     const b = byAngle[(k + 1) % byAngle.length];
-    link(a, b, Math.max(1, Math.round(angDiff(ANG[a], ANG[b]) / step)));
+    const gap = angDiff(ANG[a], ANG[b]);
+    if (gap < GAP) link(a, b, Math.max(1, Math.round(gap / step)));
   });
 }
-for (const r of RING_NODES) link(0, r, CUT);
 
 /** The cheapest route from one pose to another (Dijkstra on a graph of 65 nodes: instant). */
 export function route(from: number, to: number, ok: (i: number) => boolean): number[] {

@@ -15,6 +15,7 @@ import type { ProjectSlug } from "@/content/projects";
  *   hover     the object being pointed at or focused (rail, hit area, keyboard)
  *   focus     the object the camera flies to when it is opened
  *   look      a point on screen the character should look at (an object), or null for the cursor
+ *   lookAt    the same, for something that moves: he follows the element wherever the camera takes it
  */
 export type BenchState = {
   crane: number;
@@ -22,9 +23,10 @@ export type BenchState = {
   hover: ProjectSlug | null;
   focus: ProjectSlug | null;
   look: { x: number; y: number } | null;
+  lookAt: HTMLElement | null;
 };
 
-const state: BenchState = { crane: 0, step: -1, hover: null, focus: null, look: null };
+const state: BenchState = { crane: 0, step: -1, hover: null, focus: null, look: null, lookAt: null };
 const listeners = new Set<(s: BenchState) => void>();
 let renderer: (() => void) | null = null;
 
@@ -82,3 +84,7 @@ export function tourFrame(step: number, n: number) {
  * never fight over the same stickers and line if the visitor scrolls during the intro.
  */
 export const heroIntro: { tl: { progress(): number; progress(v: number): unknown } | null } = { tl: null };
+
+/** His card on the bench: how small it gets, and how far into the crane it has got there. */
+export const CARD_SMALL = 0.26;
+export const CARD_THERE = 0.55;
